@@ -37,7 +37,7 @@ export function registerComfyUiWorkflowRoutes(ctx: ComfyUiWorkflowRouteBaseDeps)
     const defaultServerId = normalizeTextField(body.default_server_id) || null;
 
     if (!name) return res.status(400).json({ error: "name is required" });
-    if (!["text2img", "img2video", "text2speech", "custom"].includes(workflowType)) {
+    if (!workflowType || !["text2img", "img2video", "text2speech", "custom"].includes(workflowType)) {
       return res.status(400).json({ error: "workflow_type must be text2img, img2video, text2speech, or custom" });
     }
 
@@ -89,7 +89,7 @@ export function registerComfyUiWorkflowRoutes(ctx: ComfyUiWorkflowRouteBaseDeps)
     }
     if (body.workflow_type !== undefined) {
       const wt = normalizeTextField(body.workflow_type);
-      if (!["text2img", "img2video", "text2speech", "custom"].includes(wt)) {
+      if (!wt || !["text2img", "img2video", "text2speech", "custom"].includes(wt)) {
         return res.status(400).json({ error: "workflow_type must be text2img, img2video, text2speech, or custom" });
       }
       sets.push("workflow_type = ?");

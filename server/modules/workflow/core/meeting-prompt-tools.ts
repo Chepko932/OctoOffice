@@ -3,15 +3,15 @@ import type { Lang } from "../../../types/lang.ts";
 
 type CreateMeetingPromptToolsDeps = {
   getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
-  getDeptRoleConstraint: (departmentId: string, departmentName?: string) => string;
-  getRoleLabel: (role: string, lang: string) => string;
+  getDeptRoleConstraint: (departmentId: string, departmentName: string) => string;
+  getRoleLabel: (role: string, lang: Lang) => string;
   getRecentConversationContext: (agentId: string, limit?: number) => string;
   getAgentDisplayName: (agent: AgentRow, lang: string) => string;
   formatMeetingTranscript: (transcript: MeetingPromptOptions["transcript"], lang?: Lang) => string;
   compactTaskDescriptionForMeeting: (taskDescription: string | null) => string;
   normalizeMeetingLang: (value: unknown) => Lang;
   localeInstruction: (lang: string) => string;
-  resolveLang: (text: string) => string;
+  resolveLang: (text?: string) => Lang;
 };
 
 export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {

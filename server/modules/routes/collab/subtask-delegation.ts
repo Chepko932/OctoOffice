@@ -89,13 +89,13 @@ interface SubtaskDelegationDeps {
   ) => void;
   launchHttpAgent: (
     taskId: string,
-    provider: string,
+    provider: "copilot" | "antigravity",
     prompt: string,
     cwd: string,
     logFilePath: string,
     controller: AbortController,
     fakePid: number,
-    oauthAccountId: string | null,
+    oauthAccountId?: string | null,
   ) => void;
   startProgressTimer: (taskId: string, taskTitle: string, departmentId: string | null) => void;
   startTaskExecutionForAgent: (taskId: string, agent: AgentRow, deptId: string | null, deptName: string) => void;

@@ -70,22 +70,29 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
   const normalizeConversationReply = __ctx.normalizeConversationReply;
   const buildMeetingPrompt = __ctx.buildMeetingPrompt;
   const codexThreadToSubtask = __ctx.codexThreadToSubtask;
-  const findTeamLeader = (...args: any[]) => __ctx.findTeamLeader(...args);
-  const formatTaskSubtaskProgressSummary = (...args: any[]) => __ctx.formatTaskSubtaskProgressSummary(...args);
-  const getDeptName = (...args: any[]) => __ctx.getDeptName(...args);
-  const getDeptRoleConstraint = (...args: any[]) => __ctx.getDeptRoleConstraint(...args);
-  const getPreferredLanguage = (...args: any[]) => __ctx.getPreferredLanguage(...args);
-  const getRoleLabel = (...args: any[]) => __ctx.getRoleLabel(...args);
-  const l = (...args: any[]) => __ctx.l(...args);
-  const pickL = (...args: any[]) => __ctx.pickL(...args);
-  const prettyStreamJson = (...args: any[]) => __ctx.prettyStreamJson(...args);
-  const processSubtaskDelegations = (...args: any[]) => __ctx.processSubtaskDelegations(...args);
-  const recoverCrossDeptQueueAfterMissingCallback = (...args: any[]) =>
-    __ctx.recoverCrossDeptQueueAfterMissingCallback(...args);
-  const refreshCliUsageData = (...args: any[]) => __ctx.refreshCliUsageData(...args);
-  const resolveLang = (...args: any[]) => __ctx.resolveLang(...args);
-  const resolveProjectPath = (...args: any[]) => __ctx.resolveProjectPath(...args);
-  const sendAgentMessage = (...args: any[]) => __ctx.sendAgentMessage(...args);
+  // Deferred proxies — __ctx fields may be populated after initialization
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const _c = __ctx as any;
+  const findTeamLeader = ((...a: any[]) => _c.findTeamLeader(...a)) as RuntimeContext["findTeamLeader"];
+  const formatTaskSubtaskProgressSummary = ((...a: any[]) =>
+    _c.formatTaskSubtaskProgressSummary(...a)) as RuntimeContext["formatTaskSubtaskProgressSummary"];
+  const getDeptName = ((...a: any[]) => _c.getDeptName(...a)) as RuntimeContext["getDeptName"];
+  const getDeptRoleConstraint = ((...a: any[]) =>
+    _c.getDeptRoleConstraint(...a)) as RuntimeContext["getDeptRoleConstraint"];
+  const getPreferredLanguage = ((...a: any[]) =>
+    _c.getPreferredLanguage(...a)) as RuntimeContext["getPreferredLanguage"];
+  const getRoleLabel = ((...a: any[]) => _c.getRoleLabel(...a)) as RuntimeContext["getRoleLabel"];
+  const l = ((...a: any[]) => _c.l(...a)) as RuntimeContext["l"];
+  const pickL = ((...a: any[]) => _c.pickL(...a)) as RuntimeContext["pickL"];
+  const prettyStreamJson = ((...a: any[]) => _c.prettyStreamJson(...a)) as RuntimeContext["prettyStreamJson"];
+  const processSubtaskDelegations = ((...a: any[]) =>
+    _c.processSubtaskDelegations(...a)) as RuntimeContext["processSubtaskDelegations"];
+  const recoverCrossDeptQueueAfterMissingCallback = ((...a: any[]) =>
+    _c.recoverCrossDeptQueueAfterMissingCallback(...a)) as RuntimeContext["recoverCrossDeptQueueAfterMissingCallback"];
+  const refreshCliUsageData = ((...a: any[]) => _c.refreshCliUsageData(...a)) as RuntimeContext["refreshCliUsageData"];
+  const resolveLang = ((...a: any[]) => _c.resolveLang(...a)) as RuntimeContext["resolveLang"];
+  const resolveProjectPath = ((...a: any[]) => _c.resolveProjectPath(...a)) as RuntimeContext["resolveProjectPath"];
+  const sendAgentMessage = ((...a: any[]) => _c.sendAgentMessage(...a)) as RuntimeContext["sendAgentMessage"];
 
   // ---------------------------------------------------------------------------
   // Helpers: progress timers, CEO notifications
@@ -461,14 +468,14 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     processSubtaskDelegations,
     taskWorktrees,
     cleanupWorktree,
-    findTeamLeader,
-    getAgentDisplayName,
-    pickL,
-    l,
+    findTeamLeader: findTeamLeader as any,
+    getAgentDisplayName: getAgentDisplayName as any,
+    pickL: pickL as any,
+    l: l as any,
     notifyCeo,
-    sendAgentMessage,
-    resolveLang,
-    formatTaskSubtaskProgressSummary,
+    sendAgentMessage: sendAgentMessage as any,
+    resolveLang: resolveLang as any,
+    formatTaskSubtaskProgressSummary: formatTaskSubtaskProgressSummary as any,
     crossDeptNextCallbacks,
     recoverCrossDeptQueueAfterMissingCallback,
     subtaskDelegationCallbacks,

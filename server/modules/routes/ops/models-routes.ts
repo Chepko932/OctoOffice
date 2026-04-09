@@ -23,7 +23,7 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
       const account = accounts.find((a: any) => Boolean(a.accessToken));
       if (!account) return [];
 
-      const { token, baseUrl } = await exchangeCopilotToken(account.accessToken);
+      const { token, baseUrl } = await exchangeCopilotToken(account.accessToken!);
       const resp = await fetch(`${baseUrl}/models`, {
         headers: {
           Authorization: `Bearer ${token}`,

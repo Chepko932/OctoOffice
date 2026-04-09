@@ -290,6 +290,8 @@ export interface TaskExecutionContext {
     logStream: WriteStream,
     signal: AbortSignal,
     taskId?: string,
+    preferredAccountId?: string | null,
+    safeWriteOverride?: (text: string) => boolean,
   ) => Promise<void>;
   executeAntigravityAgent: (
     prompt: string,
@@ -297,6 +299,7 @@ export interface TaskExecutionContext {
     signal: AbortSignal,
     taskId?: string,
     preferredAccountId?: string | null,
+    safeWriteOverride?: (text: string) => boolean,
   ) => Promise<void>;
   generateProjectContext: (projectPath: string) => string;
   getRecentChanges: (projectPath: string, taskId: string) => string;

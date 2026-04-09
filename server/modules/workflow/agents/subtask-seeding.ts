@@ -12,14 +12,14 @@ type SubtaskSeedingDeps = {
     ownerDeptId: string | null,
     phase: "planned" | "review",
   ) => Promise<void>;
-  findTeamLeader: (departmentId: string, candidateAgentIds?: string[] | null) => any;
+  findTeamLeader: (departmentId: string | null, candidateAgentIds?: string[] | null) => any;
   getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
   getPreferredLanguage: () => Lang;
-  resolveLang: (text: string) => Lang;
-  l: (ko: string[], en: string[], ja: string[], zh: string[]) => any;
-  pickL: (choices: any, lang: string) => string;
-  appendTaskLog: (taskId: string | null, kind: string, message: string) => void;
-  notifyCeo: (message: string, taskId: string | null, messageType?: string) => void;
+  resolveLang: (text?: string, fallback?: Lang) => Lang;
+  l: (ko: string[], en: string[], ja?: string[], zh?: string[], de?: string[]) => any;
+  pickL: (choices: any, lang: Lang) => string;
+  appendTaskLog: (taskId: string, kind: string, message: string) => void;
+  notifyCeo: (content: string, taskId?: string | null, messageType?: string) => void;
 };
 
 export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {

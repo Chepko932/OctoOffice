@@ -1,4 +1,3 @@
-import type { Request, Response } from "express";
 import type { RuntimeContext } from "../../types/runtime-context.ts";
 import {
   listDiscordChannelsByToken,

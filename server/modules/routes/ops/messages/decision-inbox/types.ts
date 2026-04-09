@@ -125,26 +125,21 @@ export interface DecisionStateHelpers {
   recordProjectReviewDecisionEvent(input: ProjectReviewDecisionEventInput): void;
 }
 
-export type LocalizedTextBuilder = (ko: string[], en: string[], ja: string[], zh: string[]) => unknown;
+export type LocalizedTextBuilder = (ko: string[], en: string[], ja?: string[], zh?: string[], de?: string[]) => unknown;
 
-export type PickLocalizedText = (localized: unknown, lang: string) => string;
+export type PickLocalizedText = (localized: any, lang: string) => string;
 
 export type AgentOneShotResult = {
   text?: string | null;
 } & Record<string, unknown>;
 
-export type FindTeamLeader = (departmentKey: string) => AgentRow | undefined;
+export type FindTeamLeader = (departmentKey: string | null, candidateAgentIds?: string[] | null) => AgentRow | null;
 export type RunAgentOneShot = (
   agent: AgentRow,
   prompt: string,
-  options: { projectPath: string; timeoutMs?: number; rawOutput?: boolean; noTools?: boolean },
+  options?: { projectPath?: string; timeoutMs?: number; rawOutput?: boolean; noTools?: boolean },
 ) => Promise<AgentOneShotResult>;
-export type ChooseSafeReply = (
-  run: AgentOneShotResult,
-  lang: string,
-  mode: string,
-  agent: AgentRow,
-) => string | null | undefined;
+export type ChooseSafeReply = (run: AgentOneShotResult, lang: string, mode: string, agent?: AgentRow) => string;
 export type GetAgentDisplayName = (agent: AgentRow, lang: string) => string;
 
 export interface ProjectReviewPlanningDeps {

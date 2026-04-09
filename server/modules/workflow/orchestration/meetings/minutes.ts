@@ -17,6 +17,8 @@ interface AgentRow {
   api_model: string | null;
   cli_model: string | null;
   cli_reasoning_level: string | null;
+  cli_profile?: string | null;
+  acts_as_planning_leader?: number | null;
 }
 
 export type MeetingTranscriptEntry = {
@@ -34,9 +36,9 @@ type MeetingMinutesDeps = {
   getRoleLabel: (role: string, lang: Lang) => string;
   getAgentDisplayName: (agent: AgentRow, lang: string) => string;
   pickL: (choices: any, lang: string) => string;
-  l: (ko: string[], en: string[], ja: string[], zh: string[]) => any;
-  summarizeForMeetingBubble: (text: string, maxChars: number, lang?: Lang) => string;
-  appendTaskLog: (taskId: string | null, kind: string, message: string) => void;
+  l: (ko: string[], en: string[], ja?: string[], zh?: string[], de?: string[]) => any;
+  summarizeForMeetingBubble: (text: string, maxChars?: number, lang?: Lang) => string;
+  appendTaskLog: (taskId: string, kind: string, message: string) => void;
   broadcast: (event: string, payload: unknown) => void;
   REVIEW_MAX_MEMO_ITEMS_PER_ROUND: number;
   REVIEW_MAX_MEMO_ITEMS_PER_DEPT: number;

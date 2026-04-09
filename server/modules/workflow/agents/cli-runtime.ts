@@ -21,7 +21,7 @@ type CliRuntimeDeps = {
   TASK_RUN_IDLE_TIMEOUT_MS: number;
   TASK_RUN_HARD_TIMEOUT_MS: number;
   killPidTree: (pid: number) => void;
-  appendTaskLog: (taskId: string | null, kind: string, message: string) => void;
+  appendTaskLog: (taskId: string, kind: string, message: string) => void;
   activeProcesses: Map<string, ChildProcess>;
   stopRequestedTasks: Set<string>;
   stopRequestModeByTask: Map<string, "pause" | "cancel">;

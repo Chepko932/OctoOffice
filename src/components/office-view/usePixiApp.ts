@@ -16,7 +16,6 @@ const TILESET_IMAGES: Record<string, string> = {
 };
 
 const MOBILE_BREAKPOINT = 768;
-const MOBILE_ZOOM = 1.15;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2.0;
 

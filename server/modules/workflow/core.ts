@@ -16,21 +16,29 @@ export function initializeWorkflowPartA(ctx: RuntimeContext): WorkflowCoreExport
   const db = __ctx.db;
   const logsDir = __ctx.logsDir;
   const nowMs = __ctx.nowMs;
-  const appendTaskLog = (...args: any[]) => __ctx.appendTaskLog(...args);
-  const getProviderModelConfig = (...args: any[]) => __ctx.getProviderModelConfig(...args);
-  const killPidTree = (...args: any[]) => __ctx.killPidTree(...args);
-  const executeApiProviderAgent = (...args: any[]) => __ctx.executeApiProviderAgent(...args);
-  const executeCopilotAgent = (...args: any[]) => __ctx.executeCopilotAgent(...args);
-  const executeAntigravityAgent = (...args: any[]) => __ctx.executeAntigravityAgent(...args);
-  const detectLang = (...args: any[]) => __ctx.detectLang(...args);
-  const getDeptName = (...args: any[]) => __ctx.getDeptName(...args);
-  const getDeptRoleConstraint = (...args: any[]) => __ctx.getDeptRoleConstraint(...args);
-  const getPreferredLanguage = (...args: any[]) => __ctx.getPreferredLanguage(...args);
-  const getRoleLabel = (...args: any[]) => __ctx.getRoleLabel(...args);
-  const l = (...args: any[]) => __ctx.l(...args);
-  const pickL = (...args: any[]) => __ctx.pickL(...args);
-  const prettyStreamJson = (...args: any[]) => __ctx.prettyStreamJson(...args);
-  const resolveLang = (...args: any[]) => __ctx.resolveLang(...args);
+  // Deferred proxies — __ctx fields may be populated after initialization
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const _c = __ctx as any;
+  const appendTaskLog = ((...a: any[]) => _c.appendTaskLog(...a)) as RuntimeContext["appendTaskLog"];
+  const getProviderModelConfig = ((...a: any[]) =>
+    _c.getProviderModelConfig(...a)) as RuntimeContext["getProviderModelConfig"];
+  const killPidTree = ((...a: any[]) => _c.killPidTree(...a)) as RuntimeContext["killPidTree"];
+  const executeApiProviderAgent = ((...a: any[]) =>
+    _c.executeApiProviderAgent(...a)) as RuntimeContext["executeApiProviderAgent"];
+  const executeCopilotAgent = ((...a: any[]) => _c.executeCopilotAgent(...a)) as RuntimeContext["executeCopilotAgent"];
+  const executeAntigravityAgent = ((...a: any[]) =>
+    _c.executeAntigravityAgent(...a)) as RuntimeContext["executeAntigravityAgent"];
+  const detectLang = ((...a: any[]) => _c.detectLang(...a)) as RuntimeContext["detectLang"];
+  const getDeptName = ((...a: any[]) => _c.getDeptName(...a)) as RuntimeContext["getDeptName"];
+  const getDeptRoleConstraint = ((...a: any[]) =>
+    _c.getDeptRoleConstraint(...a)) as RuntimeContext["getDeptRoleConstraint"];
+  const getPreferredLanguage = ((...a: any[]) =>
+    _c.getPreferredLanguage(...a)) as RuntimeContext["getPreferredLanguage"];
+  const getRoleLabel = ((...a: any[]) => _c.getRoleLabel(...a)) as RuntimeContext["getRoleLabel"];
+  const l = ((...a: any[]) => _c.l(...a)) as RuntimeContext["l"];
+  const pickL = ((...a: any[]) => _c.pickL(...a)) as RuntimeContext["pickL"];
+  const prettyStreamJson = ((...a: any[]) => _c.prettyStreamJson(...a)) as RuntimeContext["prettyStreamJson"];
+  const resolveLang = ((...a: any[]) => _c.resolveLang(...a)) as RuntimeContext["resolveLang"];
 
   // ---------------------------------------------------------------------------
   // Track active child processes
