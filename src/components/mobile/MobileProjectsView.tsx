@@ -72,10 +72,7 @@ export function MobileProjectsView({ agents, departments }: MobileProjectsViewPr
        * We achieve this via a wrapper with data attributes and scoped CSS
        * applied via an inline <style> block that targets the internal structure.
        */}
-      <div
-        className="relative min-h-0 flex-1 overflow-hidden"
-        data-mobile-projects-tab={activeTab}
-      >
+      <div className="relative min-h-0 flex-1 overflow-hidden" data-mobile-projects-tab={activeTab}>
         {/*
          * Scoped style overrides for the two panes inside ProjectManagerContent.
          * The sidebar has class `w-full md:w-[280px]` and uses `hidden md:block`.

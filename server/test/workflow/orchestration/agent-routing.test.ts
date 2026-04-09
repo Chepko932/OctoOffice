@@ -24,9 +24,9 @@ describe("resolveAgentRouting", () => {
   });
 
   it("returns task-level routing when explicitly set to department", () => {
-    expect(
-      resolveAgentRouting({ agent_routing: "department", workflow_pack_key: null }, mockPackRegistry as any),
-    ).toBe("department");
+    expect(resolveAgentRouting({ agent_routing: "department", workflow_pack_key: null }, mockPackRegistry as any)).toBe(
+      "department",
+    );
   });
 
   it("falls back to pack default when task routing is null", () => {
@@ -42,9 +42,9 @@ describe("resolveAgentRouting", () => {
   });
 
   it("defaults to department when pack has no routing field", () => {
-    expect(
-      resolveAgentRouting({ agent_routing: null, workflow_pack_key: "no_routing" }, mockPackRegistry as any),
-    ).toBe("department");
+    expect(resolveAgentRouting({ agent_routing: null, workflow_pack_key: "no_routing" }, mockPackRegistry as any)).toBe(
+      "department",
+    );
   });
 
   it("defaults to department when pack not found", () => {

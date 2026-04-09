@@ -155,7 +155,13 @@ function collectKeywordMatches(text: string): Map<AgentSpecialization, string[]>
 function inferDepartmentSpecialization(targetDepartmentId: string): AgentSpecialization | null {
   if (targetDepartmentId === "design") return "design";
   if (targetDepartmentId === "planning" || targetDepartmentId === "research") return "docs";
-  if (targetDepartmentId === "dev" || targetDepartmentId === "qa" || targetDepartmentId === "testing" || targetDepartmentId === "review") return "code";
+  if (
+    targetDepartmentId === "dev" ||
+    targetDepartmentId === "qa" ||
+    targetDepartmentId === "testing" ||
+    targetDepartmentId === "review"
+  )
+    return "code";
   return null;
 }
 

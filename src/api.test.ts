@@ -155,14 +155,10 @@ describe("api client", () => {
 
   it("bootstrapSession은 401에서 prompt 입력 토큰으로 재시도한다", async () => {
     const fetchMock = vi.fn();
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: "unauthorized" }, 401)).mockResolvedValueOnce(
-      jsonResponse(
-        {
-          ok: true,
-        },
-        200,
-      ),
-    );
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ error: "unauthorized" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ passwordConfigured: false, authenticated: false, isRemote: false }, 200))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }, 200));
     vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
     vi.spyOn(window, "prompt").mockReturnValue("  refreshed-token  ");
 
@@ -170,7 +166,7 @@ describe("api client", () => {
     const ok = await api.bootstrapSession({ promptOnUnauthorized: true });
 
     expect(ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(window.sessionStorage.getItem("claw_api_auth_token")).toBe("refreshed-token");
   });
 

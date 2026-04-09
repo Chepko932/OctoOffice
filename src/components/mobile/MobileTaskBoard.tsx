@@ -35,7 +35,16 @@ interface MobileTaskBoardProps {
   onDiscardTask?: (id: string) => void;
 }
 
-export function MobileTaskBoard({ tasks, agents, departments, subtasks, onCreateTask, onAssignTask, onOpenTerminal, activePackKey }: MobileTaskBoardProps) {
+export function MobileTaskBoard({
+  tasks,
+  agents,
+  departments,
+  subtasks,
+  onCreateTask,
+  onAssignTask,
+  onOpenTerminal,
+  activePackKey,
+}: MobileTaskBoardProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<TaskStatus>("inbox");
   const [showCreate, setShowCreate] = useState(false);
@@ -243,7 +252,13 @@ export function MobileTaskBoard({ tasks, agents, departments, subtasks, onCreate
                             }}
                           >
                             {approvingPhase === phaseId
-                              ? t({ ko: "승인 중...", en: "Approving...", ja: "承認中...", zh: "审批中...", de: "Genehmige..." })
+                              ? t({
+                                  ko: "승인 중...",
+                                  en: "Approving...",
+                                  ja: "承認中...",
+                                  zh: "审批中...",
+                                  de: "Genehmige...",
+                                })
                               : t({
                                   ko: `✅ ${phaseId} 승인`,
                                   en: `✅ Approve ${phaseId}`,

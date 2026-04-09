@@ -131,10 +131,7 @@ export function selectSectionsForDepartment(
 /**
  * Build a prompt block from selected sections.
  */
-export function buildProjectContextPromptBlock(
-  title: string,
-  sections: Partial<ClaudeMdSections>,
-): string {
+export function buildProjectContextPromptBlock(title: string, sections: Partial<ClaudeMdSections>): string {
   const parts: string[] = [`[Project Context] ${title}`];
   for (const key of SECTION_KEYS) {
     const content = sections[key as SectionKey];

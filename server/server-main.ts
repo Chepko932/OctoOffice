@@ -264,7 +264,16 @@ const meetingCtx = createMeetingContext(rc);
 const reviewCtx = createReviewContext(rc);
 const projectCtx = createProjectContext(rc);
 const utilCtx = createUtilContext(rc);
-Object.assign(runtimeContext, messagingCtx, taskExecutionCtx, delegationCtx, meetingCtx, reviewCtx, projectCtx, utilCtx);
+Object.assign(
+  runtimeContext,
+  messagingCtx,
+  taskExecutionCtx,
+  delegationCtx,
+  meetingCtx,
+  reviewCtx,
+  projectCtx,
+  utilCtx,
+);
 
 assertRuntimeFunctionsResolved(runtimeContext, ROUTE_RUNTIME_HELPER_KEYS, "route helper wiring");
 
