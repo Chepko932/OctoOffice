@@ -109,7 +109,6 @@ export function MobileProjectsView({ agents, departments }: MobileProjectsViewPr
          * "projects" tab and switch to "editor" after a short microtask delay
          * (to let ProjectManagerContent update its selectedProjectId state first).
          */}
-        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
         <div
           className="h-full"
           onClick={(e) => {
