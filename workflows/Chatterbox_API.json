@@ -1,0 +1,42 @@
+{
+  "12": {
+    "inputs": {
+      "audio": "rl5B.mp3",
+      "audioUI": "/api/view?filename=rl5B.mp3&type=input&subfolder=&rand=0.19170230647156483"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Load Audio"
+    }
+  },
+  "25": {
+    "inputs": {
+      "text": "INPUT TEXT",
+      "language": "German (de)",
+      "exaggeration": 0.7,
+      "cfg_weight": 0.3,
+      "temperature": 0.8,
+      "repetition_penalty": 2,
+      "min_p": 0.05,
+      "top_p": 1,
+      "seed": 1516242261,
+      "use_cpu": false,
+      "keep_model_loaded": false,
+      "audio_prompt": ["12", 0]
+    },
+    "class_type": "FL_ChatterboxMultilingualTTS",
+    "_meta": {
+      "title": "FL Chatterbox Multilingual TTS"
+    }
+  },
+  "26": {
+    "inputs": {
+      "filename_prefix": "tts_output",
+      "audio": ["25", 0]
+    },
+    "class_type": "SaveAudio",
+    "_meta": {
+      "title": "Save Audio"
+    }
+  }
+}

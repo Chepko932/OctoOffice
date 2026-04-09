@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Office View Layout Concepts</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-base: #13132a;
+        --bg-surface: #1a1a36;
+        --bg-elevated: #222244;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-accent: rgba(74, 222, 128, 0.3);
+        --text-primary: #eeeef2;
+        --text-secondary: rgba(238, 238, 242, 0.6);
+        --text-muted: rgba(238, 238, 242, 0.35);
+        --accent: #4ade80;
+        --accent-dim: rgba(74, 222, 128, 0.15);
+        --amber: #facc15;
+        --blue: #3b82f6;
+        --red: #ef4444;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-base);
+        color: var(--text-primary);
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Tab Switcher */
+      .tab-bar {
+        display: flex;
+        gap: 2px;
+        padding: 16px 24px 0;
+        background: var(--bg-base);
+        border-bottom: 1px solid var(--border);
+      }
+      .tab {
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        color: var(--text-secondary);
+        background: transparent;
+        transition: all 0.2s;
+        position: relative;
+        top: 1px;
+      }
+      .tab:hover {
+        color: var(--text-primary);
+        background: var(--bg-surface);
+      }
+      .tab.active {
+        color: var(--accent);
+        background: var(--bg-surface);
+        border-color: var(--border);
+      }
+      .tab .tab-num {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        text-align: center;
+        border-radius: 4px;
+        font-size: 11px;
+        margin-right: 6px;
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .tab.active .tab-num {
+        background: var(--accent);
+        color: var(--bg-base);
+      }
+
+      /* Concept Panels */
+      .concepts {
+        flex: 1;
+        overflow: hidden;
+      }
+      .concept {
+        display: none;
+        height: calc(100vh - 50px);
+        flex-direction: column;
+      }
+      .concept.active {
+        display: flex;
+      }
+
+      .concept-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .concept-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .concept-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      /* ============================================ */
+      /* CONCEPT 1: Command Center                    */
+      /* ============================================ */
+      .cc-layout {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 56px;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 0;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .sidebar-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.15s;
+        color: var(--text-muted);
+      }
+      .sidebar-icon:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+      }
+      .sidebar-icon.active {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .sidebar-spacer {
+        flex: 1;
+      }
+      .sidebar-label {
+        font-size: 8px;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        margin-top: 8px;
+      }
+
+      .cc-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Office Strip (Top) */
+      .office-strip {
+        height: 240px;
+        min-height: 180px;
+        background: #0d0d1a;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .office-strip .resize-handle {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        cursor: ns-resize;
+        background: transparent;
+        z-index: 5;
+        transition: background 0.15s;
+      }
+      .office-strip .resize-handle:hover {
+        background: var(--accent-dim);
+      }
+
+      /* Pixel Office Canvas Mock */
+      .pixel-office {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        image-rendering: pixelated;
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      }
+
+      /* Floor grid */
+      .pixel-office::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 32px 32px;
+      }
+
+      /* Department rooms */
+      .dept-room {
+        position: absolute;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        flex-direction: column;
+        padding: 6px 8px;
+      }
+      .dept-room .dept-label {
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        opacity: 0.5;
+      }
+
+      .room-planning {
+        top: 16px;
+        left: 60px;
+        width: 180px;
+        height: 90px;
+        background: rgba(59, 130, 246, 0.08);
+      }
+      .room-planning .dept-label {
+        color: var(--blue);
+      }
+      .room-dev {
+        top: 16px;
+        left: 260px;
+        width: 220px;
+        height: 90px;
+        background: rgba(74, 222, 128, 0.08);
+      }
+      .room-dev .dept-label {
+        color: var(--accent);
+      }
+      .room-design {
+        top: 16px;
+        left: 500px;
+        width: 180px;
+        height: 90px;
+        background: rgba(168, 85, 247, 0.08);
+      }
+      .room-design .dept-label {
+        color: #a855f7;
+      }
+      .room-qa {
+        top: 125px;
+        left: 60px;
+        width: 180px;
+        height: 80px;
+        background: rgba(250, 204, 21, 0.08);
+      }
+      .room-qa .dept-label {
+        color: var(--amber);
+      }
+      .room-ops {
+        top: 125px;
+        left: 260px;
+        width: 160px;
+        height: 80px;
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .room-ops .dept-label {
+        color: var(--red);
+      }
+      .room-ceo {
+        top: 125px;
+        left: 440px;
+        width: 120px;
+        height: 80px;
+        background: rgba(250, 204, 21, 0.12);
+        border-color: rgba(250, 204, 21, 0.15);
+      }
+      .room-ceo .dept-label {
+        color: var(--amber);
+      }
+
+      /* Agent sprites (CSS pixel art) */
+      .sprite {
+        position: absolute;
+        width: 16px;
+        height: 24px;
+        image-rendering: pixelated;
+        transition: transform 0.3s ease;
+      }
+      .sprite-body {
+        width: 12px;
+        height: 14px;
+        border-radius: 2px;
+        margin: 0 auto;
+      }
+      .sprite-head {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin: 0 auto 0;
+        position: relative;
+      }
+      .sprite-status {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        position: absolute;
+        top: -2px;
+        right: -3px;
+        border: 1px solid #0d0d1a;
+      }
+      .sprite .sprite-name {
+        font-size: 6px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 1px;
+        white-space: nowrap;
+      }
+      .status-working {
+        background: var(--accent);
+        box-shadow: 0 0 4px var(--accent);
+      }
+      .status-idle {
+        background: #6b7280;
+      }
+      .status-break {
+        background: var(--amber);
+      }
+
+      /* Agent sidebar overlay on office */
+      .agent-sidebar-mini {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 44px;
+        background: rgba(26, 26, 54, 0.85);
+        backdrop-filter: blur(8px);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8px 0;
+        gap: 6px;
+      }
+      .mini-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .mini-avatar:hover {
+        transform: scale(1.1);
+      }
+      .mini-avatar .mini-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        position: absolute;
+        bottom: -1px;
+        right: -1px;
+        border: 1.5px solid rgba(26, 26, 54, 0.85);
+      }
+
+      /* Workspace (Bottom) */
+      .workspace {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .workspace-header {
+        display: flex;
+        align-items: center;
+        padding: 10px 16px;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-surface);
+      }
+      .ws-tab {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: all 0.15s;
+      }
+      .ws-tab:hover {
+        color: var(--text-secondary);
+      }
+      .ws-tab.active {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .ws-spacer {
+        flex: 1;
+      }
+      .ws-action {
+        font-size: 11px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        cursor: pointer;
+        background: transparent;
+      }
+      .ws-action:hover {
+        border-color: var(--border-accent);
+        color: var(--accent);
+      }
+
+      /* Task Board mock */
+      .task-board {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 12px 16px;
+        overflow-y: auto;
+      }
+      .task-col {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .col-header {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        padding: 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .col-count {
+        font-size: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+      .task-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .task-card:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+        transform: translateY(-1px);
+      }
+      .task-card-title {
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        line-height: 1.4;
+      }
+      .task-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+      .task-tag {
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: 600;
+      }
+      .tag-dev {
+        background: rgba(74, 222, 128, 0.15);
+        color: var(--accent);
+      }
+      .tag-design {
+        background: rgba(168, 85, 247, 0.15);
+        color: #a855f7;
+      }
+      .tag-qa {
+        background: rgba(250, 204, 21, 0.15);
+        color: var(--amber);
+      }
+      .tag-ops {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--red);
+      }
+      .task-assignee {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        font-size: 8px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ============================================ */
+      /* CONCEPT 2: Floating Minimap                  */
+      /* ============================================ */
+      .fm-layout {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+        position: relative;
+      }
+      .fm-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Full task board */
+      .fm-board {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Floating minimap */
+      .minimap {
+        position: absolute;
+        bottom: 16px;
+        right: 16px;
+        width: 320px;
+        height: 200px;
+        border-radius: 12px;
+        border: 1px solid var(--border-accent);
+        background: #0d0d1a;
+        overflow: hidden;
+        box-shadow:
+          0 8px 32px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(74, 222, 128, 0.1);
+        z-index: 10;
+        transition: all 0.3s ease;
+      }
+      .minimap:hover {
+        box-shadow:
+          0 12px 40px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(74, 222, 128, 0.2);
+        transform: translateY(-2px);
+      }
+      .minimap-header {
+        display: flex;
+        align-items: center;
+        padding: 6px 10px;
+        background: rgba(26, 26, 54, 0.9);
+        border-bottom: 1px solid var(--border);
+        gap: 6px;
+      }
+      .minimap-title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+      }
+      .minimap-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s ease infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .minimap-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 4px;
+      }
+      .minimap-btn {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: none;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        font-size: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .minimap-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-secondary);
+      }
+      .minimap-canvas {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Minimap sprites (smaller) */
+      .minimap .dept-room {
+        transform: scale(0.55);
+        transform-origin: top left;
+      }
+      .minimap .sprite {
+        transform: scale(0.7);
+      }
+
+      /* ============================================ */
+      /* CONCEPT 3: Living Header Strip               */
+      /* ============================================ */
+      .lh-layout {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+      .lh-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Living strip */
+      .living-strip {
+        height: 100px;
+        background: #0d0d1a;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .living-strip .strip-scene {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        background: linear-gradient(90deg, #1a1a2e, #16213e, #1a1a2e);
+      }
+
+      /* Horizontal rooms */
+      .strip-room {
+        position: absolute;
+        top: 12px;
+        height: 56px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        gap: 8px;
+      }
+      .strip-room .strip-label {
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        opacity: 0.4;
+      }
+      .strip-agents {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .strip-agent {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .strip-sprite {
+        width: 20px;
+        height: 28px;
+        position: relative;
+      }
+      .strip-sprite .ss-head {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin: 0 auto;
+      }
+      .strip-sprite .ss-body {
+        width: 14px;
+        height: 14px;
+        border-radius: 2px;
+        margin: 1px auto 0;
+      }
+      .strip-sprite .ss-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        position: absolute;
+        top: 0;
+        right: 0;
+        border: 1px solid #0d0d1a;
+      }
+      .strip-agent-name {
+        font-size: 6px;
+        color: var(--text-muted);
+      }
+
+      .sr-plan {
+        left: 2%;
+        width: 15%;
+        background: rgba(59, 130, 246, 0.06);
+      }
+      .sr-plan .strip-label {
+        color: var(--blue);
+      }
+      .sr-dev {
+        left: 18%;
+        width: 22%;
+        background: rgba(74, 222, 128, 0.06);
+      }
+      .sr-dev .strip-label {
+        color: var(--accent);
+      }
+      .sr-design {
+        left: 41%;
+        width: 15%;
+        background: rgba(168, 85, 247, 0.06);
+      }
+      .sr-design .strip-label {
+        color: #a855f7;
+      }
+      .sr-qa {
+        left: 57%;
+        width: 13%;
+        background: rgba(250, 204, 21, 0.06);
+      }
+      .sr-qa .strip-label {
+        color: var(--amber);
+      }
+      .sr-ops {
+        left: 71%;
+        width: 13%;
+        background: rgba(239, 68, 68, 0.06);
+      }
+      .sr-ops .strip-label {
+        color: var(--red);
+      }
+      .sr-ceo {
+        left: 85%;
+        width: 12%;
+        background: rgba(250, 204, 21, 0.08);
+        border-color: rgba(250, 204, 21, 0.12);
+      }
+      .sr-ceo .strip-label {
+        color: var(--amber);
+      }
+
+      .strip-status-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 22px;
+        background: rgba(26, 26, 54, 0.8);
+        backdrop-filter: blur(4px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        gap: 16px;
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+      .strip-stat {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .strip-stat-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      /* Annotations */
+      .annotation {
+        position: absolute;
+        font-size: 11px;
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px dashed var(--border-accent);
+        background: rgba(74, 222, 128, 0.05);
+        pointer-events: none;
+        z-index: 20;
+        white-space: nowrap;
+      }
+      .annotation::before {
+        content: "↕";
+        margin-right: 4px;
+        opacity: 0.5;
+      }
+
+      /* Vignette */
+      .vignette {
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 40px 10px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+      }
+
+      /* Animation for sprites */
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-2px);
+        }
+      }
+      .sprite.working {
+        animation: bob 1.2s ease infinite;
+      }
+      .strip-sprite.working {
+        animation: bob 1.2s ease infinite;
+      }
+
+      @keyframes walk {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(8px);
+        }
+        75% {
+          transform: translateX(-8px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div style="display: flex; flex-direction: column; height: 100vh">
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchTab(0)"><span class="tab-num">1</span>COMMAND CENTER</div>
+        <div class="tab" onclick="switchTab(1)"><span class="tab-num">2</span>FLOATING MINIMAP</div>
+        <div class="tab" onclick="switchTab(2)"><span class="tab-num">3</span>LIVING STRIP</div>
+      </div>
+
+      <div class="concepts">
+        <!-- ======================== -->
+        <!-- CONCEPT 1: COMMAND CENTER -->
+        <!-- ======================== -->
+        <div class="concept active" id="concept-0">
+          <div class="concept-header">
+            <div class="concept-title">Command Center — Split Layout</div>
+            <div class="concept-desc">
+              Office View oben als kompaktes Ambient-Panel, TaskBoard unten als Hauptarbeitsbereich. Beides permanent
+              sichtbar, kein View-Switching nötig.
+            </div>
+          </div>
+          <div class="cc-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+              <div class="sidebar-icon active">🏢</div>
+              <div class="sidebar-icon">⚡</div>
+              <div class="sidebar-icon">📊</div>
+              <div class="sidebar-icon">📋</div>
+              <div class="sidebar-icon">👥</div>
+              <div class="sidebar-spacer"></div>
+              <div class="sidebar-icon">⚙</div>
+            </div>
+
+            <div class="cc-main">
+              <!-- Office strip top -->
+              <div class="office-strip">
+                <div class="pixel-office">
+                  <div class="vignette"></div>
+
+                  <!-- Rooms -->
+                  <div class="dept-room room-planning"><span class="dept-label">PLANNING</span></div>
+                  <div class="dept-room room-dev"><span class="dept-label">DEVELOPMENT</span></div>
+                  <div class="dept-room room-design"><span class="dept-label">DESIGN</span></div>
+                  <div class="dept-room room-qa"><span class="dept-label">QA/QC</span></div>
+                  <div class="dept-room room-ops"><span class="dept-label">OPS</span></div>
+                  <div class="dept-room room-ceo"><span class="dept-label">CEO</span></div>
+
+                  <!-- Sprites in Planning -->
+                  <div class="sprite working" style="left: 90px; top: 50px">
+                    <div class="sprite-head" style="background: #5b8def">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #3b6bc4"></div>
+                    <div class="sprite-name">Planner</div>
+                  </div>
+                  <div class="sprite" style="left: 140px; top: 55px">
+                    <div class="sprite-head" style="background: #7c93c0">
+                      <div class="sprite-status status-idle"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #5a6f94"></div>
+                    <div class="sprite-name">Scout</div>
+                  </div>
+
+                  <!-- Sprites in Dev -->
+                  <div class="sprite working" style="left: 290px; top: 45px">
+                    <div class="sprite-head" style="background: #4ade80">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #22c55e"></div>
+                    <div class="sprite-name">Claude</div>
+                  </div>
+                  <div class="sprite working" style="left: 340px; top: 52px">
+                    <div class="sprite-head" style="background: #86efac">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #4ade80"></div>
+                    <div class="sprite-name">Codex</div>
+                  </div>
+                  <div class="sprite" style="left: 390px; top: 48px">
+                    <div class="sprite-head" style="background: #6ee7b7">
+                      <div class="sprite-status status-break"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #34d399"></div>
+                    <div class="sprite-name">Gemini</div>
+                  </div>
+                  <div class="sprite working" style="left: 430px; top: 55px">
+                    <div class="sprite-head" style="background: #a7f3d0">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #6ee7b7"></div>
+                    <div class="sprite-name">OCode</div>
+                  </div>
+
+                  <!-- Sprites in Design -->
+                  <div class="sprite working" style="left: 530px; top: 50px">
+                    <div class="sprite-head" style="background: #c084fc">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #a855f7"></div>
+                    <div class="sprite-name">Designer</div>
+                  </div>
+                  <div class="sprite" style="left: 580px; top: 48px">
+                    <div class="sprite-head" style="background: #d8b4fe">
+                      <div class="sprite-status status-idle"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #c084fc"></div>
+                    <div class="sprite-name">UX</div>
+                  </div>
+
+                  <!-- CEO -->
+                  <div class="sprite working" style="left: 480px; top: 145px">
+                    <div class="sprite-head" style="background: #fde047">
+                      <div class="sprite-status status-working"></div>
+                    </div>
+                    <div class="sprite-body" style="background: #facc15"></div>
+                    <div class="sprite-name">CEO ★</div>
+                  </div>
+                </div>
+
+                <!-- Agent mini sidebar -->
+                <div class="agent-sidebar-mini">
+                  <div class="mini-avatar" style="background: rgba(74, 222, 128, 0.2); color: #4ade80">
+                    C
+                    <div class="mini-dot status-working"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(74, 222, 128, 0.2); color: #86efac">
+                    X
+                    <div class="mini-dot status-working"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(74, 222, 128, 0.2); color: #6ee7b7">
+                    G
+                    <div class="mini-dot status-break"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(168, 85, 247, 0.2); color: #c084fc">
+                    D
+                    <div class="mini-dot status-working"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(250, 204, 21, 0.2); color: #fde047">
+                    ★
+                    <div class="mini-dot status-working"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(59, 130, 246, 0.2); color: #5b8def">
+                    P
+                    <div class="mini-dot status-working"></div>
+                  </div>
+                  <div class="mini-avatar" style="background: rgba(239, 68, 68, 0.15); color: #f87171">
+                    O
+                    <div class="mini-dot status-idle"></div>
+                  </div>
+                </div>
+
+                <div class="resize-handle" title="Drag to resize"></div>
+                <div class="annotation" style="right: 60px; bottom: 10px; font-size: 10px">
+                  ↕ Resizable — Drag to resize
+                </div>
+              </div>
+
+              <!-- Workspace below -->
+              <div class="workspace">
+                <div class="workspace-header">
+                  <div class="ws-tab active">TASKS</div>
+                  <div class="ws-tab">OPS</div>
+                  <div class="ws-tab">STATS</div>
+                  <div class="ws-tab">ROSTER</div>
+                  <div class="ws-spacer"></div>
+                  <button class="ws-action">+ New Task</button>
+                </div>
+                <div class="task-board">
+                  <div class="task-col">
+                    <div class="col-header">QUEUED <span class="col-count">3</span></div>
+                    <div class="task-card">
+                      <div class="task-card-title">Implement auth middleware</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span>
+                        <span>development</span>
+                        <span style="margin-left: auto">
+                          <span class="task-assignee" style="background: rgba(74, 222, 128, 0.2); color: #4ade80"
+                            >C</span
+                          >
+                        </span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Design system audit</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span>
+                        <span>design_studio</span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Setup CI pipeline</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-ops">OPS</span>
+                        <span>development</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">IN PROGRESS <span class="col-count">2</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--accent)">
+                      <div class="task-card-title">API endpoint refactor</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span>
+                        <span>Phase 3/5</span>
+                        <span style="margin-left: auto">
+                          <span class="task-assignee" style="background: rgba(74, 222, 128, 0.2); color: #86efac"
+                            >X</span
+                          >
+                        </span>
+                      </div>
+                    </div>
+                    <div class="task-card" style="border-left: 2px solid #a855f7">
+                      <div class="task-card-title">Landing page redesign</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span>
+                        <span>Phase 2/6</span>
+                        <span style="margin-left: auto">
+                          <span class="task-assignee" style="background: rgba(168, 85, 247, 0.2); color: #c084fc"
+                            >D</span
+                          >
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">REVIEW <span class="col-count">1</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--amber)">
+                      <div class="task-card-title">Integration test suite</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-qa">QA</span>
+                        <span>Awaiting review</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">DONE <span class="col-count">2</span></div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Database migration v3</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span>
+                        <span>Completed</span>
+                      </div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Security audit report</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-ops">OPS</span>
+                        <span>Completed</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== -->
+        <!-- CONCEPT 2: FLOATING MINIMAP -->
+        <!-- ======================== -->
+        <div class="concept" id="concept-1">
+          <div class="concept-header">
+            <div class="concept-title">Floating Minimap — Picture-in-Picture</div>
+            <div class="concept-desc">
+              TaskBoard nutzt den vollen Screen. Office View schwebt als kompakte, draggable Minimap in der Ecke — wie
+              eine Game-Minimap. Expandierbar per Klick.
+            </div>
+          </div>
+          <div class="fm-layout">
+            <div class="sidebar">
+              <div class="sidebar-icon">🏢</div>
+              <div class="sidebar-icon">⚡</div>
+              <div class="sidebar-icon">📊</div>
+              <div class="sidebar-icon active">📋</div>
+              <div class="sidebar-icon">👥</div>
+              <div class="sidebar-spacer"></div>
+              <div class="sidebar-icon">⚙</div>
+            </div>
+
+            <div class="fm-main">
+              <div class="fm-board">
+                <div class="workspace-header">
+                  <div class="ws-tab active">TASKS</div>
+                  <div class="ws-tab">OPS</div>
+                  <div class="ws-tab">STATS</div>
+                  <div class="ws-tab">ROSTER</div>
+                  <div class="ws-spacer"></div>
+                  <button class="ws-action">+ New Task</button>
+                </div>
+                <div class="task-board">
+                  <div class="task-col">
+                    <div class="col-header">QUEUED <span class="col-count">3</span></div>
+                    <div class="task-card">
+                      <div class="task-card-title">Implement auth middleware</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span><span>development</span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Design system audit</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span><span>design_studio</span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Setup CI pipeline</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-ops">OPS</span><span>development</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">IN PROGRESS <span class="col-count">3</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--accent)">
+                      <div class="task-card-title">API endpoint refactor</div>
+                      <div class="task-card-meta"><span class="task-tag tag-dev">DEV</span><span>Phase 3/5</span></div>
+                    </div>
+                    <div class="task-card" style="border-left: 2px solid #a855f7">
+                      <div class="task-card-title">Landing page redesign</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span><span>Phase 2/6</span>
+                      </div>
+                    </div>
+                    <div class="task-card" style="border-left: 2px solid var(--blue)">
+                      <div class="task-card-title">Research competitor analysis</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag" style="background: rgba(59, 130, 246, 0.15); color: var(--blue)"
+                          >PLAN</span
+                        ><span>Phase 1/5</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">REVIEW <span class="col-count">2</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--amber)">
+                      <div class="task-card-title">Integration test suite</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-qa">QA</span><span>Awaiting review</span>
+                      </div>
+                    </div>
+                    <div class="task-card" style="border-left: 2px solid var(--amber)">
+                      <div class="task-card-title">API documentation update</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span><span>Peer review</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">DONE <span class="col-count">3</span></div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Database migration v3</div>
+                      <div class="task-card-meta"><span class="task-tag tag-dev">DEV</span></div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Security audit report</div>
+                      <div class="task-card-meta"><span class="task-tag tag-ops">OPS</span></div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Component library setup</div>
+                      <div class="task-card-meta"><span class="task-tag tag-design">DESIGN</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating minimap -->
+              <div class="minimap">
+                <div class="minimap-header">
+                  <div class="minimap-dot"></div>
+                  <div class="minimap-title">OFFICE</div>
+                  <span style="font-size: 9px; color: var(--text-muted)">7 agents</span>
+                  <div class="minimap-actions">
+                    <button class="minimap-btn" title="Expand">⤢</button>
+                    <button class="minimap-btn" title="Close">×</button>
+                  </div>
+                </div>
+                <div class="minimap-canvas">
+                  <div class="pixel-office" style="transform: scale(0.42); transform-origin: top left">
+                    <div class="dept-room room-planning"><span class="dept-label">PLAN</span></div>
+                    <div class="dept-room room-dev"><span class="dept-label">DEV</span></div>
+                    <div class="dept-room room-design"><span class="dept-label">DSN</span></div>
+                    <div class="dept-room room-qa"><span class="dept-label">QA</span></div>
+                    <div class="dept-room room-ops"><span class="dept-label">OPS</span></div>
+                    <div class="dept-room room-ceo"><span class="dept-label">CEO</span></div>
+
+                    <div class="sprite working" style="left: 100px; top: 50px">
+                      <div class="sprite-head" style="background: #5b8def">
+                        <div class="sprite-status status-working"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #3b6bc4"></div>
+                    </div>
+                    <div class="sprite working" style="left: 290px; top: 45px">
+                      <div class="sprite-head" style="background: #4ade80">
+                        <div class="sprite-status status-working"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #22c55e"></div>
+                    </div>
+                    <div class="sprite working" style="left: 340px; top: 52px">
+                      <div class="sprite-head" style="background: #86efac">
+                        <div class="sprite-status status-working"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #4ade80"></div>
+                    </div>
+                    <div class="sprite" style="left: 390px; top: 48px">
+                      <div class="sprite-head" style="background: #6ee7b7">
+                        <div class="sprite-status status-break"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #34d399"></div>
+                    </div>
+                    <div class="sprite working" style="left: 530px; top: 50px">
+                      <div class="sprite-head" style="background: #c084fc">
+                        <div class="sprite-status status-working"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #a855f7"></div>
+                    </div>
+                    <div class="sprite working" style="left: 480px; top: 145px">
+                      <div class="sprite-head" style="background: #fde047">
+                        <div class="sprite-status status-working"></div>
+                      </div>
+                      <div class="sprite-body" style="background: #facc15"></div>
+                    </div>
+                  </div>
+                  <div class="vignette"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== -->
+        <!-- CONCEPT 3: LIVING STRIP  -->
+        <!-- ======================== -->
+        <div class="concept" id="concept-2">
+          <div class="concept-header">
+            <div class="concept-title">Living Strip — Ambient Header</div>
+            <div class="concept-desc">
+              Die Office View wird zu einem schmalen, immer sichtbaren Streifen am oberen Rand. Agents bewegen sich
+              horizontal durch Department-Zonen — wie ein lebendiges Terrarium. Status-Bar zeigt Aggregate.
+            </div>
+          </div>
+          <div class="lh-layout">
+            <div class="sidebar">
+              <div class="sidebar-icon active">🏢</div>
+              <div class="sidebar-icon">⚡</div>
+              <div class="sidebar-icon">📊</div>
+              <div class="sidebar-icon">📋</div>
+              <div class="sidebar-icon">👥</div>
+              <div class="sidebar-spacer"></div>
+              <div class="sidebar-icon">⚙</div>
+            </div>
+
+            <div class="lh-main">
+              <!-- Living strip -->
+              <div class="living-strip">
+                <div class="strip-scene">
+                  <!-- Department zones horizontal -->
+                  <div class="strip-room sr-plan">
+                    <span class="strip-label">PLAN</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #5b8def"></div>
+                          <div class="ss-body" style="background: #3b6bc4"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">Planner</span>
+                      </div>
+                      <div class="strip-agent">
+                        <div class="strip-sprite">
+                          <div class="ss-head" style="background: #7c93c0"></div>
+                          <div class="ss-body" style="background: #5a6f94"></div>
+                          <div class="ss-dot status-idle"></div>
+                        </div>
+                        <span class="strip-agent-name">Scout</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="strip-room sr-dev">
+                    <span class="strip-label">DEV</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #4ade80"></div>
+                          <div class="ss-body" style="background: #22c55e"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">Claude</span>
+                      </div>
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #86efac"></div>
+                          <div class="ss-body" style="background: #4ade80"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">Codex</span>
+                      </div>
+                      <div class="strip-agent">
+                        <div class="strip-sprite">
+                          <div class="ss-head" style="background: #6ee7b7"></div>
+                          <div class="ss-body" style="background: #34d399"></div>
+                          <div class="ss-dot status-break"></div>
+                        </div>
+                        <span class="strip-agent-name">Gemini</span>
+                      </div>
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #a7f3d0"></div>
+                          <div class="ss-body" style="background: #6ee7b7"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">OCode</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="strip-room sr-design">
+                    <span class="strip-label">DSN</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #c084fc"></div>
+                          <div class="ss-body" style="background: #a855f7"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">Design</span>
+                      </div>
+                      <div class="strip-agent">
+                        <div class="strip-sprite">
+                          <div class="ss-head" style="background: #d8b4fe"></div>
+                          <div class="ss-body" style="background: #c084fc"></div>
+                          <div class="ss-dot status-idle"></div>
+                        </div>
+                        <span class="strip-agent-name">UX</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="strip-room sr-qa">
+                    <span class="strip-label">QA</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #fde047"></div>
+                          <div class="ss-body" style="background: #eab308"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">Tester</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="strip-room sr-ops">
+                    <span class="strip-label">OPS</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite">
+                          <div class="ss-head" style="background: #f87171"></div>
+                          <div class="ss-body" style="background: #ef4444"></div>
+                          <div class="ss-dot status-idle"></div>
+                        </div>
+                        <span class="strip-agent-name">DevOps</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="strip-room sr-ceo">
+                    <span class="strip-label">CEO</span>
+                    <div class="strip-agents">
+                      <div class="strip-agent">
+                        <div class="strip-sprite working">
+                          <div class="ss-head" style="background: #fde047"></div>
+                          <div class="ss-body" style="background: #facc15"></div>
+                          <div class="ss-dot status-working"></div>
+                        </div>
+                        <span class="strip-agent-name">CEO ★</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Status bar -->
+                  <div class="strip-status-bar">
+                    <div class="strip-stat">
+                      <div class="strip-stat-dot" style="background: var(--accent)"></div>
+                      5 working
+                    </div>
+                    <div class="strip-stat">
+                      <div class="strip-stat-dot" style="background: var(--amber)"></div>
+                      1 break
+                    </div>
+                    <div class="strip-stat">
+                      <div class="strip-stat-dot" style="background: #6b7280"></div>
+                      2 idle
+                    </div>
+                    <span style="margin-left: auto; font-size: 9px; opacity: 0.4"
+                      >Click to expand full office view</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Full workspace below -->
+              <div class="workspace">
+                <div class="workspace-header">
+                  <div class="ws-tab active">TASKS</div>
+                  <div class="ws-tab">OPS</div>
+                  <div class="ws-tab">STATS</div>
+                  <div class="ws-tab">ROSTER</div>
+                  <div class="ws-spacer"></div>
+                  <button class="ws-action">+ New Task</button>
+                </div>
+                <div class="task-board">
+                  <div class="task-col">
+                    <div class="col-header">QUEUED <span class="col-count">3</span></div>
+                    <div class="task-card">
+                      <div class="task-card-title">Implement auth middleware</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-dev">DEV</span><span>development</span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Design system audit</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span><span>design_studio</span>
+                      </div>
+                    </div>
+                    <div class="task-card">
+                      <div class="task-card-title">Setup CI pipeline</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-ops">OPS</span><span>development</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">IN PROGRESS <span class="col-count">2</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--accent)">
+                      <div class="task-card-title">API endpoint refactor</div>
+                      <div class="task-card-meta"><span class="task-tag tag-dev">DEV</span><span>Phase 3/5</span></div>
+                    </div>
+                    <div class="task-card" style="border-left: 2px solid #a855f7">
+                      <div class="task-card-title">Landing page redesign</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-design">DESIGN</span><span>Phase 2/6</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">REVIEW <span class="col-count">1</span></div>
+                    <div class="task-card" style="border-left: 2px solid var(--amber)">
+                      <div class="task-card-title">Integration test suite</div>
+                      <div class="task-card-meta">
+                        <span class="task-tag tag-qa">QA</span><span>Awaiting review</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="task-col">
+                    <div class="col-header">DONE <span class="col-count">2</span></div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Database migration v3</div>
+                      <div class="task-card-meta"><span class="task-tag tag-dev">DEV</span></div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.6">
+                      <div class="task-card-title">Security audit report</div>
+                      <div class="task-card-meta"><span class="task-tag tag-ops">OPS</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function switchTab(idx) {
+        document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+        document.querySelectorAll(".concept").forEach((c, i) => c.classList.toggle("active", i === idx));
+      }
+    </script>
+  </body>
+</html>
