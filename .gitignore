@@ -1,0 +1,95 @@
+.superpowers/
+node_modules/
+dist/
+*.tsbuildinfo
+/assets/
+!/public/assets/
+# Runtime artifacts
+logs/
+custom-skills/
+/tasks/
+*.log
+*.pid
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+.direnv/
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+id_rsa
+id_ed25519
+credentials.json
+secrets*.json
+
+# Local reports/worktrees
+docs/reports/*
+!docs/reports/Sample_Slides/
+!docs/reports/Sample_Slides/**
+!docs/reports/PPT_Sample.pptx
+docs/.bkit-*
+docs/.pdca-*
+.octooffice-worktrees/*
+.octooffice/
+START
+
+# IDE / Editor / AI
+.vscode/
+.idea/
+tasks.md
+*.swp
+*.swo
+*~
+
+# Coverage / test artifacts
+coverage/
+.nyc_output/
+
+# NPM auth
+.npmrc
+
+# Local AI assistant artifacts
+.agents/
+.claude/
+skills-lock.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Video pipeline output
+video_output/
+
+# Research pipeline output
+research_output/
+
+# Design pipeline output
+design_output/
+
+# Tiled map editor source files
+*.tmx
+
+# Auto-created task workspaces
+workspaces/
+
+# PRODUCTION project output
+PRODUCTION/
+sss/
+.pnpm-store/
+
+# Playwright artifacts
+test-results/
+.playwright-mcp/
+.worktrees/
+test-screenshots/
+server/packs/community/nefesh_gtm/
+.worktrees/
