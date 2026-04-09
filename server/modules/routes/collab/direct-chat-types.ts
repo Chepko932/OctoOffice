@@ -64,14 +64,18 @@ export type DirectChatDeps = {
     taskId?: string | null,
   ) => void;
   registerTaskMessengerRoute: (taskId: string, options?: DelegationOptions) => void;
-  chooseSafeReply: (run: DirectReplyPayload, lang: Lang, context: "direct", agent: AgentRow) => string;
+  chooseSafeReply: (run: { text?: string }, lang: string, context: string, agent?: AgentRow) => string;
   buildCliFailureMessage: (agent: AgentRow, lang: Lang, reason: string) => string;
-  buildDirectReplyPrompt: (agent: AgentRow, ceoMessage: string, messageType: string) => DirectReplyBuild;
+  buildDirectReplyPrompt: (
+    agent: AgentRow,
+    ceoMessage: string,
+    messageType: string,
+  ) => { prompt: string; lang: string };
   runAgentOneShot: (
     agent: AgentRow,
     prompt: string,
-    opts: { projectPath: string; rawOutput: true; noTools?: boolean },
-  ) => Promise<DirectReplyPayload>;
+    opts?: { projectPath?: string; rawOutput?: true; noTools?: boolean },
+  ) => Promise<{ text?: string }>;
   executeApiProviderAgent: RuntimeContext["executeApiProviderAgent"];
   executeCopilotAgent: RuntimeContext["executeCopilotAgent"];
   executeAntigravityAgent: RuntimeContext["executeAntigravityAgent"];

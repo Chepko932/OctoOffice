@@ -126,6 +126,7 @@ function makePack(phases: Phase[], key = "test_pack"): LoadedPack {
       name: { en: "Test Pack" },
       version: "1.0.0",
       schema_version: 1,
+      agent_routing: "single" as const,
       description: { en: "A test pack" },
     },
     input: { required: [], optional: [] },

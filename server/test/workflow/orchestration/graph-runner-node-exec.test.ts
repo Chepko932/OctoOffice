@@ -142,7 +142,14 @@ function makePhase(
 function makePack(phases: Phase[], key = "test_pack"): LoadedPack {
   const graph = buildGraph(key, phases);
   const definition: PackDefinition = {
-    pack: { key, name: { en: "Test Pack" }, version: "1.0.0", schema_version: 1, description: { en: "Test" } },
+    pack: {
+      key,
+      name: { en: "Test Pack" },
+      version: "1.0.0",
+      schema_version: 1,
+      agent_routing: "single" as const,
+      description: { en: "Test" },
+    },
     input: { required: [], optional: [] },
     phases,
   };

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import type { RuntimeContext } from "../../../types/runtime-context.ts";
-import type { CliUsageEntry } from "../shared/types.ts";
+import type { CliUsageEntry } from "../../workflow/agents/providers/types.ts";
 import { logger } from "../../../observability/logger.ts";
 
 const log = logger.child({ module: "ops" });

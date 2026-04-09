@@ -23,10 +23,10 @@ type LocalizedLines = {
 };
 
 type CreateReplyCoreToolsDeps = {
-  detectLang: (text: string) => string;
-  getPreferredLanguage: () => string;
-  pickL: (lines: LocalizedLines, lang: string) => string;
-  prettyStreamJson: (raw: string) => string;
+  detectLang: (text: string) => Lang;
+  getPreferredLanguage: () => Lang;
+  pickL: (lines: LocalizedLines, lang: Lang) => string;
+  prettyStreamJson: (raw: string, opts?: { includeReasoning?: boolean }) => string;
 };
 
 const MEETING_BUBBLE_EMPTY: LocalizedLines = {

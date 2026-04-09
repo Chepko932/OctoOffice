@@ -327,6 +327,8 @@ export interface WorkflowAgentExports {
     logStream: WriteStream,
     signal: AbortSignal,
     taskId?: string,
+    preferredAccountId?: string | null,
+    safeWriteOverride?: (text: string) => boolean,
   ) => Promise<void>;
   executeAntigravityAgent: (
     prompt: string,
@@ -334,6 +336,7 @@ export interface WorkflowAgentExports {
     signal: AbortSignal,
     taskId?: string,
     preferredAccountId?: string | null,
+    safeWriteOverride?: (text: string) => boolean,
   ) => Promise<void>;
   executeApiProviderAgent: (
     prompt: string,
@@ -456,13 +459,14 @@ export interface RouteCollabExports {
   getDeptRoleConstraint: (deptId: string, deptName: string) => string;
   formatTaskSubtaskProgressSummary: (taskId: string, lang: Lang) => string;
   processSubtaskDelegations: (taskId: string, opts?: { includeRender?: boolean }) => void;
+  maybeNotifyAllSubtasksComplete: (parentTaskId: string) => void;
   reconcileCrossDeptSubtasks: (parentTaskId?: string) => void;
   recoverCrossDeptQueueAfterMissingCallback: (completedChildTaskId: string) => void;
   resolveProjectPath: (task: {
     project_id?: string | null;
     project_path?: string | null;
     description?: string | null;
-    title?: string;
+    title?: string | null;
   }) => string | null;
   handleReportRequest: (targetAgentId: string, ceoMessage: string) => boolean;
   handleTaskDelegation: (

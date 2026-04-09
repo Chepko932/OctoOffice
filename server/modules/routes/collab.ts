@@ -60,7 +60,9 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
   const subtaskDelegationCallbacks = __ctx.subtaskDelegationCallbacks;
   const subtaskDelegationCompletionNoticeSent = __ctx.subtaskDelegationCompletionNoticeSent;
   const subtaskDelegationDispatchInFlight = __ctx.subtaskDelegationDispatchInFlight;
-  const resolveProjectPathBase = (...args: any[]) => __ctx.resolveProjectPath(...args);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const resolveProjectPathBase = ((...args: any[]) =>
+    (__ctx as any).resolveProjectPath(...args)) as RuntimeContext["resolveProjectPath"];
 
   // ---------------------------------------------------------------------------
   // Agent auto-reply & task delegation logic
@@ -792,7 +794,7 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     stopRequestedTasks,
     stopRequestModeByTask,
     recordTaskCreationAudit,
-    resolveProjectPath: resolveProjectPathBase,
+    resolveProjectPath: resolveProjectPathBase as any,
     createWorktree,
     logsDir,
     ensureTaskExecutionSession,
@@ -877,10 +879,10 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     pickL,
     sendAgentMessage,
     registerTaskMessengerRoute,
-    chooseSafeReply,
+    chooseSafeReply: chooseSafeReply as any,
     buildCliFailureMessage,
-    buildDirectReplyPrompt,
-    runAgentOneShot,
+    buildDirectReplyPrompt: buildDirectReplyPrompt as any,
+    runAgentOneShot: runAgentOneShot as any,
     executeApiProviderAgent,
     executeCopilotAgent,
     executeAntigravityAgent,
@@ -910,6 +912,7 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     getDeptRoleConstraint,
     formatTaskSubtaskProgressSummary,
     processSubtaskDelegations,
+    maybeNotifyAllSubtasksComplete,
     reconcileCrossDeptSubtasks,
     recoverCrossDeptQueueAfterMissingCallback,
     resolveProjectPath,

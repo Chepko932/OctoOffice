@@ -159,7 +159,7 @@ export function registerUpdateAutoRoutes(base: UpdateAutoRouteBaseDeps, util: Ut
 
   function logAutoUpdate(message: string): void {
     try {
-      appendTaskLog(null, "system", `[auto-update] ${message}`);
+      appendTaskLog("", "system", `[auto-update] ${message}`);
     } catch {
       // ignore log failures
     }

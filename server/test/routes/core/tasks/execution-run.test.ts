@@ -209,8 +209,11 @@ function createMockDeps(
     resolveLang: () => "en" as any,
     ensureTaskExecutionSession: vi.fn(() => ({
       sessionId: "session-1",
+      taskId: "task-1",
       agentId: AGENT_ID,
       provider: "claude",
+      openedAt: Date.now(),
+      lastTouchedAt: Date.now(),
     })),
     resolveProjectPath: vi.fn(() => "/tmp/test-project"),
     logsDir: "/tmp/logs",

@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { applyBaseSchema } from "../../../modules/bootstrap/schema/base-schema.ts";
 import { migration as baseline } from "../../../modules/bootstrap/migrations/0000-baseline.ts";
-import { hasColumn, hasTable, hasIndex } from "../../../modules/bootstrap/migrations/migration-types.ts";
+import { hasColumn, hasTable } from "../../../modules/bootstrap/migrations/migration-types.ts";
 
 let db: DatabaseSync;
 

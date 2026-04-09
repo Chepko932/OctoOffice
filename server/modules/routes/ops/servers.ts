@@ -60,7 +60,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
   });
 
   app.get("/api/ops/servers/allocations", (req, res) => {
-    const status = normalizeTextField(req.query.status).toLowerCase();
+    const status = (normalizeTextField(req.query.status) ?? "").toLowerCase();
     const validStatus = status && ["queued", "active", "released"].includes(status) ? status : "";
     const sql = `
       SELECT

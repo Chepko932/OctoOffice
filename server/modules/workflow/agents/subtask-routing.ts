@@ -19,14 +19,14 @@ type SubtaskRoutingDeps = {
     description?: string | null;
     project_path?: string | null;
   }) => string | null;
-  resolveLang: (text: string) => Lang;
-  findTeamLeader: (departmentId: string, candidateAgentIds?: string[] | null) => any;
-  getDeptName: (departmentId: string) => string;
-  pickL: (choices: any, lang: string) => string;
-  l: (ko: string[], en: string[], ja: string[], zh: string[]) => any;
+  resolveLang: (text?: string, fallback?: Lang) => Lang;
+  findTeamLeader: (departmentId: string | null, candidateAgentIds?: string[] | null) => any;
+  getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
+  pickL: (choices: any, lang: Lang) => string;
+  l: (ko: string[], en: string[], ja?: string[], zh?: string[], de?: string[]) => any;
   broadcast: (event: string, payload: unknown) => void;
-  appendTaskLog: (taskId: string | null, kind: string, message: string) => void;
-  notifyCeo: (message: string, taskId: string | null, messageType?: string) => void;
+  appendTaskLog: (taskId: string, kind: string, message: string) => void;
+  notifyCeo: (content: string, taskId?: string | null, messageType?: string) => void;
 };
 
 export function createSubtaskRoutingTools(deps: SubtaskRoutingDeps) {

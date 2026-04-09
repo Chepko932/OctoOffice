@@ -5,13 +5,13 @@ import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 // ---------------------------------------------------------------------------
 
 /** Minimal SQLite-like DB handle used by session helpers. */
-export interface PasswordDb {
+export type PasswordDb = {
   prepare: (sql: string) => {
-    run: (...args: unknown[]) => void;
-    get: (...args: unknown[]) => unknown;
-    all: (...args: unknown[]) => unknown[];
+    run: (...args: any[]) => any;
+    get: (...args: any[]) => any;
+    all: (...args: any[]) => any[];
   };
-}
+};
 
 // ---------------------------------------------------------------------------
 // scrypt parameters

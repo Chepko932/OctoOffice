@@ -226,7 +226,7 @@ function createDeps(seed?: {
     activeProcesses: Map<string, { pid: number; kill: () => void }>;
     stopRequestedTasks: Set<string>;
     stopRequestModeByTask: Map<string, "pause" | "cancel">;
-    taskExecutionSessions: Map<string, { sessionId: string; agentId?: string; provider?: string }>;
+    taskExecutionSessions: Map<string, any>;
   };
 } {
   const taskId = "task-1";
@@ -287,14 +287,28 @@ function createDeps(seed?: {
 
   const stopRequestedTasks = new Set<string>();
   const stopRequestModeByTask = new Map<string, "pause" | "cancel">();
-  const taskExecutionSessions = new Map<string, { sessionId: string; agentId?: string; provider?: string }>();
+  const taskExecutionSessions = new Map<string, any>();
   if (seed?.sessionId) {
-    taskExecutionSessions.set(taskId, { sessionId: seed.sessionId });
+    taskExecutionSessions.set(taskId, {
+      sessionId: seed.sessionId,
+      taskId,
+      agentId: "",
+      provider: "",
+      openedAt: Date.now(),
+      lastTouchedAt: Date.now(),
+    });
   }
   const ensureTaskExecutionSession = vi.fn((taskIdInput: string, agentIdInput: string, provider: string) => {
     const existing = taskExecutionSessions.get(taskIdInput);
     if (existing?.sessionId) return existing;
-    const created = { sessionId: `session-auto-${taskIdInput}`, agentId: agentIdInput, provider };
+    const created = {
+      sessionId: `session-auto-${taskIdInput}`,
+      taskId: taskIdInput,
+      agentId: agentIdInput,
+      provider,
+      openedAt: Date.now(),
+      lastTouchedAt: Date.now(),
+    };
     taskExecutionSessions.set(taskIdInput, created);
     return created;
   });
@@ -312,7 +326,13 @@ function createDeps(seed?: {
     broadcast: vi.fn(),
     notifyCeo,
     pickL: (bundle: any, lang: string) => bundle[lang] ?? bundle.en ?? bundle.ko,
-    l: (ko: string[], en: string[], ja: string[], zh: string[]) => ({ ko, en, ja, zh }),
+    l: ((ko: string[], en: string[], ja?: string[], zh?: string[], de?: string[]) => ({
+      ko,
+      en,
+      ja: ja ?? [],
+      zh: zh ?? [],
+      de: de ?? [],
+    })) as any,
     stopRequestedTasks,
     stopRequestModeByTask,
     interruptPidTree,

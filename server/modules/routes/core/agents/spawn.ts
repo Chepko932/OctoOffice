@@ -2,10 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Express } from "express";
 import type { DatabaseSync } from "node:sqlite";
-import type { ChildProcess } from "node:child_process";
 import { notifyTaskStatus } from "../../../../gateway/client.ts";
 import type { TaskExecutionContext } from "../../../../types/runtime-context-domains.ts";
-import type { AgentRow, Lang, TaskExecutionSessionState } from "../../../../types/workflow-types.ts";
+import type { Lang, TaskExecutionSessionState } from "../../../../types/workflow-types.ts";
 import type { L10n } from "../../collab/language-policy.ts";
 import { ensureVideoPreprodRemotionBestPracticesSkill } from "../../../workflow/core/video-skill-bootstrap.ts";
 

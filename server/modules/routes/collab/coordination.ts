@@ -37,6 +37,7 @@ export type CollabCoordinationDeps = Pick<
   | "isTaskWorkflowInterrupted"
   | "l"
   | "logsDir"
+  | "maybeNotifyAllSubtasksComplete"
   | "notifyCeo"
   | "nowMs"
   | "pickL"
