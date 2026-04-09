@@ -67,7 +67,9 @@ export default function MobileHeader({
       style={{ background: "var(--th-bg-header)", borderBottom: "1px solid var(--th-border)" }}
     >
       <div className="flex h-11 w-11 items-center justify-center">
-        <span className="text-sm font-bold" style={{ color: "var(--th-accent)", fontFamily: "'Press Start 2P'" }}>M</span>
+        <span className="text-sm font-bold" style={{ color: "var(--th-accent)", fontFamily: "'Press Start 2P'" }}>
+          M
+        </span>
       </div>
       <div className="min-w-0 px-2 text-center">
         <p className="truncate text-xs font-medium tracking-wide" style={{ color: "var(--th-text-secondary)" }}>

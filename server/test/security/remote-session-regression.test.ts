@@ -131,10 +131,7 @@ describe("remote session cookie is not upgraded to master session token (integra
 
     const app = buildTestApp(db, true);
 
-    await request(app)
-      .get("/api/core/test")
-      .set("Cookie", `${SESSION_COOKIE_NAME}=bogus-token-value`)
-      .expect(401);
+    await request(app).get("/api/core/test").set("Cookie", `${SESSION_COOKIE_NAME}=bogus-token-value`).expect(401);
   });
 });
 
@@ -217,10 +214,7 @@ describe("password change invalidates all remote sessions", () => {
     const sessionToken = cookieMatch![1];
 
     // Verify session works
-    await request(app)
-      .get("/api/core/test")
-      .set("Cookie", `${SESSION_COOKIE_NAME}=${sessionToken}`)
-      .expect(200);
+    await request(app).get("/api/core/test").set("Cookie", `${SESSION_COOKIE_NAME}=${sessionToken}`).expect(200);
 
     // Change password via the API (need to be authenticated for this)
     await request(app)
@@ -230,10 +224,7 @@ describe("password change invalidates all remote sessions", () => {
       .expect(200);
 
     // The old session should now be invalid
-    await request(app)
-      .get("/api/core/test")
-      .set("Cookie", `${SESSION_COOKIE_NAME}=${sessionToken}`)
-      .expect(401);
+    await request(app).get("/api/core/test").set("Cookie", `${SESSION_COOKIE_NAME}=${sessionToken}`).expect(401);
   });
 });
 

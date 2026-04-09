@@ -97,9 +97,7 @@ export default function DepartmentDetail({
         </p>
       ) : (
         deptAgents.map((agent) => {
-          const activeTask = tasks.find(
-            (task) => task.assigned_agent_id === agent.id && task.status === "in_progress",
-          );
+          const activeTask = tasks.find((task) => task.assigned_agent_id === agent.id && task.status === "in_progress");
           const statusStyle = STATUS_STYLES[agent.status] ?? STATUS_STYLES.offline;
 
           return (

@@ -339,7 +339,13 @@ export default function ProjectEditorPanel({
         </div>
       )}
       <label className="block text-xs" style={{ color: "var(--th-text-secondary)" }}>
-        {t({ ko: "프로젝트 설명", en: "Project Description", ja: "プロジェクト説明", zh: "Project Description", de: "Projektbeschreibung" })}
+        {t({
+          ko: "프로젝트 설명",
+          en: "Project Description",
+          ja: "プロジェクト説明",
+          zh: "Project Description",
+          de: "Projektbeschreibung",
+        })}
         <textarea
           rows={3}
           value={coreGoal}

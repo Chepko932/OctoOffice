@@ -53,8 +53,20 @@ export default function CliAuthMethodPicker({
           <div className="mb-2 text-2xl">{isClaude ? "🟣" : "💬"}</div>
           <div className="text-sm font-medium" style={{ color: "var(--th-text-heading)" }}>
             {isClaude
-              ? t({ ko: "Claude 계정", en: "Claude Account", ja: "Claudeアカウント", zh: "Claude Account", de: "Claude-Konto" })
-              : t({ ko: "ChatGPT 계정", en: "ChatGPT Account", ja: "ChatGPTアカウント", zh: "ChatGPT Account", de: "ChatGPT-Konto" })}
+              ? t({
+                  ko: "Claude 계정",
+                  en: "Claude Account",
+                  ja: "Claudeアカウント",
+                  zh: "Claude Account",
+                  de: "Claude-Konto",
+                })
+              : t({
+                  ko: "ChatGPT 계정",
+                  en: "ChatGPT Account",
+                  ja: "ChatGPTアカウント",
+                  zh: "ChatGPT Account",
+                  de: "ChatGPT-Konto",
+                })}
           </div>
           <div className="mt-1 text-xs" style={{ color: "var(--th-text-muted)" }}>
             {isClaude

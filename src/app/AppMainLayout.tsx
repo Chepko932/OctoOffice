@@ -391,7 +391,10 @@ export default function AppMainLayout({
           {/* Office view: MissionControl (normal) or fullscreen RetroOfficeView (expanded) */}
           {view === "office" && !officeExpanded && (
             <>
-              <main className="flex-1 overflow-hidden pb-[calc(56px+env(safe-area-inset-bottom))] lg:pb-0" style={{ background: "var(--bg-base)" }}>
+              <main
+                className="flex-1 overflow-hidden pb-[calc(56px+env(safe-area-inset-bottom))] lg:pb-0"
+                style={{ background: "var(--bg-base)" }}
+              >
                 <MissionControl
                   agents={pack.officePresentation.agents}
                   tasks={pack.tasksForActivePack}

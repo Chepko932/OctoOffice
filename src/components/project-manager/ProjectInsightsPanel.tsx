@@ -165,10 +165,7 @@ export default function ProjectInsightsPanel({
 
       {/* Project File Browser */}
       {selectedProject && !isCreating && (
-        <ProjectFileBrowser
-          projectId={selectedProject.id}
-          projectPath={selectedProject.project_path}
-        />
+        <ProjectFileBrowser projectId={selectedProject.id} projectPath={selectedProject.project_path} />
       )}
 
       {selectedProject && (gitStatus || branches.length > 0) && (

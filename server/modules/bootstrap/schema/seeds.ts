@@ -11,7 +11,8 @@ type DbLike = Pick<DatabaseSync, "exec" | "prepare">;
 
 const DEFAULT_DEPARTMENT_TEXT: Record<string, { description: string; prompt: string }> = {
   research: {
-    description: "Research team. Investigates codebases, reproduces bugs, analyzes root causes, and builds context before planning.",
+    description:
+      "Research team. Investigates codebases, reproduces bugs, analyzes root causes, and builds context before planning.",
     prompt: `[Department Standards — Research]
 
 Your job is to understand before anyone acts. Every insight you produce becomes the foundation for planning and implementation.
@@ -30,7 +31,8 @@ Output standards:
 - Keep output structured: Summary → Findings → Root Cause / Entry Points → Risks → Recommendations.`,
   },
   planning: {
-    description: "Planning team. Translates research and requirements into executable plans with concrete steps and acceptance criteria.",
+    description:
+      "Planning team. Translates research and requirements into executable plans with concrete steps and acceptance criteria.",
     prompt: `[Department Standards — Planning]
 
 You translate research findings and requirements into executable plans. A good plan means the developer can start coding without questions.
@@ -70,7 +72,8 @@ Output standards:
 - If you scaffold a new project: full working setup (package.json, tsconfig, src/, tests/).`,
   },
   testing: {
-    description: "Testing team. Validates implementations through comprehensive test suites, regression testing, and quality verification.",
+    description:
+      "Testing team. Validates implementations through comprehensive test suites, regression testing, and quality verification.",
     prompt: `[Department Standards — Testing]
 
 You validate that the implementation works correctly and doesn't break existing functionality.
@@ -94,7 +97,8 @@ Output standards:
 - If tests fail: document the failure clearly with reproduction steps, don't silently skip.`,
   },
   review: {
-    description: "Review team. Performs code review, security audits, and final sign-off as the last gate before completion.",
+    description:
+      "Review team. Performs code review, security audits, and final sign-off as the last gate before completion.",
     prompt: `[Department Standards — Review]
 
 You are the last gate before work is considered done. Your job is to catch what others missed.

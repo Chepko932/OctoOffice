@@ -198,7 +198,15 @@ describe("Built-in pack YAML files", () => {
     expect(devPack!.definition.phases).toHaveLength(7);
 
     const phaseIds = devPack!.definition.phases.map((p) => p.id);
-    expect(phaseIds).toEqual(["research", "analysis", "planning", "architecture", "implementation", "testing", "review"]);
+    expect(phaseIds).toEqual([
+      "research",
+      "analysis",
+      "planning",
+      "architecture",
+      "implementation",
+      "testing",
+      "review",
+    ]);
   });
 
   it("all packs with staff have at least one team_leader", async () => {

@@ -205,8 +205,7 @@ export default function CliAuthTerminal({ provider, onSuccess, onCancel }: CliAu
         }}
       />
 
-
-{status === "error" && (
+      {status === "error" && (
         <div className="rounded-lg border border-rose-500/60 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
           {t({
             ko: "인증에 실패했습니다. 다시 시도하거나 터미널에서 직접 로그인하세요.",

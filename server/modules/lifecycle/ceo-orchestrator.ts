@@ -10,7 +10,12 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Express } from "express";
 import { SESSION_AUTH_TOKEN } from "../../config/runtime.ts";
 import { logger } from "../../observability/logger.ts";
-import { type ApiProviderRow, getFirstEnabledProvider, resolveModel, callLlm } from "../workflow/orchestration/llm-call.ts";
+import {
+  type ApiProviderRow,
+  getFirstEnabledProvider,
+  resolveModel,
+  callLlm,
+} from "../workflow/orchestration/llm-call.ts";
 
 const log = logger.child({ module: "ceo-orchestrator" });
 

@@ -33,10 +33,17 @@ function makeCsrfGuard() {
   };
 }
 
-function mockResponse(): { status: ReturnType<typeof vi.fn>; json: ReturnType<typeof vi.fn>; _status: number | null; _body: unknown } {
+function mockResponse(): {
+  status: ReturnType<typeof vi.fn>;
+  json: ReturnType<typeof vi.fn>;
+  _status: number | null;
+  _body: unknown;
+} {
   const r = { _status: null as number | null, _body: null as unknown, status: vi.fn(), json: vi.fn() };
   r.status.mockReturnValue(r);
-  r.json.mockImplementation((body: unknown) => { r._body = body; });
+  r.json.mockImplementation((body: unknown) => {
+    r._body = body;
+  });
   return r;
 }
 

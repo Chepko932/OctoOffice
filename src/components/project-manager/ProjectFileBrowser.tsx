@@ -215,7 +215,10 @@ export default function ProjectFileBrowser({ projectPath }: Props) {
               <span className="w-4 shrink-0 text-center text-xs" style={{ color: "var(--th-text-muted)" }}>
                 {entry.type === "directory" ? "\uD83D\uDCC1" : "\uD83D\uDCC4"}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs font-semibold" style={{ color: "var(--th-text-primary)" }}>
+              <span
+                className="min-w-0 flex-1 truncate text-xs font-semibold"
+                style={{ color: "var(--th-text-primary)" }}
+              >
                 {entry.name}
               </span>
               {entry.type === "file" && (
@@ -230,10 +233,7 @@ export default function ProjectFileBrowser({ projectPath }: Props) {
 
       {/* File preview */}
       {viewingFile && (
-        <div
-          className="rounded-lg border"
-          style={{ borderColor: "var(--th-border)", background: "var(--th-bg-base)" }}
-        >
+        <div className="rounded-lg border" style={{ borderColor: "var(--th-border)", background: "var(--th-bg-base)" }}>
           <div
             className="flex items-center justify-between border-b px-3 py-2"
             style={{ borderColor: "var(--th-border)" }}
