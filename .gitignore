@@ -54,6 +54,9 @@ tasks.md
 coverage/
 .nyc_output/
 
+# Runtime temp directories
+.tmp/
+
 # NPM auth
 .npmrc
 
@@ -92,4 +95,27 @@ test-results/
 .worktrees/
 test-screenshots/
 server/packs/community/nefesh_gtm/
-.worktrees/
+
+# Pack editor UI state
+server/packs/community/**/.positions.json
+
+# Internal working docs (not for public repo)
+CLAUDE.md
+docs/superpowers/plans/
+docs/superpowers/specs/
+
+# Removed/unused assets (kept locally, not for repo)
+office_map.json
+comfy_workflows/
+workflows/
+public/agentsoffice.svg
+public/agentsoffice-alt.svg
+public/agentsoffice.png
+public/assets/octooffice-logo-text.png
+public/assets/Modern_Office_16x16.png
+public/assets/Room_Builder_Office_16x16.png
+public/assets/2D Top Down Pixel Art Characters/Reference.png
+scripts/convert-slides.mjs
+scripts/generate-doro-sprites.mjs
+scripts/generate-intro-ppt.mjs
+scripts/tmx-to-json.mjs
