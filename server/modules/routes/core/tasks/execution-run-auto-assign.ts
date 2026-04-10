@@ -25,7 +25,6 @@ export type AutoAssignableAgent = {
   oauth_account_id: string | null;
   status: string;
   current_task_id: string | null;
-  stats_tasks_done: number;
   created_at: number;
 };
 
@@ -392,7 +391,7 @@ function selectCandidate(
   const rows = db
     .prepare(
       `
-      SELECT id, name, department_id, role, cli_provider, oauth_account_id, status, current_task_id, stats_tasks_done, created_at
+      SELECT id, name, department_id, role, cli_provider, oauth_account_id, status, current_task_id, created_at
       FROM agents
       ${where}
       ORDER BY created_at ASC
@@ -422,9 +421,6 @@ function selectCandidate(
 
     const byLeader = leaderRank(a.role) - leaderRank(b.role);
     if (byLeader !== 0) return byLeader;
-
-    const byTasksDone = (a.stats_tasks_done ?? 0) - (b.stats_tasks_done ?? 0);
-    if (byTasksDone !== 0) return byTasksDone;
 
     return (a.created_at ?? 0) - (b.created_at ?? 0);
   });

@@ -31,8 +31,6 @@ const AGENTS: Agent[] = [
     personality: null,
     status: "idle",
     current_task_id: null,
-    stats_tasks_done: 0,
-    stats_xp: 0,
     created_at: 0,
   },
 ];

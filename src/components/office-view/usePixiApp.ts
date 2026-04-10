@@ -47,8 +47,6 @@ export function usePixiApp(
   updateShadowsRef: MutableRefObject<() => void>,
   particleLayerRef: MutableRefObject<Container | null>,
   updateParticlesRef: MutableRefObject<(dtMs: number) => void>,
-  uiLayerRef: MutableRefObject<Container | null>,
-  updateBubblesRef: MutableRefObject<() => void>,
 ) {
   // ── PIXI INIT ──
   useEffect(() => {
@@ -146,11 +144,6 @@ export function usePixiApp(
       particleLayer.label = "particles";
       world.addChild(particleLayer);
       particleLayerRef.current = particleLayer;
-
-      const uiLayer = new Container();
-      uiLayer.label = "ui";
-      world.addChild(uiLayer);
-      uiLayerRef.current = uiLayer;
 
       const applyViewportLayout = () => {
         if (!worldRef.current) return;
@@ -502,7 +495,6 @@ export function usePixiApp(
         // Update shadow layer
         updateShadowsRef.current();
         updateParticlesRef.current(dtMs);
-        updateBubblesRef.current();
 
         const statusColor = (status: ServerNode["status"]) => {
           if (status === "online") return 0x4ade80;

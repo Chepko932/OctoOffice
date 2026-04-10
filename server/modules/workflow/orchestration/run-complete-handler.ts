@@ -365,11 +365,6 @@ export function createRunCompleteHandler(deps: RunCompleteDeps) {
                 db.prepare("UPDATE agents SET status = 'idle', current_task_id = NULL WHERE id = ?").run(
                   task.assigned_agent_id,
                 );
-                if (finalExitCode === 0) {
-                  db.prepare(
-                    "UPDATE agents SET stats_tasks_done = stats_tasks_done + 1, stats_xp = stats_xp + 10 WHERE id = ?",
-                  ).run(task.assigned_agent_id);
-                }
                 const agent = db.prepare("SELECT * FROM agents WHERE id = ?").get(task.assigned_agent_id) as
                   | Record<string, unknown>
                   | undefined;
@@ -461,12 +456,6 @@ export function createRunCompleteHandler(deps: RunCompleteDeps) {
     // Update agent status back to idle
     if (task?.assigned_agent_id) {
       db.prepare("UPDATE agents SET status = 'idle', current_task_id = NULL WHERE id = ?").run(task.assigned_agent_id);
-
-      if (finalExitCode === 0) {
-        db.prepare(
-          "UPDATE agents SET stats_tasks_done = stats_tasks_done + 1, stats_xp = stats_xp + 10 WHERE id = ?",
-        ).run(task.assigned_agent_id);
-      }
 
       const agent = db.prepare("SELECT * FROM agents WHERE id = ?").get(task.assigned_agent_id) as
         | Record<string, unknown>

@@ -235,10 +235,6 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
 
     const completionRate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
-    const topAgents = db
-      .prepare("SELECT id, name, avatar_emoji, stats_tasks_done, stats_xp FROM agents ORDER BY stats_xp DESC LIMIT 5")
-      .all();
-
     const activePackRow = db.prepare("SELECT value FROM settings WHERE key = 'officeWorkflowPack' LIMIT 1").get() as
       | { value?: unknown }
       | undefined;
@@ -322,7 +318,6 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
           working: workingAgents,
           idle: idleAgents,
         },
-        top_agents: topAgents,
         tasks_by_department: tasksByDept,
         recent_activity: recentActivity,
       },

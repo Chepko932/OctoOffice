@@ -86,8 +86,6 @@ function buildFallbackSenderAgent(msg: Message): Agent | undefined {
     personality: null,
     status: "idle",
     current_task_id: null,
-    stats_tasks_done: 0,
-    stats_xp: 0,
     created_at: msg.created_at,
   };
 }

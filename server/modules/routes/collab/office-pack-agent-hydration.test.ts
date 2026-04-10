@@ -41,8 +41,6 @@ function createDb(): DatabaseSync {
       personality TEXT,
       status TEXT NOT NULL DEFAULT 'idle',
       current_task_id TEXT,
-      stats_tasks_done INTEGER DEFAULT 0,
-      stats_xp INTEGER DEFAULT 0,
       created_at INTEGER DEFAULT (unixepoch()*1000),
       oauth_account_id TEXT,
       api_provider_id TEXT,

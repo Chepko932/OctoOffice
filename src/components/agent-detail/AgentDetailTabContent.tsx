@@ -33,8 +33,6 @@ export default function AgentDetailTabContent({
   onAssignTask,
   onOpenTerminal,
 }: AgentDetailTabContentProps) {
-  const xpLevel = Math.floor(agent.stats_xp / 100) + 1;
-
   if (tab === "info") {
     return (
       <div className="space-y-3">
@@ -48,23 +46,7 @@ export default function AgentDetailTabContent({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg p-3 text-center" style={{ background: "var(--th-bg-surface-hover)" }}>
-            <div className="text-lg font-bold" style={{ color: "var(--th-text-heading)" }}>
-              {agent.stats_tasks_done}
-            </div>
-            <div className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
-              {t({ ko: "완료 업무", en: "Completed", ja: "完了タスク", zh: "Completed", de: "Erledigt" })}
-            </div>
-          </div>
-          <div className="rounded-lg p-3 text-center" style={{ background: "var(--th-bg-surface-hover)" }}>
-            <div className="text-lg font-bold" style={{ color: "var(--th-text-heading)" }}>
-              {xpLevel}
-            </div>
-            <div className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
-              {t({ ko: "레벨", en: "Level", ja: "レベル", zh: "Level", de: "Level" })}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-2">
           <div className="rounded-lg p-3 text-center" style={{ background: "var(--th-bg-surface-hover)" }}>
             <div className="text-lg font-bold" style={{ color: "var(--th-text-heading)" }}>
               {agentSubAgents.filter((subAgent) => subAgent.status === "working").length}
