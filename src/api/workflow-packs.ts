@@ -29,6 +29,7 @@ export async function fetchPackMetadata(): Promise<PackMetadataResponse> {
 export interface LoadedPhaseEntry {
   id: string;
   department: string;
+  fanOut?: boolean;
 }
 
 export interface LoadedPackEntry {
