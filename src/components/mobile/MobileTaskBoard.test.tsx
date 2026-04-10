@@ -128,8 +128,6 @@ describe("MobileTaskBoard", () => {
         personality: null,
         status: "idle" as const,
         current_task_id: null,
-        stats_tasks_done: 0,
-        stats_xp: 0,
         created_at: 0,
       },
     ];

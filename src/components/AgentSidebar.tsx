@@ -60,13 +60,6 @@ function statusColor(status: string): string {
   }
 }
 
-/** XP needed per level — simple linear ramp */
-function xpProgress(xp: number): number {
-  const level = Math.floor(xp / 100);
-  const xpInLevel = xp - level * 100;
-  return Math.min(1, Math.max(0, xpInLevel / 100));
-}
-
 interface AgentSidebarProps {
   agents: Agent[];
   departments: Department[];
@@ -323,7 +316,6 @@ export default function AgentSidebar({
 
 function AgentCard({ agent, onClick }: { agent: Agent; onClick: () => void }) {
   const isWorking = agent.status === "working";
-  const progress = xpProgress(agent.stats_xp ?? 0);
 
   return (
     <div
@@ -439,26 +431,6 @@ function AgentCard({ agent, onClick }: { agent: Agent; onClick: () => void }) {
         </span>
       </div>
 
-      {/* XP progress bar */}
-      <div
-        style={{
-          width: "100%",
-          height: 3,
-          borderRadius: 2,
-          background: "var(--border)",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            width: `${progress * 100}%`,
-            height: "100%",
-            borderRadius: 2,
-            background: isWorking ? "linear-gradient(90deg, #10b981, #34d399)" : "rgba(52,211,153,0.4)",
-            transition: "width 300ms ease",
-          }}
-        />
-      </div>
     </div>
   );
 }

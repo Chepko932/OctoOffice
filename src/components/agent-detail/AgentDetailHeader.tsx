@@ -26,7 +26,7 @@ export default function AgentDetailHeader({
   t,
   language,
 }: AgentDetailHeaderProps) {
-  const { statusCfg, xpLevel, xpProgress, actsAsPlanningLead, savingPlanningLead, handlePlanningLeadToggle } = state;
+  const { statusCfg, actsAsPlanningLead, savingPlanningLead, handlePlanningLeadToggle } = state;
 
   return (
     <div
@@ -122,21 +122,6 @@ export default function AgentDetailHeader({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2">
-        <span className="text-xs text-yellow-400 font-bold">Lv.{xpLevel}</span>
-        <div
-          className="flex-1 h-1.5 overflow-hidden"
-          style={{ background: "var(--th-card-border)", borderRadius: "var(--radius-full)" }}
-        >
-          <div
-            className="h-full bg-gradient-to-r from-yellow-500 to-amber-400 rounded-full transition-all"
-            style={{ width: `${xpProgress}%` }}
-          />
-        </div>
-        <span className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
-          {agent.stats_xp} XP
-        </span>
-      </div>
     </div>
   );
 }

@@ -142,11 +142,9 @@ export function initializeOAuthRuntime(deps: OAuthRuntimeDeps): OAuthRuntimeHelp
         personality TEXT,
         status TEXT NOT NULL DEFAULT 'idle' CHECK(status IN ('idle','working','break','offline')),
         current_task_id TEXT,
-        stats_tasks_done INTEGER DEFAULT 0,
-        stats_xp INTEGER DEFAULT 0,
         created_at INTEGER DEFAULT (unixepoch()*1000)
       );
-      INSERT INTO agents_new SELECT id, name, name_ko, '', '', department_id, role, 0, cli_provider, oauth_account_id, NULL, NULL, NULL, NULL, avatar_emoji, NULL, personality, status, current_task_id, stats_tasks_done, stats_xp, created_at FROM agents;
+      INSERT INTO agents_new SELECT id, name, name_ko, '', '', department_id, role, 0, cli_provider, oauth_account_id, NULL, NULL, NULL, NULL, avatar_emoji, NULL, personality, status, current_task_id, created_at FROM agents;
       DROP TABLE agents;
       ALTER TABLE agents_new RENAME TO agents;
     `);

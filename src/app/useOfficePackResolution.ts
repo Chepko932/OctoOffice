@@ -168,8 +168,6 @@ export function useOfficePackResolution({
       personality: draft.personality,
       status: "idle" as const,
       current_task_id: null,
-      stats_tasks_done: 0,
-      stats_xp: 0,
       created_at: now,
     }));
   }, [activePackProfile?.agents, generatedOfficePresentation.departments, officePackKey, uiLanguage]);

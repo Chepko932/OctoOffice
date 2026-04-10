@@ -47,8 +47,6 @@ export interface Agent {
   personality: string | null;
   status: AgentStatus;
   current_task_id: string | null;
-  stats_tasks_done: number;
-  stats_xp: number;
   created_at: number;
 }
 
@@ -441,13 +439,6 @@ export interface CompanyStats {
     working: number;
     idle: number;
   };
-  top_agents: Array<{
-    id: string;
-    name: string;
-    avatar_emoji: string;
-    stats_tasks_done: number;
-    stats_xp: number;
-  }>;
   tasks_by_department: Array<{
     id: string;
     name: string;

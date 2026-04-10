@@ -76,7 +76,6 @@ export function pickRepresentativeForProvider(agents: Agent[], provider: SkillHi
   const sorted = [...candidates].sort((a, b) => {
     const roleGap = ROLE_ORDER[a.role] - ROLE_ORDER[b.role];
     if (roleGap !== 0) return roleGap;
-    if (b.stats_xp !== a.stats_xp) return b.stats_xp - a.stats_xp;
     return a.id.localeCompare(b.id);
   });
   return sorted[0];
