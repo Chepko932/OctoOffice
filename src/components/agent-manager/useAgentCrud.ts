@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Agent, ServerNode } from "../../types";
-import * as api from "../../api";
+import { createAgent, createTask, deleteAgent, sendMessage, updateAgent } from "../../api";
 import { resolveAgentCharacterIndex } from "../AgentAvatar";
 import { BLANK } from "./constants";
 import type { FormData, UseAgentCrudParams, UseAgentCrudReturn } from "./types";
@@ -90,7 +90,7 @@ export function useAgentCrud({
       if (isIsolatedPack) {
         if (useDbBackedPack) {
           if (modalAgent) {
-            await api.updateAgent(modalAgent.id, {
+            await updateAgent(modalAgent.id, {
               ...basePayload,
               department_id: departmentId || null,
               workflow_pack_key: officePackKey,
@@ -106,7 +106,7 @@ export function useAgentCrud({
             );
             await persistIsolatedProfile(departments, nextAgents);
           } else {
-            const createdAgent = await api.createAgent({
+            const createdAgent = await createAgent({
               ...basePayload,
               department_id: departmentId || null,
               workflow_pack_key: officePackKey,
@@ -143,12 +143,12 @@ export function useAgentCrud({
         }
       } else {
         if (modalAgent) {
-          await api.updateAgent(modalAgent.id, {
+          await updateAgent(modalAgent.id, {
             ...basePayload,
             department_id: departmentId || null,
           });
         } else {
-          await api.createAgent({
+          await createAgent({
             ...basePayload,
             department_id: departmentId || null,
           });
@@ -180,7 +180,7 @@ export function useAgentCrud({
       try {
         if (isIsolatedPack) {
           if (useDbBackedPack) {
-            await api.deleteAgent(id);
+            await deleteAgent(id);
             const nextAgents = agents.filter((agent) => agent.id !== id);
             await persistIsolatedProfile(departments, nextAgents);
             onAgentsChange();
@@ -189,7 +189,7 @@ export function useAgentCrud({
             await persistIsolatedProfile(departments, nextAgents);
           }
         } else {
-          await api.deleteAgent(id);
+          await deleteAgent(id);
           onAgentsChange();
         }
         setConfirmDeleteId(null);
@@ -220,7 +220,7 @@ export function useAgentCrud({
       );
       if (!title || !title.trim()) return;
       try {
-        await api.createTask({
+        await createTask({
           title: title.trim(),
           department_id: agent.department_id ?? undefined,
           assigned_agent_id: agent.id,
@@ -245,7 +245,7 @@ export function useAgentCrud({
       );
       if (!content || !content.trim()) return;
       try {
-        await api.sendMessage({
+        await sendMessage({
           receiver_type: "agent",
           receiver_id: agent.id,
           content: content.trim(),

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Department, ServerNode } from "../../types";
 import { localeName, useI18n } from "../../i18n";
-import * as api from "../../api";
+import { processSprite, registerSprite } from "../../api";
 import { CLI_PROVIDERS, ROLE_BADGE, ROLE_LABEL, ROLES } from "./constants";
 import EmojiPicker from "./EmojiPicker";
 import type { FormData } from "./types";
@@ -446,7 +446,7 @@ export default function AgentFormModal({
                   setRegistered(false);
                   try {
                     const base64 = await fileToBase64(file);
-                    const result = await api.processSprite(base64);
+                    const result = await processSprite(base64);
                     setPreviews(result.previews);
                     setSpriteNum(result.suggestedNumber);
                   } catch (err) {
@@ -523,7 +523,7 @@ export default function AgentFormModal({
                     if (!previews) return;
                     setRegistering(true);
                     try {
-                      await api.registerSprite(previews, spriteNum);
+                      await registerSprite(previews, spriteNum);
                       setRegistered(true);
                       setForm({ ...form, sprite_number: spriteNum });
                     } catch (err) {

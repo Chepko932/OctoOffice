@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { MeetingMinute } from "../../types";
-import * as api from "../../api";
+import { getTerminal, getTaskMeetingMinutes } from "../../api";
 import type { TerminalProgressHintsPayload } from "../../api";
 import { TERMINAL_TAIL_LINES, TERMINAL_TASK_LOG_LIMIT, type TaskLogEntry } from "./model";
 
@@ -27,7 +27,7 @@ export function useTerminalData(
   // Poll terminal endpoint every 1.5s
   const fetchTerminal = useCallback(async () => {
     try {
-      const res = await api.getTerminal(taskId, TERMINAL_TAIL_LINES, true, TERMINAL_TASK_LOG_LIMIT);
+      const res = await getTerminal(taskId, TERMINAL_TAIL_LINES, true, TERMINAL_TASK_LOG_LIMIT);
       if (res.ok) {
         setLogPath(res.path);
         if (res.task_logs) {
@@ -55,14 +55,14 @@ export function useTerminalData(
 
   const fetchMeetingMinutes = useCallback(async () => {
     try {
-      const rows = await api.getTaskMeetingMinutes(taskId);
+      const rows = await getTaskMeetingMinutes(taskId);
       setMeetingMinutes(rows);
     } catch {
       // ignore
     }
     // Also fetch task logs for fallback display when no minutes exist
     try {
-      const res = await api.getTerminal(taskId, 0, true, 30);
+      const res = await getTerminal(taskId, 0, true, 30);
       if (res.ok && res.task_logs) {
         setTaskLogs((prev) => {
           const next = res.task_logs ?? [];

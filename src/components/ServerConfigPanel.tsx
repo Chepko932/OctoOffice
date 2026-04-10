@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import * as api from "../api";
+import { deleteServer, getServer, runServerHealthCheck, updateServer } from "../api";
 import { useI18n } from "../i18n";
 import type { Agent, ServerAllocation, ServerNode, ServerTypePreset } from "../types";
 import ServerFileBrowser from "./ServerFileBrowser";
@@ -150,7 +150,7 @@ export default function ServerConfigPanel({
 
   const loadDetail = async () => {
     if (!activeServerId) return;
-    const payload = await api.getServer(activeServerId);
+    const payload = await getServer(activeServerId);
     setDetail(payload.server);
     setAllocations(payload.allocations);
   };
@@ -163,7 +163,7 @@ export default function ServerConfigPanel({
     if (!detail) return;
     setSaving(true);
     try {
-      await api.updateServer(detail.id, {
+      await updateServer(detail.id, {
         endpoint_url: endpoint.trim() || null,
         max_concurrent_jobs: Math.max(1, Number(maxConcurrentJobs || 1)),
         enabled: enabled ? 1 : 0,
@@ -195,7 +195,7 @@ export default function ServerConfigPanel({
   const handleHealthCheck = async () => {
     if (!detail) return;
     try {
-      await api.runServerHealthCheck(detail.id);
+      await runServerHealthCheck(detail.id);
       await loadDetail();
       onUpdated();
     } catch (error) {
@@ -218,7 +218,7 @@ export default function ServerConfigPanel({
       return;
     setDeleting(true);
     try {
-      await api.deleteServer(detail.id);
+      await deleteServer(detail.id);
       onUpdated();
       onClose();
     } catch (error) {

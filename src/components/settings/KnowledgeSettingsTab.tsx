@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import * as api from "../../api";
+import {
+  createDocsProvider,
+  createDocsProviderBinding,
+  deleteDocsProvider,
+  deleteDocsProviderBinding,
+  getDocsProviderBindings,
+  getDocsProviders,
+  getProjects,
+  testDocsProvider,
+  updateDocsProvider,
+} from "../../api";
 import type { DocsProvider, DocsProviderBinding } from "../../api";
 import type { Project } from "../../types";
 import type { LocalSettings, SetLocalSettings, TFunction } from "./types";
@@ -39,7 +49,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
   const loadProviders = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await api.getDocsProviders();
+      const list = await getDocsProviders();
       setProviders(list);
     } catch (err) {
       console.error("Failed to load docs providers:", err);
@@ -57,13 +67,13 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
     setSaving(true);
     try {
       if (editingId) {
-        await api.updateDocsProvider(editingId, {
+        await updateDocsProvider(editingId, {
           name: providerForm.name.trim() || undefined,
           vaultPath: providerForm.vaultPath.trim(),
           readOnly: providerForm.readOnly,
         });
       } else {
-        await api.createDocsProvider({
+        await createDocsProvider({
           name: providerForm.name.trim() || "Obsidian Vault",
           vaultPath: providerForm.vaultPath.trim(),
           readOnly: providerForm.readOnly,
@@ -95,7 +105,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
       return;
 
     try {
-      await api.deleteDocsProvider(id);
+      await deleteDocsProvider(id);
       await loadProviders();
     } catch (err) {
       console.error("Delete failed:", err);
@@ -105,7 +115,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
   const handleTest = async (id: string) => {
     setTestingId(id);
     try {
-      const result = await api.testDocsProvider(id);
+      const result = await testDocsProvider(id);
       setTestResults((prev) => ({
         ...prev,
         [id]: result.reachable
@@ -124,7 +134,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
 
   const handleToggle = async (provider: DocsProvider) => {
     try {
-      await api.updateDocsProvider(provider.id, { enabled: !provider.enabled });
+      await updateDocsProvider(provider.id, { enabled: !provider.enabled });
       await loadProviders();
     } catch (err) {
       console.error("Toggle failed:", err);
@@ -140,7 +150,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
   // ── Bindings ──────────────────────────────────────────────────────────────
   const loadBindings = async (providerId: string) => {
     try {
-      const list = await api.getDocsProviderBindings(providerId);
+      const list = await getDocsProviderBindings(providerId);
       setBindings((prev) => ({ ...prev, [providerId]: list }));
     } catch (err) {
       console.error("Failed to load bindings:", err);
@@ -154,7 +164,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
       await loadBindings(providerId);
       if (projects.length === 0) {
         try {
-          const res = await api.getProjects({ page_size: 200 });
+          const res = await getProjects({ page_size: 200 });
           setProjects(res.projects);
         } catch {
           // ignore
@@ -166,7 +176,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
   const handleAddBinding = async (providerId: string) => {
     if (!bindingProjectId) return;
     try {
-      await api.createDocsProviderBinding(providerId, { projectId: bindingProjectId });
+      await createDocsProviderBinding(providerId, { projectId: bindingProjectId });
       setBindingProjectId("");
       setBindingProviderId(null);
       await loadBindings(providerId);
@@ -177,7 +187,7 @@ export default function KnowledgeSettingsTab({ t, form, setForm, persistSettings
 
   const handleDeleteBinding = async (providerId: string, bindingId: string) => {
     try {
-      await api.deleteDocsProviderBinding(bindingId);
+      await deleteDocsProviderBinding(bindingId);
       await loadBindings(providerId);
     } catch (err) {
       console.error("Delete binding failed:", err);
