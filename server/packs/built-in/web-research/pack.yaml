@@ -44,6 +44,7 @@ input:
         ko: "리서치 깊이"
       default: "standard"
       enum:
+        - none
         - quick
         - standard
         - deep

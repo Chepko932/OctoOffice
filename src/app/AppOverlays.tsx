@@ -231,7 +231,9 @@ export default function AppOverlays({
           server={selectedServer ? (servers.find((s) => s.id === selectedServer.id) ?? selectedServer) : null}
           servers={servers}
           agents={agents}
-          initialAllocations={selectedServer ? serverAllocations.filter((entry) => entry.server_id === selectedServer.id) : []}
+          initialAllocations={
+            selectedServer ? serverAllocations.filter((entry) => entry.server_id === selectedServer.id) : []
+          }
           onClose={onCloseSelectedServer}
           onUpdated={onServerUpdated}
         />

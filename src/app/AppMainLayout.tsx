@@ -548,10 +548,7 @@ export default function AppMainLayout({
             >
               <div className="p-3 sm:p-4 md:p-6">
                 {view === "operations" && (
-                  <OperationsCenter
-                    socketOn={socketOn}
-                    onNavigateToServerSettings={onNavigateToServerSettings}
-                  />
+                  <OperationsCenter socketOn={socketOn} onNavigateToServerSettings={onNavigateToServerSettings} />
                 )}
 
                 {view === "tasks" && (

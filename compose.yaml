@@ -10,8 +10,7 @@ services:
       target: production
     profiles: [prod]
     ports:
-      - "100.126.0.46:8790:8790"
-      - "127.0.0.1:8790:8790"
+      - "${BIND_HOST:-127.0.0.1}:8790:8790"
     volumes:
       - octooffice-data:/data
       - ./workspaces:/workspaces
@@ -28,10 +27,8 @@ services:
       target: dev
     profiles: [dev]
     ports:
-      - "100.126.0.46:8800:8800"
-      - "100.126.0.46:8790:8790"
-      - "127.0.0.1:8800:8800"
-      - "127.0.0.1:8790:8790"
+      - "${BIND_HOST:-127.0.0.1}:8800:8800"
+      - "${BIND_HOST:-127.0.0.1}:8790:8790"
     volumes:
       - .:/app
       - dev-node-modules:/app/node_modules

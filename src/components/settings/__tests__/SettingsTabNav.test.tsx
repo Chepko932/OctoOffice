@@ -8,7 +8,14 @@ const t = (msgs: Record<string, string>) => msgs.en ?? "";
 describe("SettingsTabNav — mobile drawer", () => {
   it("shows menu trigger button with current tab name on mobile", () => {
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={true} drawerOpen={false} onToggleDrawer={vi.fn()} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={true}
+        drawerOpen={false}
+        onToggleDrawer={vi.fn()}
+      />,
     );
 
     const trigger = screen.getByRole("button", { name: /settings menu/i });
@@ -21,7 +28,14 @@ describe("SettingsTabNav — mobile drawer", () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={true} drawerOpen={false} onToggleDrawer={onToggle} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={true}
+        drawerOpen={false}
+        onToggleDrawer={onToggle}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: /settings menu/i }));
@@ -30,7 +44,14 @@ describe("SettingsTabNav — mobile drawer", () => {
 
   it("renders drawer with all tabs when drawerOpen is true", () => {
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={true} drawerOpen={true} onToggleDrawer={vi.fn()} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={true}
+        drawerOpen={true}
+        onToggleDrawer={vi.fn()}
+      />,
     );
 
     const dialog = screen.getByRole("dialog");
@@ -44,7 +65,14 @@ describe("SettingsTabNav — mobile drawer", () => {
     const setTab = vi.fn();
     const onToggle = vi.fn();
     render(
-      <SettingsTabNav tab="general" setTab={setTab} t={t} isMobile={true} drawerOpen={true} onToggleDrawer={onToggle} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={setTab}
+        t={t}
+        isMobile={true}
+        drawerOpen={true}
+        onToggleDrawer={onToggle}
+      />,
     );
 
     await user.click(screen.getByText("API"));
@@ -56,7 +84,14 @@ describe("SettingsTabNav — mobile drawer", () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={true} drawerOpen={true} onToggleDrawer={onToggle} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={true}
+        drawerOpen={true}
+        onToggleDrawer={onToggle}
+      />,
     );
 
     await user.keyboard("{Escape}");
@@ -67,7 +102,14 @@ describe("SettingsTabNav — mobile drawer", () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={true} drawerOpen={true} onToggleDrawer={onToggle} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={true}
+        drawerOpen={true}
+        onToggleDrawer={onToggle}
+      />,
     );
 
     const backdrop = screen.getByRole("presentation");
@@ -79,7 +121,14 @@ describe("SettingsTabNav — mobile drawer", () => {
 describe("SettingsTabNav — desktop sidebar", () => {
   it("renders all tabs in a vertical sidebar", () => {
     render(
-      <SettingsTabNav tab="general" setTab={vi.fn()} t={t} isMobile={false} drawerOpen={false} onToggleDrawer={vi.fn()} />,
+      <SettingsTabNav
+        tab="general"
+        setTab={vi.fn()}
+        t={t}
+        isMobile={false}
+        drawerOpen={false}
+        onToggleDrawer={vi.fn()}
+      />,
     );
 
     expect(screen.getByText("General")).toBeInTheDocument();

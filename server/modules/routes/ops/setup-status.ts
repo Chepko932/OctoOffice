@@ -154,7 +154,8 @@ export function registerSetupStatusRoutes(ctx: RuntimeContext): void {
 
       res.json({ status, checks, onboarding_completed, required_ok, optional_ok });
     } catch (err) {
-      res.status(500).json({ error: "setup_status_check_failed", message: String(err) });
+      console.error("[setup] setup_status_check_failed:", err);
+      res.status(500).json({ error: "setup_status_check_failed" });
     }
   });
 }

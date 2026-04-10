@@ -264,9 +264,17 @@ export class GraphRunner {
     rootDir: string,
     options?: { approved?: boolean },
   ): Promise<PhaseCompleteResult> {
-    return this.phaseLock.acquire(taskId, () =>
-      this._onPhaseComplete(db, taskId, completedPhaseId, pack, rootDir, options),
-    );
+    try {
+      return await this.phaseLock.acquire(taskId, () =>
+        this._onPhaseComplete(db, taskId, completedPhaseId, pack, rootDir, options),
+      );
+    } catch (err) {
+      // Prevent trace-state memory leak on unrecoverable errors.
+      // The caller (run-complete-handler) also calls cleanupTask on failure,
+      // but this catch ensures cleanup even for unexpected code paths.
+      this.cleanupTask(taskId);
+      throw err;
+    }
   }
 
   // =========================================================================
@@ -353,9 +361,9 @@ export class GraphRunner {
     // End the phase span for the completed phase
     const ts = this.traceState.get(taskId);
     const completedPhaseSpanId = ts?.phaseSpans.get(completedPhaseId);
-    if (completedPhaseSpanId && this.tracer) {
+    if (ts && completedPhaseSpanId && this.tracer) {
       this.tracer.endSpan(completedPhaseSpanId, "ok");
-      ts!.phaseSpans.delete(completedPhaseId);
+      ts.phaseSpans.delete(completedPhaseId);
     }
     this.metrics?.incCounter("phase.completed", { pack: pack.key, phase: completedPhaseId, status: "done" });
 
@@ -559,7 +567,10 @@ export class GraphRunner {
         try {
           db.exec!("ROLLBACK");
         } catch (rollbackErr) {
-          logger.warn({ err: rollbackErr, taskId, operation: "transaction_rollback" }, "rollback best-effort failed");
+          logger.warn(
+            { err: rollbackErr, originalErr: txErr, taskId, operation: "transaction_rollback" },
+            "rollback best-effort failed — original error also attached",
+          );
         }
       }
       throw txErr;
@@ -743,6 +754,15 @@ export class GraphRunner {
   ): Promise<boolean> {
     const reviewConfig = completedPhase.on_review_fail!;
     const targetPhaseId = reviewConfig.rerun;
+
+    // Validate that the rerun target phase still exists in the pack
+    if (!_phaseMap.has(targetPhaseId)) {
+      logger.warn(
+        { taskId, reviewPhase: completedPhase.id, targetPhaseId, operation: "review_fail_rerun" },
+        "review-fail rerun target phase not found in pack — skipping rerun",
+      );
+      return false;
+    }
 
     // Read the flag_output artifact file to determine if failures exist
     const flagOutputDef = completedPhase.outputs.find((o) => o.name === reviewConfig.flag_output);
@@ -950,25 +970,18 @@ export class GraphRunner {
       // Build connector input from phase input artifacts
       const connectorInput: Record<string, unknown> = {};
 
+      const outputDefs = this.buildOutputDefsMap(_pack);
       for (const input of phase.inputs) {
-        const ref = parseInputRef(input.from);
-        if (ref) {
-          // Try to read the artifact file
-          const outputPhase = _pack.graph.phases.find((p) => p.id === ref.sourcePhaseId);
-          const outputDef = outputPhase?.outputs.find((o) => o.name === ref.outputName);
-          if (outputDef?.path) {
-            const resolvedPath = join(rootDir, outputDef.path.replace(/\{n\}/g, "*"));
-            try {
-              const content = await readFile(resolvedPath, "utf-8");
-              connectorInput[input.name] = outputDef.type === "json" ? JSON.parse(content) : content;
-            } catch (err) {
-              // File might not exist or be a glob — pass the path reference
-              logger.debug(
-                { err, taskId, phaseId, operation: "read_connector_input", path: resolvedPath },
-                "cannot read connector input file — using path reference",
-              );
-              connectorInput[input.name] = resolvedPath;
-            }
+        const { content, warning } = await resolveArtifactRef(rootDir, input.from, outputDefs);
+        if (warning) {
+          logger.debug({ taskId, phaseId, ref: input.from, operation: "read_connector_input" }, warning);
+        }
+        if (content !== null) {
+          // Try to parse as JSON if the input looks like JSON
+          try {
+            connectorInput[input.name] = JSON.parse(content);
+          } catch {
+            connectorInput[input.name] = content;
           }
         }
       }
@@ -996,7 +1009,11 @@ export class GraphRunner {
         return { executed: true };
       }
 
-      // Connector failed — reset subtask to pending for agent fallback
+      // Connector failed — log and reset subtask to pending for agent fallback
+      logger.warn(
+        { taskId, phaseId, capability: phase.capability, status: result.status, error: result.error },
+        "connector execution failed — falling back to agent",
+      );
       db.run(
         "UPDATE subtasks SET status = ? WHERE task_id = ? AND title = ?",
         "pending",
@@ -1115,10 +1132,16 @@ export class GraphRunner {
         config,
         db,
         connectorRegistry: this.connectorRegistry,
-        lang: "en", // TODO: derive from task/user setting in a future pass
+        lang: "en", // Node type context always uses "en"; guidance lookup has its own lang fallback
       };
 
-      const result = await nodeDef.execute(ctx);
+      const NODE_TYPE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+      const result = await Promise.race([
+        nodeDef.execute(ctx),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`node type "${phase.node_type}" timed out after ${NODE_TYPE_TIMEOUT_MS}ms`)), NODE_TYPE_TIMEOUT_MS),
+        ),
+      ]);
 
       // Persist declared outputs for both success and awaiting_approval.
       // For awaiting_approval the UI needs the data (plan, handoffs, etc.)
