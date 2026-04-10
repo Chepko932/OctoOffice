@@ -89,8 +89,12 @@ export default function ServerConfigPanel({
   const [activeServerId, setActiveServerId] = useState<string | null>(server?.id ?? allServers[0]?.id ?? null);
   const activeServer = allServers.find((s) => s.id === activeServerId) ?? null;
 
-  // Reset form fields when switching servers
+  // Reset form fields and invalidate detail when switching servers
   useEffect(() => {
+    // Immediately clear detail so action buttons are disabled until fresh data loads
+    setDetail(null);
+    setAllocations([]);
+
     if (!activeServer) return;
     setEndpoint(activeServer.endpoint_url ?? "");
     setMaxConcurrentJobs(Math.max(1, Number(activeServer.max_concurrent_jobs ?? 1)));
@@ -123,6 +127,25 @@ export default function ServerConfigPanel({
     }
     setSshTestResult(null);
     setShowFileBrowser(false);
+
+    // Fetch fresh detail for the newly selected server
+    let stale = false;
+    api
+      .getServer(activeServer.id)
+      .then((payload) => {
+        if (!stale) {
+          setDetail(payload.server);
+          setAllocations(payload.allocations);
+        }
+      })
+      .catch(() => {});
+    api
+      .getServerTypePresets()
+      .then(setPresets)
+      .catch(() => setPresets([]));
+    return () => {
+      stale = true;
+    };
   }, [activeServerId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadDetail = async () => {
@@ -131,15 +154,6 @@ export default function ServerConfigPanel({
     setDetail(payload.server);
     setAllocations(payload.allocations);
   };
-
-  useEffect(() => {
-    void loadDetail();
-    api
-      .getServerTypePresets()
-      .then(setPresets)
-      .catch(() => setPresets([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeServerId]);
 
   const preset = useMemo(() => presets.find((entry) => entry.type === detail?.type) ?? null, [detail?.type, presets]);
   const activeAllocations = useMemo(() => allocations.filter((entry) => entry.status === "active"), [allocations]);

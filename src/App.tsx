@@ -415,6 +415,11 @@ function AppAuthenticated() {
     setView("settings");
   }, []);
 
+  // Clear one-shot settings tab override when navigating away from settings
+  useEffect(() => {
+    if (view !== "settings") setSettingsInitialTab(undefined);
+  }, [view]);
+
   const refreshServers = useCallback(async () => {
     const [nextServers, nextAllocations] = await Promise.all([
       api.getServers().catch(() => []),
