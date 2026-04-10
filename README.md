@@ -1,13 +1,19 @@
 <p align="center">
-  <img src="public/assets/octooffice-logo.png" width="80" alt="OctoOffice" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/assets/octooffice-logo-white.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/assets/octooffice-logo-black.svg" />
+    <img src="public/assets/octooffice-logo-black.svg" width="200" alt="OctoOffice" />
+  </picture>
 </p>
 
 <h1 align="center">OctoOffice</h1>
 
 <p align="center">
-  <strong>Command Your AI Agent OctoOffice from the CEO Desk</strong><br>
-  A local-first AI agent orchestrator that runs Claude Code, Codex CLI,<br>
-  Gemini CLI, OpenCode, OpenClaw, Copilot, and Antigravity as a virtual software company.
+  <strong>Your AI Agents. One Office. You're the CEO.</strong>
+</p>
+
+<p align="center">
+  A local-first orchestrator that turns CLI coding agents into a fully simulated virtual software company — with departments, meetings, workflows, and a pixel-art office you can watch them work in.
 </p>
 
 <p align="center">
@@ -19,37 +25,39 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> &middot;
-  <a href="#how-it-works">How It Works</a> &middot;
-  <a href="#features">Features</a> &middot;
-  <a href="#workflow-packs">Workflow Packs</a> &middot;
-  <a href="#screenshots">Screenshots</a> &middot;
-  <a href="#provider-setup">Providers</a> &middot;
-  <a href="#messenger-integration">Messenger</a> &middot;
-  <a href="#tech-stack">Tech Stack</a> &middot;
-  <a href="#security">Security</a> &middot;
+  <a href="#quick-start">Quick Start</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#how-it-works">How It Works</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#features">Features</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#workflow-packs">Workflow Packs</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#screenshots">Screenshots</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#provider-setup">Providers</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#messenger-integration">Messenger</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#tech-stack">Tech Stack</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#security">Security</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
   <a href="docs/releases/v2.0.1.md">Release Notes</a>
 </p>
 
-<p align="center">
-  <b>English</b>
-</p>
+---
 
 <p align="center">
-  <img src="docs/hero-banner.svg" alt="OctoOffice — CEO orchestrates departments, agents, and messengers" width="100%" />
+  <img src="docs/screenshots/screenshot-office.png" alt="OctoOffice MissionControl — pixel-art office with agent sidebar, kanban board, and live chat" width="100%" />
 </p>
 
 ---
 
 ## What is OctoOffice?
 
-OctoOffice transforms your AI coding assistants — connected via **CLI**, **OAuth**, or **direct API keys** — into a fully simulated **virtual software company**. You are the CEO. Your AI agents are the employees. Watch them collaborate across departments, hold meetings, deliver tasks, and level up — all visualized through a pixel-art retro office interface.
+OctoOffice connects your AI coding assistants — **Claude Code, Codex CLI, Gemini CLI, OpenCode, OpenClaw, GitHub Copilot, Antigravity**, or any LLM API — and organizes them into a virtual software company. You give orders as the CEO. They collaborate across departments, execute multi-phase workflows, and deliver results — all from a single dashboard.
 
-- **One interface, many AI agents** — Manage Claude Code, Codex CLI, Gemini CLI, OpenCode, OpenClaw, GitHub Copilot, and Antigravity from a single **MissionControl** dashboard
-- **Local-first & private** — All data stays on your machine (SQLite), no cloud dependency
-- **Visual & intuitive** — Pixel-art office with light/dark themes, animated agents, and real-time terminal output make AI orchestration fun and transparent
-- **Real autonomous collaboration** — Agents work in isolated git worktrees, attend meetings, and produce deliverables
-- **Declarative workflow packs** — YAML-defined phase DAGs with a visual node editor, phase reset, and connector dispatch
+> **Local-first & private** — Everything runs on your machine. SQLite database, no cloud dependency, no data leaves your network.
+
+### Why OctoOffice?
+
+- **One dashboard, many agents** — Stop juggling terminals. Manage all your AI providers from MissionControl.
+- **Real autonomous collaboration** — Agents work in isolated git worktrees, attend planning meetings, and hand off work across departments.
+- **Declarative workflows** — Define multi-phase pipelines in YAML. The graph runner handles sequencing, connector dispatch, and phase advancement.
+- **Visual & transparent** — A pixel-art retro office shows what every agent is doing. Live terminal output. Real-time WebSocket updates.
+- **Talk from anywhere** — Send directives via Telegram, Discord, Slack, or WhatsApp. Approve decisions without opening the browser.
 
 ---
 
@@ -57,68 +65,40 @@ OctoOffice transforms your AI coding assistants — connected via **CLI**, **OAu
 
 ## How It Works
 
-```
-                    ┌──────────────────────────────────────────────────────┐
-                    │                    OctoOffice                        │
-                    │                                                      │
- ┌───────────┐     │   ┌─────────┐    delegate    ┌──────────────────┐   │
- │  Web UI   │────▶│   │         │ ──────────────▶ │  Team Leaders    │   │
- │  $ Chat   │     │   │   CEO   │                 │  ┌── Planning    │   │
- └───────────┘     │   │         │ ◀── report ──── │  ├── Development │   │
-                    │   │ Orchest-│                 │  ├── Design      │   │
- ┌───────────┐     │   │  rator  │    assign       │  ├── QA/QC       │   │
- │ Telegram  │────▶│   │         │ ──────────────▶ │  ├── DevSecOps   │   │
- │ Discord   │     │   └────┬────┘                 │  └── Operations  │   │
- │ Slack     │     │        │                      └────────┬─────────┘   │
- │ WhatsApp  │     │        │ autonomous tick               │             │
- └───────────┘     │        │ (review, create,              ▼             │
-                    │        │  reprioritize)        ┌──────────────┐     │
-                    │        └─────────────────────▶ │    Agents    │     │
-                    │                                │  (CLI / API) │     │
-                    │                                └──────────────┘     │
-                    └──────────────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/how-it-works.svg" alt="OctoOffice Architecture — from user input through CEO orchestration, departments, agent execution, and workflow pack phases" width="100%" />
+</p>
 
-### CEO Directives (`$` prefix)
+### The Flow
 
-Prefix any message with **`$`** to broadcast a **CEO directive** to the entire company:
-
-1. **Broadcast** — The directive is announced to all agents
-2. **Delegation** — The Planning team leader receives the task and delegates to the best-fit agent
-3. **Cross-department** — Use `@mentions` to involve additional departments (e.g., `$ @design @qa Redesign the login page`)
-4. **Execution** — Agents work in isolated git worktrees, produce deliverables, and report back
+1. **You give a directive** — Type `$ Build a REST API for users` in the chat or send it via Telegram/Discord
+2. **CEO analyzes & delegates** — The orchestrator parses your request, identifies the right department, and creates a task
+3. **Team leader assigns** — The department's team leader picks the best-fit agent and spawns it with the right CLI provider
+4. **Agent executes in isolation** — Each agent works in its own git worktree, following the workflow pack's phase graph
+5. **Phases advance automatically** — The graph runner moves through planning → development → QA → assembly, invoking connectors (ComfyUI, MCP servers, web search) where needed
+6. **You review & decide** — Completed work lands in the Decision Inbox. Approve, request changes, or let the CEO route follow-ups intelligently
 
 ### CEO Orchestrator (Autonomous Mode)
 
-When enabled in **Settings > General**, the CEO Orchestrator runs on a periodic tick and autonomously:
-
-| Action | Description |
-|--------|-------------|
-| **Inbox Review** | Scans recent messages (last 10 min) for actionable requests |
-| **Task Creation** | Creates tasks from clear requests found in messages |
-| **Queue Management** | Reprioritizes tasks when bottlenecks are detected |
-| **Review Approval** | Auto-approves completed tasks waiting for review |
-| **Reassignment** | Moves tasks between departments if agents are overloaded |
-
-The orchestrator uses your configured API provider and model. It is conservative by design — max 3 decisions per tick, only acts on clear signals.
+When enabled, the CEO Orchestrator runs on a periodic tick and autonomously reviews your inbox, creates tasks from messages, approves completed reviews, rebalances workloads, and reprioritizes queues. Conservative by design — max 3 decisions per tick, only acts on clear signals.
 
 ### CEO Follow-Up Routing
 
-When you submit a **follow-up request** for a task in review (via the Decision Inbox or after a Review Round), the CEO analyzes your request and makes an intelligent routing decision:
+When you submit follow-up feedback, the CEO makes an intelligent routing decision:
 
 | Decision | When | Effect |
 |----------|------|--------|
-| **Supplement** | Small fix or clarification | Routes to the most appropriate agent — may differ from the original assignee |
-| **Pipeline Reset** | Significant rework needed | Resets the workflow pipeline from a specified phase; task re-enters the full pipeline |
-| **New Task** | Out of scope for current task | Creates a separate task linked to the original, with its own pipeline |
-
-This replaces the previous behavior where follow-ups always went back to the same agent regardless of content. Requires a configured API provider; falls back to direct supplement when unavailable.
+| **Supplement** | Small fix or clarification | Routes to the best-fit agent (may differ from original) |
+| **Pipeline Reset** | Significant rework | Resets workflow phases from a specified point |
+| **New Task** | Out of scope | Creates a separate linked task with its own pipeline |
 
 ### Direct Agent Chat
 
-Send a message **without** `$` to talk directly to a specific agent. This requires a **session mapping** (messenger channel → agent). The agent responds in the same channel.
+Send a message **without** `$` to talk directly to a specific agent. Requires a session mapping (messenger channel → agent). The agent responds in the same channel.
 
 ---
+
+<a id="quick-start"></a>
 
 ## Quick Start
 
@@ -130,23 +110,30 @@ Send a message **without** `$` to talk directly to a specific agent. This requir
 | **pnpm** | latest | `corepack enable` (built into Node.js) |
 | **Git** | any | [git-scm.com](https://git-scm.com/) |
 
-### One-Click Setup
+### One-Command Install
 
-| Platform | Command |
-|----------|---------|
-| **macOS / Linux** | `git clone https://github.com/Chepko932/OctoOffice.git && cd OctoOffice && bash install.sh` |
-| **Windows (PowerShell)** | `git clone https://github.com/Chepko932/OctoOffice.git; cd OctoOffice; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
-
-### Start the Server
+**macOS / Linux**
 
 ```bash
-pnpm dev          # Development (web :8800, API :8790)
+git clone https://github.com/Chepko932/OctoOffice.git && cd OctoOffice && bash install.sh
 ```
 
-Open `http://127.0.0.1:8800` in your browser. Health check: `curl http://127.0.0.1:8790/healthz`
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/Chepko932/OctoOffice.git; cd OctoOffice; powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+### Start
+
+```bash
+pnpm dev          # Web UI on :8800, API on :8790
+```
+
+Open **http://127.0.0.1:8800** — done.
 
 <details>
-<summary><b>Manual Setup (if install script was skipped)</b></summary>
+<summary><b>Manual setup</b></summary>
 
 ```bash
 corepack enable
@@ -161,110 +148,169 @@ pnpm dev
 </details>
 
 <details>
-<summary><b>Install with AI (paste to your coding agent)</b></summary>
+<summary><b>Install with AI</b></summary>
+
+Paste this to your coding agent:
 
 ```
 Install OctoOffice following the guide at:
 https://github.com/Chepko932/OctoOffice
 ```
 
-The AI will read this README and handle everything automatically.
-
 </details>
 
 ### Docker
 
-No local Node.js or pnpm required — just Docker:
+No local Node.js required — just Docker:
 
 ```bash
 git clone https://github.com/Chepko932/OctoOffice.git && cd OctoOffice
 cp .env.example .env   # fill in OAUTH_ENCRYPTION_SECRET + INBOX_WEBHOOK_SECRET
 
-# Production (API + built frontend on :8790)
-docker compose --profile prod up --build
-
-# Development (Vite hot-reload on :8800, API on :8790)
-docker compose --profile dev up --build
+docker compose --profile prod up --build    # Production (all on :8790)
+docker compose --profile dev up --build     # Development (Vite :8800, API :8790)
 ```
 
-All CLI providers (Claude Code, Codex, Gemini, OpenCode, OpenClaw) are pre-installed in the image. SQLite database is persisted to a Docker volume.
+All CLI providers are pre-installed in the image. SQLite persisted to a Docker volume.
 
 ---
+
+<a id="features"></a>
 
 ## Features
 
-### Core
+### MissionControl Dashboard
 
-| Feature | Description |
-|---------|-------------|
-| **MissionControl Dashboard** | 3-column home view: agent sidebar, embedded Pixi canvas + MiniKanban + MetricsStrip, and real-time ChatPanel |
-| **Pixel-Art Office** | Animated 2D office (Tiled map, Pixi.js 8) with agents walking, working, and attending meetings across 7 departments |
-| **Light & Dark Themes** | Retro pixel-art styling with Press Start 2P font, switchable dark/light modes |
-| **OctoOfficeTopBar Navigation** | Unified 46px top bar with 7 tabs: Office, Tasks, Ops, Roster, Library, Projects, Settings |
-| **Kanban Task Board** | Full task lifecycle (Inbox → Planned → In Progress → Review → Done) with drag-and-drop |
-| **Visual Node Editor** | 4 modes — Visualizer (read-only DAG), Monitor (live execution overlay), Editor (drag-to-connect), Builder (create new packs) |
-| **Live Task View** | Real-time agent activity timeline and CLI terminal output panel in MissionControl |
-| **CEO Chat & Directives** | Direct messaging with agents; `$` prefix broadcasts CEO directives company-wide |
-| **CEO Orchestrator** | Autonomous mode — periodically reviews inbox, creates tasks, approves reviews, rebalances workload |
-| **Real-time WebSocket** | Live status updates, activity feed, agent state synchronization |
-| **Agent Ranking & XP** | Agents earn XP for completed tasks; ranking board tracks top performers |
-| **Git Worktree Isolation** | Each agent works in isolated branches, merged only on CEO approval |
-| **Multi-Language UI** | English, Korean, Japanese, Chinese, German |
-| **Mobile Responsive** | Dashboard, Kanban, and office views adapt to phone/tablet with touch controls |
+The home view — a 3-column layout with an agent sidebar (sprite avatars, token usage), an embedded pixel-art office canvas with MiniKanban and metrics, and a real-time chat panel supporting task conversations, announcements, reports, and CEO directives.
 
-### AI Providers
+### Pixel-Art Office
 
-| Feature | Description |
-|---------|-------------|
-| **Multi-Provider Support** | Claude Code, Codex CLI, Gemini CLI, OpenCode, OpenClaw, Copilot, Antigravity |
-| **External API Providers** | Connect to OpenAI, Anthropic, Google, Ollama, OpenRouter, Together, Groq, Cerebras APIs |
-| **OAuth Integration** | GitHub & Google OAuth with AES-256-GCM encrypted token storage |
+A Tiled-map-based 2D office rendered with Pixi.js 8. Agents walk between desks, attend meetings, and work across 7 department rooms. Supports light and dark themes with `Press Start 2P` pixel font and `JetBrains Mono` for data. Expandable to fullscreen.
 
-### Workflow Packs
+### Kanban Task Board
 
-| Feature | Description |
-|---------|-------------|
-| **Workflow Packs** | Declarative YAML packs with phase DAGs, connector dispatch, input schemas, QA rules, and cost profiles |
-| **Platform Architecture** | Three-layer system: Packs (DAG workflow), Connectors (API wrappers), Adapters (CLI normalisation) |
-| **Phase Reset** | Reset individual phases or all downstream phases from any point in a running task |
-| **Video Production** | 7-phase ComfyUI pipeline: concept → screenplay → image gen → video gen → assembly |
-| **Web Research** | Fan-out/fan-in research with parallel crawlers and fact-checking |
-| **Design Studio** | Structured UI design with Figma integration, design tokens, and A11y auditing |
+Full task lifecycle — Inbox → Planned → In Progress → Review → Done — with drag-and-drop, pack-aware phase views, filters, and batch operations.
 
-### Integrations
+### Visual Node Editor
 
-| Feature | Description |
-|---------|-------------|
-| **Messenger Integration** | Telegram, Discord, Slack, WhatsApp, Google Chat, Signal, iMessage — send `$` directives and receive updates |
-| **Decision Inbox** | Approve/reject agent decisions directly from messenger (numbered options) |
-| **Obsidian Knowledge Base** | Bidirectional sync with local Obsidian vaults for notes, wikilinks, and tags |
-| **Skills Library** | 600+ categorized skills with custom skill upload and classroom training |
-| **Server Management** | External server registry with health checks, allocation, and queue processing |
-| **PowerPoint Export** | Generate presentation slides from reports and meeting minutes |
-| **In-App Updates** | Auto-detect new GitHub releases with guided update instructions |
+Four modes in one:
+
+| Mode | Purpose |
+|------|---------|
+| **Visualizer** | Read-only graph of any pack's phase DAG |
+| **Monitor** | Live execution overlay — watch phases turn green in real time |
+| **Editor** | Drag-to-connect ports, property panel, YAML preview + save |
+| **Builder** | Create new packs from scratch with a node palette and guidance editor |
+
+Built with React Flow. Node types from the registry appear in the palette, grouped by category.
+
+### AI Provider Support
+
+**CLI Providers** — Claude Code, Codex CLI, Gemini CLI, OpenCode, OpenClaw, GitHub Copilot, Antigravity
+
+**API Providers** — OpenAI, Anthropic, Google, Ollama, OpenRouter, Together, Groq, Cerebras
+
+**OAuth** — GitHub & Google with AES-256-GCM encrypted token storage
+
+### Messenger Integration
+
+Full bidirectional messaging with **Telegram** and **Discord** (built-in receivers). Outbound support for **Slack**, **WhatsApp**, **Google Chat**, **Signal**, and **iMessage**. Send `$` directives, approve decisions, and receive live updates — all from your phone.
+
+### Decision Inbox
+
+When agents need approval (review gates, meeting decisions, phase completions), they send numbered option lists to your messenger:
+
+```
+📋 Decision Required: Code Review for auth-refactor
+1. Approve and merge
+2. Request changes
+3. Reject
+→ Reply with the option number.
+```
+
+Works in the Web UI and all connected messenger channels. Multi-language responses supported.
+
+### CEO Directives & Routing
+
+| Prefix | Effect |
+|--------|--------|
+| `$ Build a REST API` | Broadcast to all agents, delegated via Planning |
+| `$ @design @qa Redesign login` | Targeted — specific departments receive the task |
+| `Fix the null check` | Direct chat with the session-mapped agent |
+| `1` or `approve` | Decision reply — approves the pending action |
+
+### Git Worktree Isolation
+
+Every agent works in its own isolated git worktree and branch. No conflicts between parallel agents. Merges happen only on CEO approval.
+
+### Agent Ranking & XP
+
+Agents earn XP for completed tasks and review approvals. A ranking board tracks top performers across departments.
+
+### Obsidian Knowledge Base
+
+Bidirectional sync with local Obsidian vaults. Before task execution, vault files are copied into the agent's worktree. After execution, changes sync back. Supports notes, wikilinks, and tags.
+
+### Skills Library
+
+600+ categorized skills with custom skill upload and classroom-style training. Assign skills to agents to specialize their capabilities.
+
+### Server Management
+
+Register external servers with health checks, resource allocation, and queue processing.
+
+### PowerPoint Export
+
+Generate presentation slides from reports and meeting minutes using PptxGenJS and Remotion.
+
+### In-App Updates
+
+Auto-detect new GitHub releases with guided update instructions — never miss a version.
+
+### Mobile Responsive
+
+Dedicated mobile components for phones and tablets: collapsible office canvas with pinch-to-zoom, vertical Kanban, bottom-sheet modals, and 44px touch targets. Safe area support for notched devices.
+
+### Multi-Language UI
+
+English, Korean, Japanese, Chinese, and German.
+
+### MCP Integration
+
+OctoOffice acts as an MCP client — connect to external MCP servers and their tools are automatically available to all agents. Supports `stdio` and `sse` transports.
+
+### Node Type System
+
+Reusable workflow building blocks that run server-side TypeScript — no agent spawn needed. Built-in types: `echo`, `comfyui_generate`, `planning_meeting`, `cross_dept`. Create your own in `server/node-types/community/`.
+
+### Remote Access
+
+Password-protected remote access for Tailscale or similar setups. Scrypt-hashed passwords, 7-day session tokens, HttpOnly cookies. Localhost remains password-free.
 
 ---
+
+<a id="workflow-packs"></a>
 
 ## Workflow Packs
 
-Packs are declarative YAML files defining a phase DAG, connector bindings, input schema, cost profile, and QA rules. Each pack lives in `server/packs/built-in/<name>/pack.yaml`. Community packs in `server/packs/community/` override built-in packs by key.
+Packs are declarative YAML files that define a phase DAG — the complete workflow for a type of project. Each phase specifies its department, agent guidance, dependencies, and execution mode.
 
-**Execution modes per phase:** `agent` (LLM executes) | `hybrid` (agent + connector guidance) | `server` (connector executes directly, no agent spawned)
+**Execution modes:** `agent` (LLM executes) · `hybrid` (agent + connector guidance) · `server` (connector executes directly, no agent spawned)
 
-Each pack applies a different collaboration topology, naming seed, and workflow bias.
+| Pack | Key | Focus | Departments |
+|------|-----|-------|-------------|
+| **Development** | `DEV` | Engineering baseline | Planning, Development, Design, QA/QC, DevSecOps, Operations |
+| **Design Studio** | `DSN` | UI design & design systems | Design Planning, UI Design, Design QA, Handoff Engineering |
+| **Report** | `RPT` | Document production | Editorial Planning, Research Engine, Doc Design, Review Desk |
+| **Web Research** | `WEB` | Citation-first research | Research Strategy, Crawler Team, Fact Check |
+| **Novel** | `NOV` | Creative writing | Worldbuilding, Narrative Engine, Character Art, Tone QA |
+| **Video Pre-Production** | `VID` | ComfyUI video pipeline | Creative Direction, Visual Production, Visual QA |
 
-| Pack | Slug | Focus | Departments |
-|------|------|-------|-------------|
-| **Development** | `DEV` | Default engineering baseline | Planning, Development, Design, QA/QC, DevSecOps, Operations |
-| **Design Studio** | `DSN` | UI design, design systems, accessibility | Design Planning, UI Design, Design QA, Handoff Engineering |
-| **Report** | `RPT` | Structured report and document production | Editorial Planning, Research Engine, Doc Design, Review Desk |
-| **Web Research** | `WEB` | Source collection, citation-first fact validation | Research Strategy, Crawler Team, Fact Check |
-| **Novel** | `NOV` | Worldbuilding, narrative flow, tone consistency | Worldbuilding, Narrative Engine, Character Art, Tone QA |
-| **Video Pre-Production** | `VID` | ComfyUI-based 7-phase video pipeline | Creative Direction, Visual Production, Visual QA |
-
-Select packs in **Settings > General > Office Workflow Pack**.
+Select packs in **Settings > General > Office Workflow Pack**. Create custom packs in `server/packs/community/` — zero code changes required.
 
 ---
+
+<a id="screenshots"></a>
 
 ## Screenshots
 
@@ -272,13 +318,13 @@ Select packs in **Settings > General > Office Workflow Pack**.
 <tr>
 <td width="50%">
 
-**MissionControl (Dark)** — 3-column layout: agent sidebar, embedded Pixi office + MiniKanban, real-time chat
+**MissionControl (Dark)** — Agent sidebar, embedded pixel office, MiniKanban, and live chat
 
 <img src="docs/screenshots/screenshot-office.png" alt="MissionControl Dark" width="100%" />
 </td>
 <td width="50%">
 
-**MissionControl (Light)** — Same layout in light theme with emerald accent
+**MissionControl (Light)** — Same layout with emerald accent on light background
 
 <img src="docs/screenshots/screenshot-office-light.png" alt="MissionControl Light" width="100%" />
 </td>
@@ -286,13 +332,13 @@ Select packs in **Settings > General > Office Workflow Pack**.
 <tr>
 <td width="50%">
 
-**Visual Node Editor** — Phase DAG visualizer with live execution monitor, drag-to-connect editor, and pack builder
+**Visual Node Editor** — Phase DAG with live execution monitor and drag-to-connect editing
 
 <img src="docs/screenshots/screenshot-workflows.png" alt="Visual Node Editor" width="100%" />
 </td>
 <td width="50%">
 
-**Kanban Board** — Drag-and-drop task management with filters and pack-aware phase view
+**Kanban Board** — Drag-and-drop task management with filters and pack-aware phases
 
 <img src="docs/screenshots/screenshot-tasks.png" alt="Kanban Board" width="100%" />
 </td>
@@ -300,13 +346,13 @@ Select packs in **Settings > General > Office Workflow Pack**.
 <tr>
 <td width="50%">
 
-**Agent Roster** — Full agent overview with department filter, provider badge, and task assignment
+**Agent Roster** — All agents with department filter, provider badge, and XP ranking
 
 <img src="docs/screenshots/screenshot-roster.png" alt="Agent Roster" width="100%" />
 </td>
 <td width="50%">
 
-**Settings** — Configure CLI providers, API keys, messenger channels, and workflow packs
+**Settings** — CLI providers, API keys, messenger channels, workflow packs, and more
 
 <img src="docs/screenshots/screenshot-config.png" alt="Settings" width="100%" />
 </td>
@@ -321,9 +367,9 @@ Select packs in **Settings > General > Office Workflow Pack**.
 
 OctoOffice supports three provider paths:
 
-- **CLI tools** — Local coding CLIs running tasks through local processes
+- **CLI tools** — Local coding CLIs spawned as subprocesses
 - **OAuth accounts** — GitHub/Google-backed flows via secure token exchange
-- **Direct API keys** — External LLM APIs from **Settings > API** (no CLI needed)
+- **API keys** — External LLM APIs configured in **Settings > API**
 
 ### CLI Providers
 
@@ -331,24 +377,25 @@ OctoOffice supports three provider paths:
 |----------|---------|------|
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude` (follow prompts) |
 | [Codex CLI](https://github.com/openai/codex) | `npm i -g @openai/codex` | `OPENAI_API_KEY` in `.env` |
-| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm i -g @google/gemini-cli` | OAuth via Settings panel |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm i -g @google/gemini-cli` | OAuth via Settings |
 | [OpenCode](https://github.com/opencode-ai/opencode) | `npm i -g opencode` | Provider-specific |
 | [OpenClaw](https://docs.openclaw.ai/cli) | `npm i -g openclaw` | Profile-based (`--profile`) |
+| [GitHub Copilot](https://github.com/github/copilot-cli) | `npm i -g @githubnext/github-copilot-cli` | `gh auth login` |
+| [Antigravity](https://github.com/antigravity-official/antigravity) | `npm i -g antigravity` | Provider-specific |
 
 Configure providers and models in **Settings > CLI Tools**.
 
 <details>
-<summary><b>OpenClaw Profile-Based Local LLM Setup</b></summary>
+<summary><b>OpenClaw profile-based local LLM setup</b></summary>
 
-OpenClaw supports per-agent profile isolation via `--profile <name>`. Each profile maintains its own config and model under `~/.openclaw-<name>/`.
+OpenClaw supports per-agent profile isolation via `--profile <name>`. Each profile maintains its own config under `~/.openclaw-<name>/`.
 
 ```bash
-# Create a profile pointing to a local vLLM endpoint
 openclaw --profile qwen config set agents.defaults.model.primary "vllm/qwen3.5-35b-moe"
 openclaw --profile qwen config set tools.elevated.enabled true
 ```
 
-In the dashboard, set an agent's provider to **OpenClaw** and enter the profile name (e.g., `qwen`).
+Set an agent's provider to **OpenClaw** and enter the profile name in the dashboard.
 
 </details>
 
@@ -360,66 +407,50 @@ In the dashboard, set an agent's provider to **OpenClaw** and enter the profile 
 
 Configure channels in **Settings > Channel Messages**.
 
-### Channels with built-in receivers (inbound + outbound)
-
-These channels have built-in polling receivers that launch automatically on server start. They support full bidirectional messaging: inbound directives/chat, decision replies, and outbound notifications.
+### Bidirectional (built-in receivers)
 
 | Channel | Protocol | Requirements |
 |---------|----------|-------------|
-| **Telegram** | Long-polling (built-in receiver) | Bot token from [@BotFather](https://t.me/BotFather), chat ID |
-| **Discord** | Polling (built-in receiver) | Bot token, channel ID |
+| **Telegram** | Long-polling | Bot token from [@BotFather](https://t.me/BotFather) + chat ID |
+| **Discord** | Polling | Bot token + channel ID |
 
-### Send-only channels (outbound)
-
-These channels support outbound messages (task reports, decision notices, agent replies) but do **not** have built-in inbound receivers. To receive messages from these channels, you need an external webhook relay or bridge that forwards to `/api/inbox`.
+### Outbound-only
 
 | Channel | Transport | Requirements |
 |---------|-----------|-------------|
-| **Slack** | Bot API (`chat.postMessage`) | Bot token + channel ID |
-| **WhatsApp** | Cloud API | Access token, phone number ID |
-| **Google Chat** | Webhook | Webhook URL or `key\|token` |
+| **Slack** | Bot API | Bot token + channel ID |
+| **WhatsApp** | Cloud API | Access token + phone number ID |
+| **Google Chat** | Webhook | Webhook URL |
 | **Signal** | RPC | Signal RPC base URL |
-| **iMessage** | macOS native | macOS runtime only |
+| **iMessage** | macOS native | macOS only |
 
-All tokens are encrypted at rest (AES-256-GCM via `OAUTH_ENCRYPTION_SECRET`).
+All tokens encrypted at rest (AES-256-GCM).
 
 ### Message Routing
 
 | You send | What happens |
 |----------|-------------|
-| `$ Build a REST API for users` | **CEO directive** — broadcast to all agents, delegated to Planning → best-fit agent |
-| `$ @design @qa Redesign login` | **Targeted directive** — Planning + Design + QA departments all receive the task |
-| `Fix the null check in auth.ts` | **Direct agent chat** — routed to the agent mapped to this messenger session |
-| `1` or `approve` | **Decision reply** — approves the latest pending decision in this channel |
-| `/new` | **Session reset** — clears conversation history with the mapped agent |
+| `$ Build a REST API for users` | CEO directive — broadcast, delegated to best-fit agent |
+| `$ @design @qa Redesign login` | Targeted directive — specific departments involved |
+| `Fix the null check in auth.ts` | Direct agent chat via session mapping |
+| `1` or `approve` | Decision reply — approves pending action |
+| `/new` | Resets conversation history with mapped agent |
 
-### Setup (Telegram Example)
+<details>
+<summary><b>Telegram setup example</b></summary>
 
 1. Create a bot via [@BotFather](https://t.me/BotFather) and copy the token
-2. In OctoOffice, go to **Settings > Channel Messages > Telegram**
+2. Go to **Settings > Channel Messages > Telegram**
 3. Paste the bot token
-4. Add a **session**: enter the Telegram chat ID and select which agent should receive messages
-5. Enable **Receive** — the built-in receiver starts polling automatically
-6. Send a test message in Telegram — it should appear in the OctoOffice activity feed
+4. Add a session: enter chat ID + select which agent receives messages
+5. Enable **Receive** — polling starts automatically
+6. Test: send `$ Hello from Telegram`
 
-> **Tip:** Send `$ Hello from Telegram` to verify the directive flow end-to-end.
-
-### Decision Inbox via Messenger
-
-When agents need your approval (e.g., review gates, meeting decisions), OctoOffice sends a numbered option list to your messenger channel:
-
-```
-📋 Decision Required: Code Review for auth-refactor
-1. Approve and merge
-2. Request changes
-3. Reject
-
-Reply with the option number.
-```
-
-Reply with `1`, `approve`, or `승인` — the system handles multi-language responses.
+</details>
 
 ---
+
+<a id="tech-stack"></a>
 
 ## Tech Stack
 
@@ -427,12 +458,13 @@ Reply with `1`, `approve`, or `승인` — the system handles multi-language res
 |-------|-----------|
 | **Frontend** | React 19, Vite 7, TailwindCSS 4, TypeScript 5.9 |
 | **Pixel Art Engine** | Pixi.js 8 |
-| **Backend** | Express 5, SQLite (zero-config embedded DB) |
+| **Backend** | Express 5, SQLite (embedded, zero-config) |
 | **Real-time** | WebSocket (ws) |
 | **Validation** | Zod 4 |
+| **Workflow Editor** | React Flow (@xyflow/react) |
 | **Icons** | Lucide React |
 | **Routing** | React Router 7 |
-| **Export** | PptxGenJS (PowerPoint generation) |
+| **Export** | PptxGenJS, Remotion |
 
 ---
 
@@ -441,37 +473,22 @@ Reply with `1`, `approve`, or `승인` — the system handles multi-language res
 ```
 OctoOffice/
 ├── server/                     # Express backend
-│   ├── packs/                  # Declarative workflow pack system (built-in/ + community/)
-│   ├── connectors/             # Capability-routed service connectors (comfyui, web-search, mcp)
-│   ├── adapters/               # Typed CLI/HTTP provider adapters
-│   ├── modules/
-│   │   ├── routes/             # API routes (collab/, core/, ops/, docs/)
-│   │   ├── workflow/           # Agent orchestration, graph runner, packs, ComfyUI, TTS
-│   │   ├── bootstrap/          # DB schema, migrations
-│   │   └── lifecycle/          # Server lifecycle hooks
-│   ├── config/                 # Runtime configuration
-│   ├── db/                     # SQLite utilities
-│   ├── security/               # Auth, CORS, origin validation
-│   ├── messenger/              # Chat infrastructure
-│   └── test/                   # Backend tests
+│   ├── packs/                  #   Declarative workflow packs (built-in + community)
+│   ├── connectors/             #   Service connectors (ComfyUI, MCP, web-search)
+│   ├── adapters/               #   CLI/HTTP provider adapters
+│   ├── node-types/             #   Reusable workflow node types
+│   ├── modules/                #   Routes, workflow engine, bootstrap
+│   ├── security/               #   Auth, CORS, origin validation
+│   └── messenger/              #   Chat infrastructure
 ├── src/                        # React frontend
-│   ├── app/                    # App shell, layout, AppMainLayout, OctoOfficeTopBar
-│   ├── api/                    # Frontend API client
-│   ├── components/
-│   │   ├── mission-control/    # MissionControl, AgentSidebarPanel, MiniKanban, MetricsStrip
-│   │   ├── pack-editor/        # Visual Node Editor (GraphCanvas, PhaseNode, PropertyPanel)
-│   │   ├── live-task-view/     # LiveTaskView panel (agent timelines + CLI output)
-│   │   └── ...                 # 25+ other feature components
-│   ├── hooks/                  # Polling/WebSocket hooks
-│   ├── styles/                 # CSS/Tailwind, theme variables
-│   └── types/                  # Frontend type definitions
-├── tools/                      # Integration tools (Playwright, design, PPT)
+│   ├── components/             #   25+ feature-based components
+│   ├── hooks/                  #   WebSocket, polling, mobile hooks
+│   └── styles/                 #   Tailwind, theme variables
+├── tools/                      # Playwright MCP, design tools, PPT generation
 ├── tests/                      # Playwright E2E tests
-├── docs/                       # Architecture, integrations, release notes, plans
-├── scripts/                    # Automation & setup scripts
-├── public/                     # Static assets (sprites, maps, fonts, octooffice-logo.png)
-├── AGENTS.md                   # AI orchestration rules
-└── CONTRIBUTING.md             # Branch model & PR guidelines
+├── docs/                       # Architecture, release notes, specs
+├── scripts/                    # Setup & automation
+└── public/                     # Sprites, maps, fonts, logos
 ```
 
 ---
@@ -483,35 +500,27 @@ Copy `.env.example` to `.env`. Key variables:
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `OAUTH_ENCRYPTION_SECRET` | **Yes** | Encrypts OAuth/messenger tokens (AES-256-GCM) |
-| `INBOX_WEBHOOK_SECRET` | For `/api/inbox` | Shared secret for webhook flows |
+| `INBOX_WEBHOOK_SECRET` | For webhooks | Shared secret for `/api/inbox` |
 | `PORT` | No | Server port (default: `8790`) |
 | `API_AUTH_TOKEN` | Recommended | Bearer token for non-loopback API access |
-| `OPENCLAW_CONFIG` | For OpenClaw | Path to `openclaw.json` for gateway discovery |
 | `DB_PATH` | No | SQLite path (default: `./octooffice.sqlite`) |
 
-See [`.env.example`](.env.example) for all available variables including OAuth client IDs, auto-update settings, and API provider keys.
+See [`.env.example`](.env.example) for all available variables.
 
 ---
 
 ## Run Modes
 
 ```bash
-pnpm dev:local     # Development, localhost only (127.0.0.1)
 pnpm dev           # Development, network-accessible (0.0.0.0)
+pnpm dev:local     # Development, localhost only (127.0.0.1)
 pnpm build         # Production build
 pnpm start         # Production server
 ```
 
-### Docker
-
-```bash
-docker compose --profile prod up --build    # Production (:8790)
-docker compose --profile dev up --build     # Development (:8800 + :8790)
-```
-
 ### CI Pipeline
 
-On every PR, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs: Unicode guard → install → format check → lint → OpenAPI validation → type check → build → unit tests (with coverage) → Playwright E2E.
+Runs on every PR: Unicode guard → install → format → lint → OpenAPI validation → type check → build → unit tests (with coverage) → Playwright E2E.
 
 ```bash
 # Local pre-PR check
@@ -520,15 +529,18 @@ pnpm format:check && pnpm lint && pnpm build && pnpm test:ci
 
 ---
 
+<a id="security"></a>
+
 ## Security
 
 - **Local-first** — All data in SQLite, no external cloud services
 - **Encrypted tokens** — OAuth and messenger tokens encrypted at rest (AES-256-GCM)
 - **Localhost by default** — Dev server binds to `127.0.0.1`
-- **No secrets in repo** — `.gitignore` blocks `.env`, `*.pem`, `*.key`, etc.
+- **No secrets in repo** — `.gitignore` blocks `.env`, `*.pem`, `*.key`
 - **Preflight checks** — `pnpm run preflight:public` scans for leaked secrets
+- **Remote access** — Optional password protection with scrypt hashing for Tailscale setups
 
-Security policy: [`SECURITY.md`](SECURITY.md) | API docs: [`docs/api.md`](docs/api.md) | OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
+Security policy: [`SECURITY.md`](SECURITY.md) · API docs: [`docs/api.md`](docs/api.md) · OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
 
 ---
 
@@ -539,7 +551,7 @@ Security policy: [`SECURITY.md`](SECURITY.md) | API docs: [`docs/api.md`](docs/a
 3. Run checks: `pnpm format:check && pnpm lint && pnpm build && pnpm test:ci`
 4. Open a Pull Request to `dev`
 
-Full policy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+Full guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ---
 
@@ -550,9 +562,11 @@ Full policy: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 ---
 
 <div align="center">
-
-**Built with pixels and passion.**
-
-_OctoOffice — Where AI agents come to work._
-
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/assets/octooffice-logo-white.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/assets/octooffice-logo-black.svg" />
+    <img src="public/assets/octooffice-logo-black.svg" width="48" alt="OctoOffice" />
+  </picture>
+  <br><br>
+  <strong>OctoOffice — Where AI agents come to work.</strong>
 </div>

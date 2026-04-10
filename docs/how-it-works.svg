@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" fill="none">
+  <style>
+    /* Adapt to GitHub dark/light mode */
+    :root { --bg: #ffffff; --fg: #1a1a2e; --fg2: #444466; --accent: #10B981; --accent2: #34D399; --border: #d1d5db; --card: #f8f9fa; --card-border: #e5e7eb; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: transparent; --fg: #e2e8f0; --fg2: #94a3b8; --accent: #34D399; --accent2: #6ee7b7; --border: #334155; --card: #1e293b; --card-border: #334155; }
+    }
+    text { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .title { font-size: 11px; font-weight: 700; fill: var(--fg); }
+    .subtitle { font-size: 9px; fill: var(--fg2); }
+    .label { font-size: 8.5px; fill: var(--fg); font-weight: 600; }
+    .small { font-size: 7.5px; fill: var(--fg2); }
+    .accent-text { font-size: 8.5px; fill: var(--accent); font-weight: 600; }
+    .card { fill: var(--card); stroke: var(--card-border); stroke-width: 1; rx: 8; }
+    .card-accent { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; rx: 8; }
+    .arrow { stroke: var(--border); stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+    .arrow-accent { stroke: var(--accent); stroke-width: 1.5; fill: none; marker-end: url(#arrowhead-accent); }
+    .arrow-dashed { stroke: var(--accent); stroke-width: 1.2; fill: none; stroke-dasharray: 5,3; marker-end: url(#arrowhead-accent); }
+    .dot-accent { fill: var(--accent); }
+    .badge { rx: 4; }
+    .badge-green { fill: #065f46; }
+    .badge-blue { fill: #1e3a5f; }
+    .badge-purple { fill: #3b1f6e; }
+    .badge-text { font-size: 7px; fill: #ffffff; font-weight: 600; }
+    .section-label { font-size: 10px; fill: var(--accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .phase-box { fill: var(--card); stroke: var(--card-border); stroke-width: 1; rx: 5; }
+    .connector-box { fill: var(--card); stroke: var(--accent); stroke-width: 1; rx: 5; stroke-dasharray: 4,2; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="var(--border)" stroke-width="1.2"/>
+    </marker>
+    <marker id="arrowhead-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <!-- ==================== COLUMN 1: INPUT ==================== -->
+  <!-- Section label -->
+  <text x="80" y="30" class="section-label" text-anchor="middle">INPUT</text>
+
+  <!-- Web UI card -->
+  <rect x="20" y="48" width="120" height="56" class="card"/>
+  <text x="80" y="68" class="title" text-anchor="middle">Web UI</text>
+  <text x="80" y="82" class="small" text-anchor="middle">MissionControl Dashboard</text>
+  <text x="80" y="93" class="small" text-anchor="middle">Chat &amp; $ Directives</text>
+
+  <!-- Messenger card -->
+  <rect x="20" y="120" width="120" height="72" class="card"/>
+  <text x="80" y="140" class="title" text-anchor="middle">Messenger</text>
+  <text x="80" y="154" class="small" text-anchor="middle">Telegram · Discord</text>
+  <text x="80" y="165" class="small" text-anchor="middle">Slack · WhatsApp</text>
+  <text x="80" y="176" class="small" text-anchor="middle">Google Chat · Signal</text>
+
+  <!-- ==================== COLUMN 2: CEO ==================== -->
+  <text x="280" y="30" class="section-label" text-anchor="middle">ORCHESTRATION</text>
+
+  <!-- CEO Orchestrator card -->
+  <rect x="210" y="48" width="140" height="144" class="card-accent"/>
+  <text x="280" y="70" class="title" text-anchor="middle">CEO Orchestrator</text>
+
+  <!-- CEO actions -->
+  <rect x="222" y="82" width="116" height="20" class="phase-box"/>
+  <text x="280" y="96" class="small" text-anchor="middle">Directive Analysis</text>
+
+  <rect x="222" y="108" width="116" height="20" class="phase-box"/>
+  <text x="280" y="122" class="small" text-anchor="middle">Task Creation &amp; Delegation</text>
+
+  <rect x="222" y="134" width="116" height="20" class="phase-box"/>
+  <text x="280" y="148" class="small" text-anchor="middle">Review &amp; Approval</text>
+
+  <rect x="222" y="160" width="116" height="20" class="phase-box"/>
+  <text x="280" y="174" class="small" text-anchor="middle">Follow-Up Routing</text>
+
+  <!-- Arrows: Input → CEO -->
+  <path d="M140,76 L208,90" class="arrow"/>
+  <path d="M140,156 L208,130" class="arrow"/>
+
+  <!-- ==================== COLUMN 3: DEPARTMENTS ==================== -->
+  <text x="500" y="30" class="section-label" text-anchor="middle">DEPARTMENTS</text>
+
+  <!-- Department cards -->
+  <rect x="430" y="48" width="140" height="34" class="card"/>
+  <circle cx="445" cy="65" r="4" class="dot-accent"/>
+  <text x="456" y="62" class="label">Planning</text>
+  <text x="456" y="73" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="90" width="140" height="34" class="card"/>
+  <circle cx="445" cy="107" r="4" class="dot-accent"/>
+  <text x="456" y="104" class="label">Development</text>
+  <text x="456" y="115" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="132" width="140" height="34" class="card"/>
+  <circle cx="445" cy="149" r="4" class="dot-accent"/>
+  <text x="456" y="146" class="label">Design</text>
+  <text x="456" y="157" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="174" width="140" height="34" class="card"/>
+  <circle cx="445" cy="191" r="4" class="dot-accent"/>
+  <text x="456" y="188" class="label">QA / QC</text>
+  <text x="456" y="199" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="216" width="140" height="34" class="card"/>
+  <circle cx="445" cy="233" r="4" class="dot-accent"/>
+  <text x="456" y="230" class="label">DevSecOps</text>
+  <text x="456" y="241" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="258" width="140" height="34" class="card"/>
+  <circle cx="445" cy="275" r="4" class="dot-accent"/>
+  <text x="456" y="272" class="label">Operations</text>
+  <text x="456" y="283" class="small">Team Leader → Agents</text>
+
+  <rect x="430" y="300" width="140" height="34" class="card"/>
+  <circle cx="445" cy="317" r="4" class="dot-accent"/>
+  <text x="456" y="314" class="label">Knowledge</text>
+  <text x="456" y="325" class="small">Team Leader → Agents</text>
+
+  <!-- Arrow: CEO → Departments -->
+  <path d="M350,120 L428,120" class="arrow-accent"/>
+  <text x="389" y="114" class="accent-text" text-anchor="middle">delegate</text>
+
+  <!-- ==================== COLUMN 4: EXECUTION ==================== -->
+  <text x="740" y="30" class="section-label" text-anchor="middle">EXECUTION</text>
+
+  <!-- Agent Providers card -->
+  <rect x="650" y="48" width="180" height="90" class="card"/>
+  <text x="740" y="68" class="title" text-anchor="middle">Agent Providers</text>
+
+  <!-- Provider badges -->
+  <rect x="662" y="76" width="70" height="16" class="badge badge-green"/>
+  <text x="697" y="87" class="badge-text" text-anchor="middle">Claude Code</text>
+
+  <rect x="738" y="76" width="56" height="16" class="badge badge-green"/>
+  <text x="766" y="87" class="badge-text" text-anchor="middle">Codex CLI</text>
+
+  <rect x="800" y="76" width="22" height="16" class="badge badge-green"/>
+  <text x="811" y="87" class="badge-text" text-anchor="middle">...</text>
+
+  <rect x="662" y="96" width="64" height="16" class="badge badge-blue"/>
+  <text x="694" y="107" class="badge-text" text-anchor="middle">Gemini CLI</text>
+
+  <rect x="732" y="96" width="62" height="16" class="badge badge-blue"/>
+  <text x="763" y="107" class="badge-text" text-anchor="middle">OpenCode</text>
+
+  <rect x="800" y="96" width="22" height="16" class="badge badge-blue"/>
+  <text x="811" y="107" class="badge-text" text-anchor="middle">...</text>
+
+  <rect x="662" y="116" width="62" height="16" class="badge badge-purple"/>
+  <text x="693" y="127" class="badge-text" text-anchor="middle">OpenClaw</text>
+
+  <rect x="730" y="116" width="50" height="16" class="badge badge-purple"/>
+  <text x="755" y="127" class="badge-text" text-anchor="middle">Copilot</text>
+
+  <rect x="786" y="116" width="36" height="16" class="badge badge-purple"/>
+  <text x="804" y="127" class="badge-text" text-anchor="middle">API</text>
+
+  <!-- Arrow: Departments → Agents -->
+  <path d="M570,120 L648,90" class="arrow-accent"/>
+  <text x="609" y="98" class="accent-text" text-anchor="middle">spawn</text>
+
+  <!-- ==================== WORKFLOW PACKS (bottom section) ==================== -->
+  <text x="480" y="380" class="section-label" text-anchor="middle">WORKFLOW PACK EXECUTION</text>
+
+  <!-- Pack pipeline -->
+  <rect x="100" y="395" width="760" height="75" class="card" rx="10"/>
+
+  <!-- Phase boxes -->
+  <rect x="118" y="408" width="90" height="48" class="phase-box"/>
+  <text x="163" y="426" class="label" text-anchor="middle">Phase 1</text>
+  <text x="163" y="440" class="small" text-anchor="middle">Planning</text>
+  <text x="163" y="450" class="small" text-anchor="middle">agent</text>
+
+  <path d="M210,432 L238,432" class="arrow-accent"/>
+
+  <rect x="240" y="408" width="90" height="48" class="phase-box"/>
+  <text x="285" y="426" class="label" text-anchor="middle">Phase 2</text>
+  <text x="285" y="440" class="small" text-anchor="middle">Development</text>
+  <text x="285" y="450" class="small" text-anchor="middle">agent</text>
+
+  <path d="M332,432 L360,432" class="arrow-accent"/>
+
+  <rect x="362" y="408" width="90" height="48" class="phase-box"/>
+  <text x="407" y="426" class="label" text-anchor="middle">Phase 3</text>
+  <text x="407" y="440" class="small" text-anchor="middle">Image Gen</text>
+  <text x="407" y="450" class="small" text-anchor="middle">server</text>
+
+  <path d="M454,432 L482,432" class="arrow-accent"/>
+
+  <rect x="484" y="408" width="90" height="48" class="phase-box"/>
+  <text x="529" y="426" class="label" text-anchor="middle">Phase 4</text>
+  <text x="529" y="440" class="small" text-anchor="middle">QA Review</text>
+  <text x="529" y="450" class="small" text-anchor="middle">agent</text>
+
+  <path d="M576,432 L604,432" class="arrow-accent"/>
+
+  <rect x="606" y="408" width="90" height="48" class="phase-box"/>
+  <text x="651" y="426" class="label" text-anchor="middle">Phase N</text>
+  <text x="651" y="440" class="small" text-anchor="middle">Assembly</text>
+  <text x="651" y="450" class="small" text-anchor="middle">agent</text>
+
+  <path d="M698,432 L726,432" class="arrow-accent"/>
+
+  <!-- Output -->
+  <rect x="728" y="412" width="60" height="40" rx="20" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="758" y="436" class="accent-text" text-anchor="middle">Done</text>
+
+  <!-- Connector callout for Phase 3 -->
+  <rect x="345" y="462" width="114" height="30" class="connector-box"/>
+  <text x="402" y="481" class="accent-text" text-anchor="middle">Connector</text>
+  <text x="402" y="490" class="small" text-anchor="middle">ComfyUI · MCP · Search</text>
+  <path d="M407,456 L407,462" class="arrow-dashed"/>
+
+  <!-- Pack labels -->
+  <text x="118" y="486" class="small">Packs: Development · Design Studio · Web Research · Video Production · Novel · Report</text>
+
+  <!-- Arrow: Agents → Pack execution -->
+  <path d="M740,140 L740,360 L790,360 L790,393" class="arrow-accent"/>
+  <text x="770" y="358" class="accent-text" text-anchor="middle">execute</text>
+
+  <!-- ==================== FEEDBACK LOOP ==================== -->
+  <!-- Review arrow back to CEO -->
+  <path d="M795,432 L920,432 L920,120 L352,120" class="arrow-dashed"/>
+  <text x="928" y="280" class="accent-text" text-anchor="middle" writing-mode="tb">review &amp; follow-up</text>
+
+  <!-- Report arrow from Departments back to CEO -->
+  <path d="M430,200 L380,200 L380,194 L352,194" class="arrow" style="stroke: var(--fg2);"/>
+  <text x="389" y="214" class="small" text-anchor="middle">report</text>
+
+  <!-- Git worktree note -->
+  <rect x="650" y="156" width="180" height="40" class="card" rx="6"/>
+  <text x="740" y="172" class="label" text-anchor="middle">Isolated Git Worktrees</text>
+  <text x="740" y="184" class="small" text-anchor="middle">Each agent → own branch</text>
+
+  <!-- Decision Inbox note -->
+  <rect x="650" y="210" width="180" height="40" class="card" rx="6"/>
+  <text x="740" y="226" class="label" text-anchor="middle">Decision Inbox</text>
+  <text x="740" y="238" class="small" text-anchor="middle">Approve / Reject / Follow-up</text>
+</svg>
