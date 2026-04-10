@@ -58,7 +58,8 @@ export function registerRoutesPartC(ctx: RuntimeContext, oauthCtx: OAuthContext)
       cachedCliStatus = { data, loadedAt: Date.now() };
       res.json({ providers: data });
     } catch (err) {
-      res.status(500).json({ error: "cli_detection_failed", message: String(err) });
+      console.error("[ops] cli_detection_failed:", err);
+      res.status(500).json({ error: "cli_detection_failed" });
     }
   });
 

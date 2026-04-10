@@ -306,7 +306,8 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
       writeModelCache("oauth_models_cache", merged);
       res.json({ models: merged });
     } catch (err) {
-      res.status(500).json({ error: "model_fetch_failed", message: String(err) });
+      console.error("[models] model_fetch_failed:", err);
+      res.status(500).json({ error: "model_fetch_failed" });
     }
   });
 }

@@ -93,7 +93,8 @@ export function registerTokenUsageRoutes(ctx: RuntimeContext): void {
       const result = queryTokenUsageByTask(db as unknown as DbLike, req.params.taskId);
       res.json(result);
     } catch (err) {
-      res.status(500).json({ error: "query_failed", message: String(err) });
+      console.error("[token-usage] query_failed:", err);
+      res.status(500).json({ error: "query_failed" });
     }
   });
 
@@ -117,7 +118,8 @@ export function registerTokenUsageRoutes(ctx: RuntimeContext): void {
 
       res.json({ providers });
     } catch (err) {
-      res.status(500).json({ error: "query_failed", message: String(err) });
+      console.error("[token-usage] query_failed:", err);
+      res.status(500).json({ error: "query_failed" });
     }
   });
 
@@ -126,7 +128,8 @@ export function registerTokenUsageRoutes(ctx: RuntimeContext): void {
       const result = queryTokenUsageByAgent(db as unknown as DbLike, req.params.agentId);
       res.json(result);
     } catch (err) {
-      res.status(500).json({ error: "query_failed", message: String(err) });
+      console.error("[token-usage] query_failed:", err);
+      res.status(500).json({ error: "query_failed" });
     }
   });
 
@@ -174,7 +177,8 @@ export function registerTokenUsageRoutes(ctx: RuntimeContext): void {
       }
       res.json({ usage: result });
     } catch (err) {
-      res.status(500).json({ error: "query_failed", message: String(err) });
+      console.error("[token-usage] query_failed:", err);
+      res.status(500).json({ error: "query_failed" });
     }
   });
 }

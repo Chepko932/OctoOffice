@@ -129,15 +129,7 @@ export default function RetroOfficeView({
     getAgentTarget,
   );
 
-  useServerLayer(
-    servers,
-    serverAllocations,
-    loading,
-    appRef,
-    worldRef,
-    serverSpritesRef,
-    serverSlotsRef,
-  );
+  useServerLayer(servers, serverAllocations, loading, appRef, worldRef, serverSpritesRef, serverSlotsRef);
 
   return (
     <div className="w-full h-full relative" style={{ background: "var(--bg-base)" }}>

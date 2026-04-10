@@ -165,7 +165,7 @@ describe("Built-in pack YAML files", () => {
     expect(crawlPhase?.capability).toBe("web_search");
   });
 
-  it("web_research_report depth input field has quick/standard/deep enum", async () => {
+  it("web_research_report depth input field has none/quick/standard/deep enum", async () => {
     const loader = new PackLoader();
     const packs = await loader.loadAll(BUILT_IN_DIR, COMMUNITY_DIR);
 
@@ -174,7 +174,7 @@ describe("Built-in pack YAML files", () => {
 
     const depthField = researchPack!.definition.input.optional?.find((f) => f.key === "depth");
     expect(depthField).toBeDefined();
-    expect(depthField!.enum).toEqual(["quick", "standard", "deep"]);
+    expect(depthField!.enum).toEqual(["none", "quick", "standard", "deep"]);
   });
 
   it("design_studio has 4 phases with pack-specific departments", async () => {

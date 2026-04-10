@@ -233,7 +233,8 @@ export function registerOAuthRoutes(app: Express, oauth: OAuthContext, base: OAu
         interval: json.interval,
       });
     } catch (err) {
-      res.status(500).json({ error: "github_device_start_failed", message: String(err) });
+      console.error("[oauth] github_device_start_failed:", err);
+      res.status(500).json({ error: "github_device_start_failed" });
     }
   });
 
@@ -347,7 +348,8 @@ export function registerOAuthRoutes(app: Express, oauth: OAuthContext, base: OAu
       }
       return res.json({ status: "error", error });
     } catch (err) {
-      return res.status(500).json({ error: "github_poll_error", message: String(err) });
+      console.error("[oauth] github_poll_error:", err);
+      return res.status(500).json({ error: "github_poll_error" });
     }
   });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractPhases, type LoadedPackPhaseEntry } from "../../../modules/routes/ops/workflow-packs.ts";
+import { extractPhases } from "../../../modules/routes/ops/workflow-packs.ts";
 import type { LoadedPack } from "../../../packs/pack-loader.ts";
 
 // ---------------------------------------------------------------------------
@@ -11,11 +11,26 @@ function stubPack(phases: LoadedPack["definition"]["phases"], overrides?: Partia
     key: "test_pack",
     source: "built-in",
     definition: {
-      pack: { key: "test_pack", version: "1.0.0", schema_version: 1 as const },
+      pack: {
+        key: "test_pack",
+        name: { en: "Test Pack" },
+        version: "1.0.0",
+        description: { en: "test" },
+        schema_version: 1 as const,
+        agent_routing: "department" as const,
+      },
+      input: { required: [], optional: [] },
       phases,
-      cost_profile: { max_rounds: 3, estimated_token_budget: 10000 },
+      cost_profile: { max_rounds: 3, default_reasoning: "medium" as const },
     } as LoadedPack["definition"],
-    graph: { order: phases.map((p) => p.id), adjacency: {} } as LoadedPack["graph"],
+    graph: {
+      packKey: "test_pack",
+      phases,
+      adjacency: new Map(),
+      reverseAdjacency: new Map(),
+      roots: phases.length ? [phases[0].id] : [],
+      terminals: phases.length ? [phases[phases.length - 1].id] : [],
+    } as LoadedPack["graph"],
     guidanceCache: new Map(),
     ...overrides,
   };

@@ -172,7 +172,8 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     try {
       fs.writeFileSync(path.join(project.project_path, "CLAUDE.md"), assembled, "utf8");
     } catch (err) {
-      return res.status(500).json({ error: "write_failed", message: String(err) });
+      console.error("[projects] write_failed:", err);
+      return res.status(500).json({ error: "write_failed" });
     }
 
     // Backward compat: update core_goal from overview
@@ -236,7 +237,8 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     try {
       fs.writeFileSync(path.join(projectPath, "CLAUDE.md"), raw, "utf8");
     } catch (err) {
-      return res.status(500).json({ error: "write_failed", message: String(err) });
+      console.error("[projects] write_failed:", err);
+      return res.status(500).json({ error: "write_failed" });
     }
 
     return res.json({ sections, raw });
@@ -275,7 +277,8 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       const content = fs.readFileSync(resolved, "utf8");
       return res.json({ content, path: relativePath, size: stat.size });
     } catch (err) {
-      return res.status(500).json({ error: "read_failed", message: String(err) });
+      console.error("[projects] read_failed:", err);
+      return res.status(500).json({ error: "read_failed" });
     }
   });
 }

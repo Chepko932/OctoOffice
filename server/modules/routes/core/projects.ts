@@ -169,7 +169,8 @@ export function registerProjectRoutes({
       fs.mkdirSync(raw, { recursive: true });
       res.json({ ok: true, path: raw, created: true });
     } catch (err) {
-      res.status(500).json({ error: "mkdir_failed", message: String(err) });
+      console.error("[projects] mkdir_failed:", err);
+      res.status(500).json({ error: "mkdir_failed" });
     }
   });
 

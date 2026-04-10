@@ -483,12 +483,10 @@ describe("GraphRunner — connector phase execution (capability_mode: server)", 
       // Should NOT throw — missing artifact is handled gracefully
       const result = await runner.onPhaseComplete(db, "task-artifact-1", "prepare", pack, tmpDir);
 
-      // The connector should still be called (with a fallback path value for the missing input)
+      // The connector should still be called (missing input is omitted, not a crash)
       expect(executeSpy).toHaveBeenCalledOnce();
-      const [calledCapability, calledInput] = executeSpy.mock.calls[0];
+      const [calledCapability] = executeSpy.mock.calls[0];
       expect(calledCapability).toBe("text2img");
-      // The input should have a "prompt" key (resolved to the file path as fallback)
-      expect(calledInput).toHaveProperty("prompt");
 
       // The generate subtask should complete successfully
       const genSt = db._subtasks.find((s) => s.task_id === "task-artifact-1" && s.title === "[pipeline:generate]");

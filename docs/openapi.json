@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "OctoOffice API",
-    "version": "1.2.4",
+    "version": "2.0.1",
     "description": "Baseline OpenAPI contract for commonly used OctoOffice endpoints."
   },
   "servers": [
