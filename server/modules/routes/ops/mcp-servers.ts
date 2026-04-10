@@ -16,7 +16,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!isLoopbackRequest(req)) {
       return res
         .status(403)
-        .json({ error: "mcp_loopback_only", message: "MCP management is restricted to local access" });
+        .json({ ok: false, error: "mcp_loopback_only", message: "MCP management is restricted to local access" });
     }
     return next();
   };
@@ -24,7 +24,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: any): boolean {
     if (!shouldRequireCsrf(req)) return true;
     if (hasValidCsrfToken(req)) return true;
-    res.status(403).json({ error: "csrf_token_invalid" });
+    res.status(403).json({ ok: false, error: "csrf_token_invalid" });
     return false;
   }
 
@@ -42,20 +42,31 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.post("/api/ops/mcp-servers", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ error: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
       const parseResult = McpServerConfigSchema.safeParse(req.body);
       if (!parseResult.success) {
-        return res.status(400).json({ error: "Invalid MCP server config", details: parseResult.error.issues });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "validation_failed",
+            message: "Invalid MCP server config",
+            details: parseResult.error.issues,
+          });
       }
 
       const config = parseResult.data;
 
       // Check for duplicate name
       if (mcpManager.getConfig(config.name)) {
-        return res.status(409).json({ error: `MCP server "${config.name}" already exists` });
+        return res
+          .status(409)
+          .json({ ok: false, error: "mcp_server_exists", message: `MCP server "${config.name}" already exists` });
       }
 
       mcpManager.addServer(config);
@@ -76,7 +87,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
 
       res.status(201).json({ ok: true, server: mcpManager.getServerStatus(config.name) });
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      res
+        .status(500)
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -84,19 +97,30 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.put("/api/ops/mcp-servers/:name", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ error: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
       const name = String(req.params.name);
       const existing = mcpManager.getConfig(name);
       if (!existing) {
-        return res.status(404).json({ error: `MCP server "${name}" not found` });
+        return res
+          .status(404)
+          .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
       }
 
       const parseResult = McpServerConfigSchema.safeParse({ ...req.body, name });
       if (!parseResult.success) {
-        return res.status(400).json({ error: "Invalid MCP server config", details: parseResult.error.issues });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "validation_failed",
+            message: "Invalid MCP server config",
+            details: parseResult.error.issues,
+          });
       }
 
       const config = parseResult.data;
@@ -119,7 +143,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
 
       res.json({ ok: true, server: mcpManager.getServerStatus(name) });
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      res
+        .status(500)
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -127,13 +153,17 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.delete("/api/ops/mcp-servers/:name", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ error: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
       const name = String(req.params.name);
       if (!mcpManager.getConfig(name)) {
-        return res.status(404).json({ error: `MCP server "${name}" not found` });
+        return res
+          .status(404)
+          .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
       }
 
       await mcpManager.removeServer(name, ctx.connectorRegistry);
@@ -141,7 +171,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
 
       res.json({ ok: true });
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      res
+        .status(500)
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -149,7 +181,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.post("/api/ops/mcp-servers/:name/test", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ ok: false, message: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     const name = String(req.params.name);
@@ -163,7 +197,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     // Not connected yet — try to connect
     const config = mcpManager.getConfig(name);
     if (!config) {
-      return res.status(404).json({ ok: false, message: `MCP server "${name}" not found` });
+      return res
+        .status(404)
+        .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
     }
 
     try {
@@ -186,12 +222,16 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.post("/api/ops/mcp-servers/:name/connect", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ error: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     const name = String(req.params.name);
     if (!mcpManager.getConfig(name)) {
-      return res.status(404).json({ error: `MCP server "${name}" not found` });
+      return res
+        .status(404)
+        .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
     }
 
     try {
@@ -201,7 +241,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       }
       res.json({ ok: true, server: mcpManager.getServerStatus(name) });
     } catch (err) {
-      res.json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+      res.json({ ok: false, error: "connect_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -209,7 +249,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
   app.post("/api/ops/mcp-servers/:name/disconnect", requireLoopback, async (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     if (!mcpManager) {
-      return res.status(503).json({ error: "MCP manager not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
@@ -217,7 +259,9 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       await mcpManager.disconnectServer(name, ctx.connectorRegistry);
       res.json({ ok: true });
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      res
+        .status(500)
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 

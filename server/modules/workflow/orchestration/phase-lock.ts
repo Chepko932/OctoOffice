@@ -19,7 +19,14 @@ export function createTaskPhaseLock() {
       try {
         return await fn();
       } finally {
+        // Resolve MUST happen before the identity check — the next waiter
+        // in the chain cannot proceed until this promise resolves, and if
+        // we deleted the lock first another concurrent acquire() could
+        // miss the chain entirely.
         resolve!();
+        // Only clean up the map entry if no subsequent acquire() has
+        // replaced our promise. If another acquire() has already inserted
+        // a newer promise, deleting would break the chain for that waiter.
         if (locks.get(taskId) === next) {
           locks.delete(taskId);
         }

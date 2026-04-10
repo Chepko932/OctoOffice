@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import * as api from "../../api";
+import { sendMessengerRuntimeMessage } from "../../api";
 import { MESSENGER_CHANNELS } from "../../types";
 import type { ChannelSettingsTabProps } from "./types";
 import ChatEditorModal from "./gateway-settings/ChatEditorModal";
@@ -74,7 +74,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
     setSending(true);
     setSendStatus(null);
     try {
-      const result = await api.sendMessengerRuntimeMessage({
+      const result = await sendMessengerRuntimeMessage({
         sessionKey: selectedChat.key,
         text: sendText.trim(),
       });

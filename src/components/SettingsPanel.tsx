@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMobile } from "../hooks/useMobile";
 import type { Agent, CliModelInfo, CliStatusMap, CompanySettings } from "../types";
-import * as api from "../api";
+import {
+  activateOAuthAccount,
+  deleteOAuthAccount,
+  disconnectOAuth,
+  getCliModels,
+  getOAuthModels,
+  getOAuthStartUrl,
+  getOAuthStatus,
+  pollGitHubDevice,
+  refreshOAuthToken,
+  startGitHubDeviceFlow,
+  updateOAuthAccount,
+} from "../api";
 import type { DeviceCodeStart, OAuthConnectProvider, OAuthStatus } from "../api";
 import type { OAuthCallbackResult } from "../App";
 import { LANGUAGE_STORAGE_KEY, normalizeLanguage, useI18n } from "../i18n";
@@ -88,7 +100,7 @@ export default function SettingsPanel({
   const loadOAuthStatus = useCallback(async () => {
     setOauthLoading(true);
     try {
-      const next = await api.getOAuthStatus();
+      const next = await getOAuthStatus();
       setOauthStatus(next);
       setAccountDrafts((prev) => {
         const merged = { ...prev };
@@ -115,8 +127,7 @@ export default function SettingsPanel({
     setOauthLoading(true);
     void loadOAuthStatus().catch(console.error);
     setModelsLoading(true);
-    api
-      .getOAuthModels(true)
+    getOAuthModels(true)
       .then(setModels)
       .catch(console.error)
       .finally(() => setModelsLoading(false));
@@ -125,8 +136,7 @@ export default function SettingsPanel({
   const refreshCliTab = useCallback(() => {
     onRefreshCli();
     setCliModelsLoading(true);
-    api
-      .getCliModels(true)
+    getCliModels(true)
       .then(setCliModels)
       .catch(console.error)
       .finally(() => setCliModelsLoading(false));
@@ -158,8 +168,7 @@ export default function SettingsPanel({
   useEffect(() => {
     if (tab !== "cli" || cliModels) return;
     setCliModelsLoading(true);
-    api
-      .getCliModels()
+    getCliModels()
       .then(setCliModels)
       .catch(console.error)
       .finally(() => setCliModelsLoading(false));
@@ -170,8 +179,7 @@ export default function SettingsPanel({
     const hasConnected = Object.values(oauthStatus.providers).some((provider) => provider.connected);
     if (!hasConnected) return;
     setModelsLoading(true);
-    api
-      .getOAuthModels()
+    getOAuthModels()
       .then(setModels)
       .catch(console.error)
       .finally(() => setModelsLoading(false));
@@ -201,14 +209,14 @@ export default function SettingsPanel({
 
   function handleConnect(provider: OAuthConnectProvider) {
     const redirectTo = window.location.origin + window.location.pathname;
-    window.location.assign(api.getOAuthStartUrl(provider, redirectTo));
+    window.location.assign(getOAuthStartUrl(provider, redirectTo));
   }
 
   const startDeviceCodeFlow = useCallback(async () => {
     setDeviceError(null);
     setDeviceStatus(null);
     try {
-      const dc = await api.startGitHubDeviceFlow();
+      const dc = await startGitHubDeviceFlow();
       setDeviceCode(dc);
       setDeviceStatus("polling");
       window.open(dc.verificationUri, "_blank");
@@ -241,7 +249,7 @@ export default function SettingsPanel({
           }
 
           try {
-            const result = await api.pollGitHubDevice(dc.stateId);
+            const result = await pollGitHubDevice(dc.stateId);
             if (result.status === "complete") {
               stopped = true;
               pollTimerRef.current = null;
@@ -308,7 +316,7 @@ export default function SettingsPanel({
     async (provider: OAuthConnectProvider) => {
       setDisconnecting(provider);
       try {
-        await api.disconnectOAuth(provider);
+        await disconnectOAuth(provider);
         await loadOAuthStatus();
         if (provider === "github-copilot") {
           setDeviceCode(null);
@@ -328,7 +336,7 @@ export default function SettingsPanel({
     async (provider: OAuthConnectProvider) => {
       setRefreshing(provider);
       try {
-        await api.refreshOAuthToken(provider);
+        await refreshOAuthToken(provider);
         await loadOAuthStatus();
       } catch (error) {
         console.error("Manual refresh failed:", error);
@@ -355,7 +363,7 @@ export default function SettingsPanel({
     async (provider: OAuthConnectProvider, accountId: string, currentlyActive: boolean) => {
       setSavingAccountId(accountId);
       try {
-        await api.activateOAuthAccount(provider, accountId, currentlyActive ? "remove" : "add");
+        await activateOAuthAccount(provider, accountId, currentlyActive ? "remove" : "add");
         await loadOAuthStatus();
       } catch (error) {
         console.error("Activate account failed:", error);
@@ -372,7 +380,7 @@ export default function SettingsPanel({
       if (!draft) return;
       setSavingAccountId(accountId);
       try {
-        await api.updateOAuthAccount(accountId, {
+        await updateOAuthAccount(accountId, {
           label: draft.label.trim() || null,
           model_override: draft.modelOverride.trim() || null,
           priority: Number.isFinite(Number(draft.priority)) ? Math.max(1, Math.round(Number(draft.priority))) : 100,
@@ -391,7 +399,7 @@ export default function SettingsPanel({
     async (accountId: string, nextStatus: "active" | "disabled") => {
       setSavingAccountId(accountId);
       try {
-        await api.updateOAuthAccount(accountId, { status: nextStatus });
+        await updateOAuthAccount(accountId, { status: nextStatus });
         await loadOAuthStatus();
       } catch (error) {
         console.error("Toggle account failed:", error);
@@ -420,7 +428,7 @@ export default function SettingsPanel({
 
       setSavingAccountId(accountId);
       try {
-        await api.deleteOAuthAccount(provider, accountId);
+        await deleteOAuthAccount(provider, accountId);
         await loadOAuthStatus();
       } catch (error) {
         console.error("Delete account failed:", error);

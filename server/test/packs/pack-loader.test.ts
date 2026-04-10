@@ -102,7 +102,7 @@ input:
 phases:
   - id: phase_a
     department: dev
-    guidance: "guidance.md"
+    guidance: "guidance/{lang}.md"
     outputs:
       - name: out_a
         type: markdown
@@ -112,7 +112,7 @@ phases:
         from: phase_b.out_b
   - id: phase_b
     department: dev
-    guidance: "guidance.md"
+    guidance: "guidance/{lang}.md"
     outputs:
       - name: out_b
         type: markdown
@@ -134,7 +134,7 @@ input:
 phases:
   - id: phase_one
     department: dev
-    guidance: "guidance.md"
+    guidance: "guidance/{lang}.md"
 `;
 
 // ---------------------------------------------------------------------------

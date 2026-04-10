@@ -164,7 +164,7 @@ export function registerObservabilityRoutes(router: Router, db: DatabaseSync): v
       .all(traceId) as SpanRow[];
 
     if (spans.length === 0) {
-      return res.status(404).json({ error: "trace_not_found" });
+      return res.status(404).json({ ok: false, error: "trace_not_found" });
     }
 
     res.json({ trace_id: traceId, spans });
@@ -187,7 +187,7 @@ export function registerObservabilityRoutes(router: Router, db: DatabaseSync): v
       .get(traceId) as Pick<SpanRow, "task_id" | "start_time" | "end_time"> | undefined;
 
     if (!rootSpan) {
-      return res.status(404).json({ error: "trace_not_found" });
+      return res.status(404).json({ ok: false, error: "trace_not_found" });
     }
 
     // Get time bounds across all spans in this trace

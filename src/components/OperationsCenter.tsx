@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import * as api from "../api";
+import {
+  drainOperationNode,
+  getOperationsAlerts,
+  getOperationsNodes,
+  getOperationsSessions,
+  killOperationTask,
+} from "../api";
 import { useI18n } from "../i18n";
 import type { OperationsAlert, OperationsNode, OperationsSession, WSEventType } from "../types";
 import AlertFeed from "./operations/AlertFeed";
@@ -109,9 +115,9 @@ export default function OperationsCenter({ socketOn, onNavigateToServerSettings 
 
   const refreshAll = useCallback(async () => {
     const [nextSessions, nextNodes, nextAlerts] = await Promise.all([
-      api.getOperationsSessions(),
-      api.getOperationsNodes(),
-      api.getOperationsAlerts(),
+      getOperationsSessions(),
+      getOperationsNodes(),
+      getOperationsAlerts(),
     ]);
     setSessions(nextSessions);
     setNodes(nextNodes);
@@ -158,7 +164,7 @@ export default function OperationsCenter({ socketOn, onNavigateToServerSettings 
     async (taskId: string) => {
       setBusyTaskId(taskId);
       try {
-        await api.killOperationTask(taskId);
+        await killOperationTask(taskId);
         await refreshAll();
       } finally {
         setBusyTaskId(null);
@@ -171,7 +177,7 @@ export default function OperationsCenter({ socketOn, onNavigateToServerSettings 
     async (nodeId: string) => {
       setBusyNodeId(nodeId);
       try {
-        await api.drainOperationNode(nodeId);
+        await drainOperationNode(nodeId);
         await refreshAll();
       } finally {
         setBusyNodeId(null);

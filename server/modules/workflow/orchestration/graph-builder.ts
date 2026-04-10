@@ -134,6 +134,43 @@ export function assertReferentialIntegrity(phases: Phase[]): void {
           `Phase "${phase.id}" has on_review_fail.rerun referencing unknown phase "${targetId}"`,
         );
       }
+
+      // Validate that the rerun target is an upstream (direct or transitive) dependency.
+      // BFS backwards from the current phase through input references to find all ancestors.
+      if (targetId !== phase.id) {
+        const ancestors = new Set<string>();
+        const queue: string[] = [];
+
+        // Seed with direct upstream phases from inputs
+        for (const input of phase.inputs) {
+          const parsed = parseInputRef(input.from);
+          if (!parsed.isPackInput && phaseMap.has(parsed.sourcePhaseId) && !ancestors.has(parsed.sourcePhaseId)) {
+            ancestors.add(parsed.sourcePhaseId);
+            queue.push(parsed.sourcePhaseId);
+          }
+        }
+
+        // BFS to collect all transitive ancestors
+        while (queue.length > 0) {
+          const current = queue.shift()!;
+          const currentPhase = phaseMap.get(current);
+          if (!currentPhase) continue;
+          for (const input of currentPhase.inputs) {
+            const parsed = parseInputRef(input.from);
+            if (!parsed.isPackInput && phaseMap.has(parsed.sourcePhaseId) && !ancestors.has(parsed.sourcePhaseId)) {
+              ancestors.add(parsed.sourcePhaseId);
+              queue.push(parsed.sourcePhaseId);
+            }
+          }
+        }
+
+        if (!ancestors.has(targetId)) {
+          throw new PackValidationError(
+            `Phase "${phase.id}" has on_review_fail.rerun targeting "${targetId}" which is not an upstream dependency. ` +
+              `The rerun target must be a direct or transitive dependency of the current phase.`,
+          );
+        }
+      }
     }
   }
 }

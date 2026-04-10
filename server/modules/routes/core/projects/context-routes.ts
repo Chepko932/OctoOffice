@@ -106,7 +106,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     const project = db.prepare("SELECT id, name, project_path, core_goal FROM projects WHERE id = ?").get(id) as
       | ProjectRow
       | undefined;
-    if (!project) return res.status(404).json({ error: "not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
     const claudeMdPath = path.join(project.project_path, "CLAUDE.md");
     let raw = "";
@@ -161,10 +161,10 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     const project = db.prepare("SELECT id, name, project_path, core_goal FROM projects WHERE id = ?").get(id) as
       | ProjectRow
       | undefined;
-    if (!project) return res.status(404).json({ error: "not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
     const body = (req.body ?? {}) as { title?: string; sections?: ClaudeMdSections };
-    if (!body.sections) return res.status(400).json({ error: "sections_required" });
+    if (!body.sections) return res.status(400).json({ ok: false, error: "sections_required" });
 
     const title = typeof body.title === "string" ? body.title.trim() : project.name;
     const assembled = writeClaudeMd(title, body.sections);
@@ -173,7 +173,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       fs.writeFileSync(path.join(project.project_path, "CLAUDE.md"), assembled, "utf8");
     } catch (err) {
       console.error("[projects] write_failed:", err);
-      return res.status(500).json({ error: "write_failed" });
+      return res.status(500).json({ ok: false, error: "write_failed" });
     }
 
     // Backward compat: update core_goal from overview
@@ -194,7 +194,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     const project = db.prepare("SELECT id, name, project_path, core_goal FROM projects WHERE id = ?").get(id) as
       | ProjectRow
       | undefined;
-    if (!project) return res.status(404).json({ error: "not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
     const projectPath = project.project_path;
 
@@ -238,7 +238,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       fs.writeFileSync(path.join(projectPath, "CLAUDE.md"), raw, "utf8");
     } catch (err) {
       console.error("[projects] write_failed:", err);
-      return res.status(500).json({ error: "write_failed" });
+      return res.status(500).json({ ok: false, error: "write_failed" });
     }
 
     return res.json({ sections, raw });
@@ -250,27 +250,27 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
     const project = db.prepare("SELECT id, name, project_path FROM projects WHERE id = ?").get(id) as
       | Pick<ProjectRow, "id" | "name" | "project_path">
       | undefined;
-    if (!project) return res.status(404).json({ error: "not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
     const relativePath = typeof req.query.path === "string" ? req.query.path : "";
-    if (!relativePath) return res.status(400).json({ error: "path_required" });
+    if (!relativePath) return res.status(400).json({ ok: false, error: "path_required" });
 
     // Resolve and guard against traversal
     const resolved = path.resolve(project.project_path, relativePath);
     if (!resolved.startsWith(project.project_path + path.sep) && resolved !== project.project_path) {
-      return res.status(403).json({ error: "path_traversal" });
+      return res.status(403).json({ ok: false, error: "path_traversal" });
     }
 
     let stat: fs.Stats;
     try {
       stat = fs.statSync(resolved);
     } catch {
-      return res.status(404).json({ error: "file_not_found" });
+      return res.status(404).json({ ok: false, error: "file_not_found" });
     }
 
     const MAX_SIZE = 500 * 1024; // 500KB
     if (stat.size > MAX_SIZE) {
-      return res.status(413).json({ error: "file_too_large", size: stat.size, max: MAX_SIZE });
+      return res.status(413).json({ ok: false, error: "file_too_large", size: stat.size, max: MAX_SIZE });
     }
 
     try {
@@ -278,7 +278,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       return res.json({ content, path: relativePath, size: stat.size });
     } catch (err) {
       console.error("[projects] read_failed:", err);
-      return res.status(500).json({ error: "read_failed" });
+      return res.status(500).json({ ok: false, error: "read_failed" });
     }
   });
 }

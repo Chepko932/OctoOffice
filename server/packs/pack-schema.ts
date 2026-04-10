@@ -39,7 +39,7 @@ export const PhaseSchema = z.object({
       "Phase ID must start with a letter and contain only lowercase letters, digits, and underscores",
     ),
   department: z.string(),
-  guidance: z.string(),
+  guidance: z.string().regex(/\{lang\}/, "Guidance path must contain {lang} placeholder"),
   capability: z.string().optional(),
   capability_mode: z.enum(["server", "agent", "hybrid"]).default("agent"),
   gate: z.enum(["auto", "user_approval"]).default("auto"),

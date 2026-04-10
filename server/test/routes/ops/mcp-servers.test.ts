@@ -130,7 +130,7 @@ describe("MCP Server CRUD routes", () => {
         .send({});
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/invalid/i);
+      expect(res.body.error).toBe("validation_failed");
     });
 
     it("rejects config missing required transport field", async () => {
@@ -214,7 +214,7 @@ describe("MCP Server CRUD routes", () => {
         .send(VALID_STDIO_CONFIG);
 
       expect(res.status).toBe(409);
-      expect(res.body.error).toMatch(/already exists/);
+      expect(res.body.error).toBe("mcp_server_exists");
     });
 
     it("returns 503 when mcpManager is not available", async () => {
@@ -280,7 +280,7 @@ describe("MCP Server CRUD routes", () => {
         .set("x-csrf-token", getCsrfToken());
 
       expect(res.status).toBe(404);
-      expect(res.body.error).toMatch(/not found/);
+      expect(res.body.error).toBe("mcp_server_not_found");
     });
 
     it("returns 503 when mcpManager is not available", async () => {

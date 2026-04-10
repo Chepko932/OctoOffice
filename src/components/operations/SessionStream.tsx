@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import * as api from "../../api";
+import { getTerminal } from "../../api";
 import type { OperationsSession } from "../../types";
 
 export interface SessionStreamProps {
@@ -70,7 +70,7 @@ export default function SessionStream({
       },
     }));
     try {
-      const res = await api.getTerminal(taskId, 80, true, 60);
+      const res = await getTerminal(taskId, 80, true, 60);
       setTerminalByTaskId((prev) => ({
         ...prev,
         [taskId]: {

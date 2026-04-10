@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Department, WorkflowPackKey } from "../../types";
 import { useI18n } from "../../i18n";
-import * as api from "../../api";
+import { createDepartment, deleteDepartment, isApiRequestError, updateDepartment } from "../../api";
 import { invalidateEditorCaches } from "../../api/workflow-packs";
 import { DEPT_BLANK, DEPT_COLORS } from "./constants";
 import EmojiPicker from "./EmojiPicker";
@@ -100,7 +100,7 @@ export default function DepartmentFormModal({
             payload: { ...payload, sort_order: department!.sort_order },
           });
         } else {
-          await api.updateDepartment(department!.id, {
+          await updateDepartment(department!.id, {
             name: payload.name,
             name_ko: payload.name_ko,
             name_ja: payload.name_ja,
@@ -133,7 +133,7 @@ export default function DepartmentFormModal({
             payload: { ...payload, sort_order: nextSortOrder },
           });
         } else {
-          await api.createDepartment({
+          await createDepartment({
             id: deptId,
             name: payload.name,
             name_ko: payload.name_ko,
@@ -152,9 +152,9 @@ export default function DepartmentFormModal({
       onClose();
     } catch (e: unknown) {
       console.error("Dept save failed:", e);
-      if (api.isApiRequestError(e) && e.code === "department_id_exists") {
+      if (isApiRequestError(e) && e.code === "department_id_exists") {
         alert(tr("이미 존재하는 부서 ID입니다.", "Department ID already exists."));
-      } else if (api.isApiRequestError(e) && e.code === "sort_order_conflict") {
+      } else if (isApiRequestError(e) && e.code === "sort_order_conflict") {
         alert(
           tr(
             "부서 정렬 순서가 충돌합니다. 잠시 후 다시 시도해주세요.",
@@ -182,16 +182,16 @@ export default function DepartmentFormModal({
       if (onDeleteDepartment) {
         await onDeleteDepartment(department.id);
       } else {
-        await api.deleteDepartment(department.id, { workflowPackKey });
+        await deleteDepartment(department.id, { workflowPackKey });
       }
       invalidateEditorCaches();
       onSave();
       onClose();
     } catch (e: unknown) {
       console.error("Dept delete failed:", e);
-      if (api.isApiRequestError(e) && e.code === "department_has_agents") {
-        const count =
-          typeof (e.details as any)?.agent_count === "number" ? Number((e.details as any).agent_count) : null;
+      if (isApiRequestError(e) && e.code === "department_has_agents") {
+        const details = e.details as Record<string, unknown> | undefined;
+        const count = typeof details?.agent_count === "number" ? Number(details.agent_count) : null;
         alert(
           count !== null
             ? tr(
@@ -200,8 +200,9 @@ export default function DepartmentFormModal({
               )
             : tr("소속 직원이 있어 삭제할 수 없습니다.", "Cannot delete: department has agents."),
         );
-      } else if (api.isApiRequestError(e) && e.code === "department_has_tasks") {
-        const count = typeof (e.details as any)?.task_count === "number" ? Number((e.details as any).task_count) : null;
+      } else if (isApiRequestError(e) && e.code === "department_has_tasks") {
+        const taskDetails = e.details as Record<string, unknown> | undefined;
+        const count = typeof taskDetails?.task_count === "number" ? Number(taskDetails.task_count) : null;
         alert(
           count !== null
             ? tr(
@@ -210,10 +211,10 @@ export default function DepartmentFormModal({
               )
             : tr("연결된 업무(Task)가 있어 삭제할 수 없습니다.", "Cannot delete: department has tasks."),
         );
-      } else if (api.isApiRequestError(e) && e.code === "department_protected") {
+      } else if (isApiRequestError(e) && e.code === "department_protected") {
         alert(tr("기본 시스템 부서는 삭제할 수 없습니다.", "Cannot delete: protected system department."));
       } else {
-        const detail = api.isApiRequestError(e) && e.code ? ` (${e.code})` : "";
+        const detail = isApiRequestError(e) && e.code ? ` (${e.code})` : "";
         alert(
           tr(
             `부서 삭제에 실패했습니다${detail}. 잠시 후 다시 시도해주세요.`,

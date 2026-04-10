@@ -3,10 +3,24 @@ import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod/v4";
 import { getAssignedAgentIdsByProjectIds } from "../shared/project-assignments.ts";
 import { createProjectRouteHelpers } from "./projects/helpers.ts";
 import { registerProjectContextRoutes } from "./projects/context-routes.ts";
 import { DEFAULT_WORKFLOW_PACK_KEY, isWorkflowPackKey } from "../../workflow/packs/definitions.ts";
+
+const CreateProjectSchema = z.object({
+  name: z.string().min(1, "Project name is required").max(200),
+  project_path: z.string().max(1000).optional(),
+  core_goal: z.string().min(1, "Core goal is required").max(5000),
+  create_path_if_missing: z.boolean().optional().default(true),
+  github_repo: z.string().max(500).optional().nullable(),
+  remote_server_id: z.string().max(200).optional().nullable(),
+  remote_path: z.string().max(1000).optional().nullable(),
+  assignment_mode: z.enum(["auto", "manual"]).optional().default("auto"),
+  default_pack_key: z.string().max(100).optional().nullable(),
+  agent_ids: z.array(z.string()).optional(),
+});
 
 function getNextProductionFolderId(productionPath: string): number {
   let maxId = 0;
@@ -140,12 +154,11 @@ export function registerProjectRoutes({
   app.get("/api/projects/path-check", (req, res) => {
     const raw = firstQueryValue(req.query.path);
     const normalized = normalizeProjectPathInput(raw);
-    if (!normalized) return res.status(400).json({ error: "project_path_required" });
+    if (!normalized) return res.status(400).json({ ok: false, error: "project_path_required" });
     if (!isPathInsideAllowedRoots(normalized)) {
-      return res.status(403).json({
-        error: "project_path_outside_allowed_roots",
-        allowed_roots: PROJECT_PATH_ALLOWED_ROOTS,
-      });
+      return res
+        .status(403)
+        .json({ ok: false, error: "project_path_outside_allowed_roots", allowed_roots: PROJECT_PATH_ALLOWED_ROOTS });
     }
 
     const inspected = inspectDirectoryPath(normalized);
@@ -161,16 +174,16 @@ export function registerProjectRoutes({
 
   app.post("/api/projects/path-mkdir", (req, res) => {
     const raw = normalizeProjectPathInput((req.body as Record<string, unknown>)?.path as string);
-    if (!raw) return res.status(400).json({ error: "path_required" });
+    if (!raw) return res.status(400).json({ ok: false, error: "path_required" });
     if (!isPathInsideAllowedRoots(raw)) {
-      return res.status(403).json({ error: "path_outside_allowed_roots" });
+      return res.status(403).json({ ok: false, error: "path_outside_allowed_roots" });
     }
     try {
       fs.mkdirSync(raw, { recursive: true });
       res.json({ ok: true, path: raw, created: true });
     } catch (err) {
       console.error("[projects] mkdir_failed:", err);
-      res.status(500).json({ error: "mkdir_failed" });
+      res.status(500).json({ ok: false, error: "mkdir_failed" });
     }
   });
 
@@ -186,28 +199,27 @@ export function registerProjectRoutes({
     try {
       const picked = await pickNativeDirectoryPath();
       if (picked.cancelled) return res.json({ ok: false, cancelled: true });
-      if (!picked.path) return res.status(400).json({ error: "native_picker_unavailable" });
+      if (!picked.path) return res.status(400).json({ ok: false, error: "native_picker_unavailable" });
 
       const normalized = normalizeProjectPathInput(picked.path);
-      if (!normalized) return res.status(400).json({ error: "project_path_required" });
+      if (!normalized) return res.status(400).json({ ok: false, error: "project_path_required" });
       if (!isPathInsideAllowedRoots(normalized)) {
-        return res.status(403).json({
-          error: "project_path_outside_allowed_roots",
-          allowed_roots: PROJECT_PATH_ALLOWED_ROOTS,
-        });
+        return res
+          .status(403)
+          .json({ ok: false, error: "project_path_outside_allowed_roots", allowed_roots: PROJECT_PATH_ALLOWED_ROOTS });
       }
       try {
         if (!fs.statSync(normalized).isDirectory()) {
-          return res.status(400).json({ error: "project_path_not_directory" });
+          return res.status(400).json({ ok: false, error: "project_path_not_directory" });
         }
       } catch {
-        return res.status(400).json({ error: "project_path_not_found" });
+        return res.status(400).json({ ok: false, error: "project_path_not_found" });
       }
 
       return res.json({ ok: true, path: normalized, source: picked.source });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      return res.status(500).json({ error: "native_picker_failed", reason: message });
+      return res.status(500).json({ ok: false, error: "native_picker_failed", reason: message });
     }
   });
 
@@ -215,10 +227,9 @@ export function registerProjectRoutes({
     const raw = firstQueryValue(req.query.path);
     const currentPath = resolveInitialBrowsePath(raw ?? null);
     if (!isPathInsideAllowedRoots(currentPath)) {
-      return res.status(403).json({
-        error: "project_path_outside_allowed_roots",
-        allowed_roots: PROJECT_PATH_ALLOWED_ROOTS,
-      });
+      return res
+        .status(403)
+        .json({ ok: false, error: "project_path_outside_allowed_roots", allowed_roots: PROJECT_PATH_ALLOWED_ROOTS });
     }
 
     let entries: Array<{ name: string; path: string }> = [];
@@ -253,84 +264,104 @@ export function registerProjectRoutes({
   });
 
   app.post("/api/projects", (req, res) => {
-    const body = req.body ?? {};
+    const parseResult = CreateProjectSchema.safeParse(req.body ?? {});
+    if (!parseResult.success) {
+      const issues = parseResult.error.issues.map((issue) => {
+        const p = issue.path.length > 0 ? issue.path.join(".") + ": " : "";
+        return p + issue.message;
+      });
+      return res.status(400).json({ ok: false, error: "validation_failed", message: issues.join("; ") });
+    }
+    const body = parseResult.data;
     const name = normalizeTextField(body.name);
     let projectPath = normalizeProjectPathInput(body.project_path);
     const coreGoal = normalizeTextField(body.core_goal);
     const createPathIfMissing = body.create_path_if_missing !== false;
-    if (!name) return res.status(400).json({ error: "name_required" });
-    if (!coreGoal) return res.status(400).json({ error: "core_goal_required" });
+    if (!name) return res.status(400).json({ ok: false, error: "name_required", message: "Project name is required" });
+    if (!coreGoal)
+      return res.status(400).json({ ok: false, error: "core_goal_required", message: "Core goal is required" });
 
     // Auto-create PRODUCTION folder if no project_path provided
     let autoCreatedPath = false;
     if (!projectPath) {
       const productionBase = resolveProductionBasePath();
       if (!productionBase) {
-        return res.status(400).json({
-          error: "production_folder_not_found",
-          message: "PRODUCTION folder not found and no project_path provided",
-        });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "production_folder_not_found",
+            message: "PRODUCTION folder not found and no project_path provided",
+          });
       }
       const nextId = getNextProductionFolderId(productionBase);
       const autoPath = path.join(productionBase, String(nextId));
       const ensureDir = ensureDirectoryPathExists(autoPath);
       if (!ensureDir.ok) {
-        return res.status(400).json({ error: "project_path_unavailable", reason: ensureDir.reason });
+        return res.status(400).json({ ok: false, error: "project_path_unavailable", reason: ensureDir.reason });
       }
       projectPath = autoPath;
       autoCreatedPath = true;
     }
 
     if (!isPathInsideAllowedRoots(projectPath)) {
-      return res.status(403).json({
-        error: "project_path_outside_allowed_roots",
-        allowed_roots: PROJECT_PATH_ALLOWED_ROOTS,
-      });
+      return res
+        .status(403)
+        .json({ ok: false, error: "project_path_outside_allowed_roots", allowed_roots: PROJECT_PATH_ALLOWED_ROOTS });
     }
     const conflictingProject = findConflictingProjectByPath(projectPath);
     if (conflictingProject) {
-      return res.status(409).json({
-        error: "project_path_conflict",
-        existing_project_id: conflictingProject.id,
-        existing_project_name: conflictingProject.name,
-        existing_project_path: conflictingProject.project_path,
-      });
+      return res
+        .status(409)
+        .json({
+          ok: false,
+          error: "project_path_conflict",
+          existing_project_id: conflictingProject.id,
+          existing_project_name: conflictingProject.name,
+          existing_project_path: conflictingProject.project_path,
+        });
     }
     const inspected = inspectDirectoryPath(projectPath);
     if (inspected.exists && !inspected.isDirectory) {
-      return res.status(400).json({ error: "project_path_not_directory" });
+      return res.status(400).json({ ok: false, error: "project_path_not_directory" });
     }
     if (!inspected.exists && !autoCreatedPath) {
       if (!createPathIfMissing) {
-        return res.status(409).json({
-          error: "project_path_not_found",
-          normalized_path: projectPath,
-          can_create: inspected.canCreate,
-          nearest_existing_parent: inspected.nearestExistingParent,
-        });
+        return res
+          .status(409)
+          .json({
+            ok: false,
+            error: "project_path_not_found",
+            normalized_path: projectPath,
+            can_create: inspected.canCreate,
+            nearest_existing_parent: inspected.nearestExistingParent,
+          });
       }
       const ensureDir = ensureDirectoryPathExists(projectPath);
       if (!ensureDir.ok) {
-        return res.status(400).json({ error: "project_path_unavailable", reason: ensureDir.reason });
+        return res.status(400).json({ ok: false, error: "project_path_unavailable", reason: ensureDir.reason });
       }
     }
 
-    const githubRepo = typeof body.github_repo === "string" ? body.github_repo.trim() || null : null;
+    const githubRepo = body.github_repo ? body.github_repo.trim() || null : null;
     // Remote server metadata (stored for reference; task execution still uses local project_path)
     const remoteServerId = normalizeTextField(body.remote_server_id) || null;
     const remotePath = normalizeTextField(body.remote_path) || null;
     const assignmentMode = body.assignment_mode === "manual" ? "manual" : "auto";
     const requestedDefaultPackKey = normalizeTextField(body.default_pack_key);
     if (requestedDefaultPackKey && !isWorkflowPackKey(requestedDefaultPackKey)) {
-      return res.status(400).json({ error: "invalid_default_pack_key" });
+      return res.status(400).json({ ok: false, error: "invalid_default_pack_key" });
     }
     const defaultPackKey = requestedDefaultPackKey ?? DEFAULT_WORKFLOW_PACK_KEY;
-    const validatedAgentIds = validateProjectAgentIds((body as Record<string, unknown>).agent_ids);
+    const validatedAgentIds = validateProjectAgentIds(body.agent_ids);
     if ("error" in validatedAgentIds) {
-      return res.status(400).json({
-        error: validatedAgentIds.error.code,
-        invalid_ids: validatedAgentIds.error.invalidIds ?? [],
-      });
+      return res
+        .status(400)
+        .json({
+          ok: false,
+          error: validatedAgentIds.error.code,
+          invalid_ids: validatedAgentIds.error.invalidIds ?? [],
+        });
     }
     const agentIds = validatedAgentIds.agentIds;
 
@@ -400,7 +431,7 @@ export function registerProjectRoutes({
   app.patch("/api/projects/:id", (req, res) => {
     const id = String(req.params.id);
     const existing = db.prepare("SELECT * FROM projects WHERE id = ?").get(id);
-    if (!existing) return res.status(404).json({ error: "not_found" });
+    if (!existing) return res.status(404).json({ ok: false, error: "not_found" });
 
     const body = req.body ?? {};
     const updates: string[] = ["updated_at = ?"];
@@ -409,44 +440,49 @@ export function registerProjectRoutes({
 
     if ("name" in body) {
       const value = normalizeTextField(body.name);
-      if (!value) return res.status(400).json({ error: "name_required" });
+      if (!value) return res.status(400).json({ ok: false, error: "name_required" });
       updates.push("name = ?");
       params.push(value);
     }
     if ("project_path" in body) {
       const value = normalizeProjectPathInput(body.project_path);
-      if (!value) return res.status(400).json({ error: "project_path_required" });
+      if (!value) return res.status(400).json({ ok: false, error: "project_path_required" });
       if (!isPathInsideAllowedRoots(value)) {
-        return res.status(403).json({
-          error: "project_path_outside_allowed_roots",
-          allowed_roots: PROJECT_PATH_ALLOWED_ROOTS,
-        });
+        return res
+          .status(403)
+          .json({ ok: false, error: "project_path_outside_allowed_roots", allowed_roots: PROJECT_PATH_ALLOWED_ROOTS });
       }
       const conflictingProject = findConflictingProjectByPath(value, id);
       if (conflictingProject) {
-        return res.status(409).json({
-          error: "project_path_conflict",
-          existing_project_id: conflictingProject.id,
-          existing_project_name: conflictingProject.name,
-          existing_project_path: conflictingProject.project_path,
-        });
+        return res
+          .status(409)
+          .json({
+            ok: false,
+            error: "project_path_conflict",
+            existing_project_id: conflictingProject.id,
+            existing_project_name: conflictingProject.name,
+            existing_project_path: conflictingProject.project_path,
+          });
       }
       const inspected = inspectDirectoryPath(value);
       if (inspected.exists && !inspected.isDirectory) {
-        return res.status(400).json({ error: "project_path_not_directory" });
+        return res.status(400).json({ ok: false, error: "project_path_not_directory" });
       }
       if (!inspected.exists) {
         if (!createPathIfMissing) {
-          return res.status(409).json({
-            error: "project_path_not_found",
-            normalized_path: value,
-            can_create: inspected.canCreate,
-            nearest_existing_parent: inspected.nearestExistingParent,
-          });
+          return res
+            .status(409)
+            .json({
+              ok: false,
+              error: "project_path_not_found",
+              normalized_path: value,
+              can_create: inspected.canCreate,
+              nearest_existing_parent: inspected.nearestExistingParent,
+            });
         }
         const ensureDir = ensureDirectoryPathExists(value);
         if (!ensureDir.ok) {
-          return res.status(400).json({ error: "project_path_unavailable", reason: ensureDir.reason });
+          return res.status(400).json({ ok: false, error: "project_path_unavailable", reason: ensureDir.reason });
         }
       }
       updates.push("project_path = ?");
@@ -454,7 +490,7 @@ export function registerProjectRoutes({
     }
     if ("core_goal" in body) {
       const value = normalizeTextField(body.core_goal);
-      if (!value) return res.status(400).json({ error: "core_goal_required" });
+      if (!value) return res.status(400).json({ ok: false, error: "core_goal_required" });
       updates.push("core_goal = ?");
       params.push(value);
     }
@@ -481,7 +517,7 @@ export function registerProjectRoutes({
     if ("default_pack_key" in body) {
       const value = normalizeTextField(body.default_pack_key);
       if (!value || !isWorkflowPackKey(value)) {
-        return res.status(400).json({ error: "invalid_default_pack_key" });
+        return res.status(400).json({ ok: false, error: "invalid_default_pack_key" });
       }
       updates.push("default_pack_key = ?");
       params.push(value);
@@ -492,16 +528,19 @@ export function registerProjectRoutes({
     if (hasAgentIdsUpdate) {
       const validatedAgentIds = validateProjectAgentIds((body as Record<string, unknown>).agent_ids);
       if ("error" in validatedAgentIds) {
-        return res.status(400).json({
-          error: validatedAgentIds.error.code,
-          invalid_ids: validatedAgentIds.error.invalidIds ?? [],
-        });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: validatedAgentIds.error.code,
+            invalid_ids: validatedAgentIds.error.invalidIds ?? [],
+          });
       }
       agentIds = validatedAgentIds.agentIds;
     }
 
     if (updates.length <= 1 && !hasAgentIdsUpdate) {
-      return res.status(400).json({ error: "no_fields" });
+      return res.status(400).json({ ok: false, error: "no_fields" });
     }
 
     runInTransaction(() => {
@@ -531,7 +570,7 @@ export function registerProjectRoutes({
   app.delete("/api/projects/:id", (req, res) => {
     const id = String(req.params.id);
     const existing = db.prepare("SELECT id FROM projects WHERE id = ?").get(id);
-    if (!existing) return res.status(404).json({ error: "not_found" });
+    if (!existing) return res.status(404).json({ ok: false, error: "not_found" });
 
     db.prepare("UPDATE tasks SET project_id = NULL WHERE project_id = ?").run(id);
     db.prepare("DELETE FROM projects WHERE id = ?").run(id);
@@ -541,7 +580,7 @@ export function registerProjectRoutes({
   app.get("/api/projects/:id", (req, res) => {
     const id = String(req.params.id);
     const project = db.prepare("SELECT * FROM projects WHERE id = ?").get(id);
-    if (!project) return res.status(404).json({ error: "not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
     const tasks = db
       .prepare(

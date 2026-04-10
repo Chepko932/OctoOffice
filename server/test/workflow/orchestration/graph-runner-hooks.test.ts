@@ -51,7 +51,7 @@ function makePhase(id: string, overrides: Partial<Phase> = {}): Phase {
   return {
     id,
     department: "test",
-    guidance: `guidance/en/${id}.md`,
+    guidance: `guidance/${id}.{lang}.md`,
     capability_mode: "hybrid" as const,
     gate: "auto" as const,
     inputs: [],

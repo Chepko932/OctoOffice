@@ -137,7 +137,7 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
 
   app.put("/api/settings", (req, res) => {
     if (shouldRequireCsrf(req) && !hasValidCsrfToken(req)) {
-      return res.status(403).json({ error: "csrf_token_invalid" });
+      return res.status(403).json({ ok: false, error: "csrf_token_invalid" });
     }
     const body = req.body ?? {};
     const officePackProfilesInPayload = (body as Record<string, unknown>)[OFFICE_PACK_PROFILES_KEY];
