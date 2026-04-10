@@ -154,7 +154,7 @@ export default function SettingsTabNav({ tab, setTab, t, isMobile, drawerOpen, o
       <button
         onClick={onToggleDrawer}
         aria-expanded={drawerOpen}
-        aria-label="Settings menu"
+        aria-label={t({ ko: "설정 메뉴", en: "Settings menu", ja: "設定メニュー", zh: "设置菜单", de: "Einstellungsmenü" })}
         className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
         style={{
           backgroundColor: "var(--th-card-bg)",
