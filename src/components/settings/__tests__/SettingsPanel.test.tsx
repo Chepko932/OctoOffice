@@ -2,6 +2,10 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+vi.mock("../../../hooks/useMobile", () => ({
+  useMobile: () => ({ isMobile: false }),
+}));
+
 // Mock all tab content components
 vi.mock("../GeneralSettingsTab", () => ({
   default: () => <div data-testid="general-tab">GeneralSettingsTab</div>,
