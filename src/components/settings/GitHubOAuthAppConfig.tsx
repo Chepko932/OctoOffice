@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import * as api from "../../api";
+import { getSettingsRaw, saveSettingsPatch } from "../../api";
 import type { TFunction } from "./types";
 
 export default function GitHubOAuthAppConfig({ t }: { t: TFunction }) {
@@ -8,8 +8,7 @@ export default function GitHubOAuthAppConfig({ t }: { t: TFunction }) {
   const [ghClientIdLoaded, setGhClientIdLoaded] = useState(false);
 
   useEffect(() => {
-    api
-      .getSettingsRaw()
+    getSettingsRaw()
       .then((settings) => {
         const val = settings?.github_oauth_client_id;
         if (val) setGhClientId(String(val).replace(/^"|"$/g, ""));
@@ -20,8 +19,7 @@ export default function GitHubOAuthAppConfig({ t }: { t: TFunction }) {
 
   const saveClientId = () => {
     const val = ghClientId.trim();
-    api
-      .saveSettingsPatch({ github_oauth_client_id: val || null })
+    saveSettingsPatch({ github_oauth_client_id: val || null })
       .then(() => {
         setGhClientIdSaved(true);
         setTimeout(() => setGhClientIdSaved(false), 2000);

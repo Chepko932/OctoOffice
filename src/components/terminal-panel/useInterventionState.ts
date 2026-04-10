@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { Task } from "../../types";
-import * as api from "../../api";
+import { getTerminal, injectTaskPrompt, pauseTask, resumeTask } from "../../api";
 import { TERMINAL_TAIL_LINES, TERMINAL_TASK_LOG_LIMIT } from "./model";
 import type { InterruptProof } from "./useTerminalData";
 
@@ -44,7 +44,7 @@ export function useInterventionState(
   const canAttemptInterrupt = hasAssignedAgent || hasInterruptProof;
 
   async function fetchInterruptProofNow() {
-    const latest = await api.getTerminal(taskId, TERMINAL_TAIL_LINES, true, TERMINAL_TASK_LOG_LIMIT);
+    const latest = await getTerminal(taskId, TERMINAL_TAIL_LINES, true, TERMINAL_TASK_LOG_LIMIT);
     if (!latest.ok) return null;
     setInterruptProof(latest.interrupt ?? null);
     return latest.interrupt ?? null;
@@ -66,7 +66,7 @@ export function useInterventionState(
       setInterventionBusy(true);
       setInterventionError(null);
       setInterventionMessage(null);
-      const pauseResult = await api.pauseTask(taskId);
+      const pauseResult = await pauseTask(taskId);
       if (pauseResult.interrupt?.session_id && pauseResult.interrupt.control_token) {
         setInterruptProof(pauseResult.interrupt);
       }
@@ -119,7 +119,7 @@ export function useInterventionState(
 
       let proof = interruptProof;
       if (task?.status === "in_progress") {
-        const pauseResult = await api.pauseTask(taskId);
+        const pauseResult = await pauseTask(taskId);
         if (pauseResult.interrupt?.session_id && pauseResult.interrupt.control_token) {
           proof = pauseResult.interrupt;
           setInterruptProof(pauseResult.interrupt);
@@ -128,7 +128,7 @@ export function useInterventionState(
           proof = await fetchInterruptProofWithRetry(4);
         }
       } else if (task?.status === "pending") {
-        const pauseResult = await api.pauseTask(taskId);
+        const pauseResult = await pauseTask(taskId);
         if (pauseResult.interrupt?.session_id && pauseResult.interrupt.control_token) {
           proof = pauseResult.interrupt;
           setInterruptProof(pauseResult.interrupt);
@@ -161,12 +161,12 @@ export function useInterventionState(
         );
       }
 
-      await api.injectTaskPrompt(taskId, {
+      await injectTaskPrompt(taskId, {
         session_id: proof.session_id,
         interrupt_token: proof.control_token,
         prompt,
       });
-      await api.resumeTask(taskId);
+      await resumeTask(taskId);
       setInterventionPrompt("");
       await fetchTerminal();
       setInterventionMessage(
@@ -200,7 +200,7 @@ export function useInterventionState(
       setInterventionBusy(true);
       setInterventionError(null);
       setInterventionMessage(null);
-      await api.resumeTask(taskId);
+      await resumeTask(taskId);
       await fetchTerminal();
       setInterventionMessage(
         tr(

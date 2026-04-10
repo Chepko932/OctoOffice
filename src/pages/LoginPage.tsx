@@ -85,14 +85,15 @@ export default function LoginPage({ onSuccess }: LoginPageProps) {
               autoFocus
               disabled={loading}
               className="w-full rounded-lg border px-4 py-3 text-sm outline-none transition-colors focus:ring-2"
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                background: "var(--th-input-bg, #09090b)",
-                color: "var(--th-text-primary, #f4f4f5)",
-                borderColor: error ? "#ef4444" : "var(--th-card-border, #27272a)",
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                ["--tw-ring-color" as any]: "var(--th-accent, #34D399)",
-              }}
+              style={
+                {
+                  fontFamily: "'JetBrains Mono', monospace",
+                  background: "var(--th-input-bg, #09090b)",
+                  color: "var(--th-text-primary, #f4f4f5)",
+                  borderColor: error ? "#ef4444" : "var(--th-card-border, #27272a)",
+                  "--tw-ring-color": "var(--th-accent, #34D399)",
+                } as React.CSSProperties
+              }
             />
           </div>
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { OAuthStatus } from "../../api";
-import * as api from "../../api";
+import { isApiRequestError, updateAgent } from "../../api";
 import { useI18n } from "../../i18n";
 import type { Agent, CliModelInfo, ReasoningLevelOption, WorkflowPackKey } from "../../types";
 import { STATUS_CONFIG } from "./constants";
@@ -191,7 +191,7 @@ export function useAgentDetailState(
   const handleSaveCli = useCallback(async () => {
     setSavingCli(true);
     try {
-      await api.updateAgent(agent.id, {
+      await updateAgent(agent.id, {
         cli_provider: selectedCli,
         oauth_account_id: requiresOAuthAccount ? selectedOAuthAccountId || null : null,
         api_provider_id: requiresApiProvider ? selectedApiProviderId || null : null,
@@ -277,7 +277,7 @@ export function useAgentDetailState(
       setSavingPlanningLead(true);
 
       try {
-        await api.updateAgent(agent.id, {
+        await updateAgent(agent.id, {
           acts_as_planning_leader: nextChecked ? 1 : 0,
           workflow_pack_key: activeOfficeWorkflowPack,
         });
@@ -285,7 +285,7 @@ export function useAgentDetailState(
       } catch (error) {
         if (
           nextChecked &&
-          api.isApiRequestError(error) &&
+          isApiRequestError(error) &&
           error.status === 409 &&
           error.code === "planning_leader_exists"
         ) {
@@ -311,7 +311,7 @@ export function useAgentDetailState(
           );
           if (confirmed) {
             try {
-              await api.updateAgent(agent.id, {
+              await updateAgent(agent.id, {
                 acts_as_planning_leader: 1,
                 workflow_pack_key: activeOfficeWorkflowPack,
                 force_planning_leader_override: true,

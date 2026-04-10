@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as api from "../../api";
+import {
+  createApiProvider,
+  deleteApiProvider,
+  getAgents,
+  getApiProviders,
+  getDepartments,
+  testApiProvider,
+  updateAgent,
+  updateApiProvider,
+} from "../../api";
 import type { ApiProvider } from "../../api";
 import type { Agent, Department } from "../../types";
 import type { ApiAssignTarget, ApiFormState, ApiStateBundle, SettingsTab, TFunction } from "./types";
@@ -32,7 +41,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
   const loadApiProviders = useCallback(async () => {
     setApiProvidersLoading(true);
     try {
-      const providers = await api.getApiProviders();
+      const providers = await getApiProviders();
       setApiProviders(providers);
       apiLoadedRef.current = true;
     } catch (error) {
@@ -53,7 +62,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
     setApiSaving(true);
     try {
       if (apiEditingId) {
-        await api.updateApiProvider(apiEditingId, {
+        await updateApiProvider(apiEditingId, {
           name: apiForm.name,
           type: apiForm.type,
           base_url: apiForm.base_url,
@@ -61,7 +70,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
           ...(apiForm.api_key ? { api_key: apiForm.api_key } : {}),
         });
       } else {
-        await api.createApiProvider({
+        await createApiProvider({
           name: apiForm.name,
           type: apiForm.type,
           base_url: apiForm.base_url,
@@ -83,7 +92,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
   const handleApiProviderDelete = useCallback(
     async (id: string) => {
       try {
-        await api.deleteApiProvider(id);
+        await deleteApiProvider(id);
         await loadApiProviders();
       } catch (error) {
         console.error("API provider delete failed:", error);
@@ -97,7 +106,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
       setApiTesting(id);
       setApiTestResult((prev) => ({ ...prev, [id]: { ok: false, msg: "" } }));
       try {
-        const result = await api.testApiProvider(id);
+        const result = await testApiProvider(id);
         setApiTestResult((prev) => ({
           ...prev,
           [id]: result.ok
@@ -121,7 +130,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
   const handleApiProviderToggle = useCallback(
     async (id: string, enabled: boolean) => {
       try {
-        await api.updateApiProvider(id, { enabled: !enabled });
+        await updateApiProvider(id, { enabled: !enabled });
         await loadApiProviders();
       } catch (error) {
         console.error("API provider toggle failed:", error);
@@ -145,7 +154,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
   const handleApiModelAssign = useCallback(async (providerId: string, model: string) => {
     setApiAssignTarget({ providerId, model });
     try {
-      const [agents, depts] = await Promise.all([api.getAgents(), api.getDepartments()]);
+      const [agents, depts] = await Promise.all([getAgents(), getDepartments()]);
       setApiAssignAgents(agents);
       setApiAssignDepts(depts);
     } catch (error) {
@@ -158,7 +167,7 @@ export function useApiProvidersState({ tab, t }: { tab: SettingsTab; t: TFunctio
       if (!apiAssignTarget) return;
       setApiAssigning(true);
       try {
-        await api.updateAgent(agentId, {
+        await updateAgent(agentId, {
           cli_provider: "api",
           api_provider_id: apiAssignTarget.providerId,
           api_model: apiAssignTarget.model,

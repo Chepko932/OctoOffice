@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type DragEvent } from "react";
 import type { Department } from "../../types";
-import * as api from "../../api";
+import { reorderDepartments } from "../../api";
 import type { UseDeptReorderParams, UseDeptReorderReturn } from "./types";
 
 export function useDeptReorder({
@@ -85,7 +85,7 @@ export function useDeptReorder({
             id: department.id,
             sort_order: department.sort_order,
           }));
-          await api.reorderDepartments(orders, { workflowPackKey: officePackKey });
+          await reorderDepartments(orders, { workflowPackKey: officePackKey });
           await persistIsolatedProfile(nextDepartments, agents);
           onAgentsChange();
         } else {
@@ -93,7 +93,7 @@ export function useDeptReorder({
         }
       } else {
         const orders = nextDepartments.map((department) => ({ id: department.id, sort_order: department.sort_order }));
-        await api.reorderDepartments(orders);
+        await reorderDepartments(orders);
         onAgentsChange();
       }
       setDeptOrderDirty(false);
