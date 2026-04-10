@@ -74,6 +74,27 @@ export default function KnowledgeStep({ onNext, onBack }: KnowledgeStepProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       <div style={{ textAlign: "center" }}>
+        <svg
+          role="img"
+          aria-label="Obsidian logo"
+          width="40"
+          height="40"
+          viewBox="0 0 100 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{ display: "inline-block", marginBottom: 12 }}
+        >
+          {/* outer diamond */}
+          <polygon points="50,5 90,30 90,70 50,95 10,70 10,30" fill="#7c3aed" />
+          {/* left facet — lighter */}
+          <polygon points="50,5 10,30 35,55" fill="#a78bfa" />
+          {/* right facet — darker */}
+          <polygon points="50,5 90,30 65,55" fill="#5b21b6" />
+          {/* bottom facet */}
+          <polygon points="35,55 65,55 50,95 10,70" fill="#6d28d9" />
+          {/* center highlight */}
+          <polygon points="50,5 35,55 65,55" fill="#8b5cf6" />
+        </svg>
         <h2
           style={{
             fontFamily: "'Press Start 2P', monospace",
@@ -94,6 +115,17 @@ export default function KnowledgeStep({ onNext, onBack }: KnowledgeStepProps) {
           }}
         >
           Connect an Obsidian vault so agents can read and write shared knowledge.
+        </p>
+        <p
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11,
+            color: "var(--text-muted)",
+            lineHeight: 1.6,
+            marginTop: 8,
+          }}
+        >
+          i Using Obsidian Sync? Just point to the local synced vault folder — it works automatically.
         </p>
       </div>
 
