@@ -9,6 +9,7 @@ import TaskBoard from "../components/TaskBoard";
 import AgentManager from "../components/AgentManager";
 import SkillsLibrary from "../components/SkillsLibrary";
 import SettingsPanel from "../components/SettingsPanel";
+import type { SettingsTab } from "../components/settings/types";
 import OperationsCenter from "../components/OperationsCenter";
 import ProjectsView from "../components/ProjectsView";
 import SchedulesView from "../components/schedules/SchedulesView";
@@ -146,6 +147,8 @@ interface AppMainLayoutProps {
   setupStatus?: SetupStatus | null;
   officePackBootstrappingLabel?: string | null;
   autonomousActions?: AutonomousActionEvent[];
+  onNavigateToServerSettings?: (serverId: string) => void;
+  settingsInitialTab?: string;
   // Chat panel props for embedded chat in office view
   showChat: boolean;
   chatAgent: Agent | null;
@@ -241,6 +244,8 @@ export default function AppMainLayout({
   setupStatus,
   officePackBootstrappingLabel: _officePackBootstrappingLabel,
   autonomousActions: _autonomousActions,
+  onNavigateToServerSettings,
+  settingsInitialTab,
   showChat,
   chatAgent,
   chatMessages,
@@ -542,7 +547,12 @@ export default function AppMainLayout({
               style={{ background: "var(--bg-base)" }}
             >
               <div className="p-3 sm:p-4 md:p-6">
-                {view === "operations" && <OperationsCenter socketOn={socketOn} />}
+                {view === "operations" && (
+                  <OperationsCenter
+                    socketOn={socketOn}
+                    onNavigateToServerSettings={onNavigateToServerSettings}
+                  />
+                )}
 
                 {view === "tasks" && (
                   <TaskBoard
@@ -615,6 +625,7 @@ export default function AppMainLayout({
                     }}
                     oauthResult={oauthResult}
                     onOauthResultClear={onOauthResultClear}
+                    initialTab={settingsInitialTab as SettingsTab | undefined}
                   />
                 )}
               </div>

@@ -121,6 +121,7 @@ function AppAuthenticated() {
   const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
   const [selectedServer, setSelectedServer] = useState<ServerNode | null>(null);
   const [showServerPanel, setShowServerPanel] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<string | undefined>();
   const [chatAgent, setChatAgent] = useState<Agent | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [taskPanel, setTaskPanel] = useState<{ taskId: string; tab: TaskPanelTab } | null>(null);
@@ -409,6 +410,11 @@ function AppAuthenticated() {
 
   const activeMeetingTaskId = useActiveMeetingTaskId(meetingPresence);
 
+  const handleNavigateToServerSettings = useCallback((_serverId: string) => {
+    setSettingsInitialTab("servers");
+    setView("settings");
+  }, []);
+
   const refreshServers = useCallback(async () => {
     const [nextServers, nextAllocations] = await Promise.all([
       api.getServers().catch(() => []),
@@ -584,6 +590,8 @@ function AppAuthenticated() {
         setupStatus={setupStatus}
         officePackBootstrappingLabel={officePackBootstrappingLabel}
         autonomousActions={autonomousActions}
+        onNavigateToServerSettings={handleNavigateToServerSettings}
+        settingsInitialTab={settingsInitialTab}
         showChat={showChat}
         chatAgent={chatAgent}
         chatMessages={messages}

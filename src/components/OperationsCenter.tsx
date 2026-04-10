@@ -42,6 +42,7 @@ const I18N = {
   },
   kill: { en: "Kill", de: "Beenden", ko: "강제종료", ja: "強制終了" },
   killing: { en: "Killing...", de: "Beende...", ko: "종료 중...", ja: "終了中..." },
+  edit: { en: "Edit", de: "Bearbeiten", ko: "편집", ja: "編集" },
   drain: { en: "Drain", de: "Drain", ko: "드레인", ja: "ドレイン" },
   draining: { en: "Draining...", de: "Drain...", ko: "드레인 중...", ja: "ドレイン中..." },
   status: { en: "Status", de: "Status", ko: "상태", ja: "状態" },
@@ -77,9 +78,10 @@ function resolveLocale(language: string, locale: string): LocaleKey {
 
 interface OperationsCenterProps {
   socketOn: SocketOn;
+  onNavigateToServerSettings?: (serverId: string) => void;
 }
 
-export default function OperationsCenter({ socketOn }: OperationsCenterProps) {
+export default function OperationsCenter({ socketOn, onNavigateToServerSettings }: OperationsCenterProps) {
   const { language, locale } = useI18n();
   const [sessions, setSessions] = useState<OperationsSession[]>([]);
   const [nodes, setNodes] = useState<OperationsNode[]>([]);
@@ -265,6 +267,8 @@ export default function OperationsCenter({ socketOn }: OperationsCenterProps) {
               queueLabel={tx("queue")}
               healthLabel={tx("health")}
               onDrain={handleDrainNode}
+              onEdit={(nodeId) => onNavigateToServerSettings?.(nodeId)}
+              editLabel={tx("edit")}
               busyNodeId={busyNodeId}
               formatTime={formatTime}
             />
