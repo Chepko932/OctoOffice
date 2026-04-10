@@ -199,8 +199,7 @@ describe("KnowledgeStep", () => {
 
   it("renders Obsidian logo SVG", () => {
     render(<KnowledgeStep onNext={onNext} onBack={onBack} />);
-    const svg = document.querySelector("svg[aria-label='Obsidian logo']");
-    expect(svg).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Obsidian logo" })).toBeTruthy();
   });
 
   it("renders Obsidian Sync hint text", () => {
