@@ -40,7 +40,7 @@ export function usePixiApp(
   serversRef: MutableRefObject<ServerNode[]>,
   serverAllocationsRef: MutableRefObject<ServerAllocation[]>,
   _onSelectAgentRef: MutableRefObject<(agent: Agent) => void>,
-  _onSelectServerRef: MutableRefObject<(server: ServerNode) => void>,
+  onSelectServerRef: MutableRefObject<(server: ServerNode | null) => void>,
   onSelectDepartmentRef: MutableRefObject<(dept: Department) => void>,
   getAgentTarget: (agent: Agent) => { x: number; y: number; seatDirection: import("./agentSprites").WalkDir | null },
   shadowLayerRef: MutableRefObject<Container | null>,
@@ -333,6 +333,36 @@ export function usePixiApp(
             y: obj.y + obj.height - 2,
             name: obj.name,
           }));
+      }
+
+      const serverRoomObj = allObjects.find((o) => o.name === "Server-Room");
+      if (serverRoomObj) {
+        const serverZone = new Graphics();
+        serverZone
+          .rect(serverRoomObj.x, serverRoomObj.y, serverRoomObj.width, serverRoomObj.height)
+          .fill({ color: 0x3b82f6, alpha: 0.08 });
+        serverZone
+          .rect(serverRoomObj.x, serverRoomObj.y, serverRoomObj.width, serverRoomObj.height)
+          .stroke({ color: 0x3b82f6, alpha: 0.3, width: 1 });
+        serverZone.alpha = 0;
+        serverZone.eventMode = "static";
+        serverZone.hitArea = new Rectangle(
+          serverRoomObj.x,
+          serverRoomObj.y,
+          serverRoomObj.width,
+          serverRoomObj.height,
+        );
+        serverZone.cursor = "pointer";
+        serverZone.on("pointerover", () => {
+          serverZone.alpha = 1;
+        });
+        serverZone.on("pointerout", () => {
+          serverZone.alpha = 0;
+        });
+        serverZone.on("pointerdown", () => {
+          onSelectServerRef.current(null);
+        });
+        world.addChild(serverZone);
       }
 
       setLoading(false);

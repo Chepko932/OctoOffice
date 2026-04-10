@@ -35,7 +35,7 @@ interface MobileMissionControlProps {
   socketOn: (event: WSEventType, handler: (payload: unknown) => void) => () => void;
   onAgentClick: (agent: Agent) => void;
   onSelectDepartment: (dept: Department) => void;
-  onSelectServer: (server: ServerNode) => void;
+  onSelectServer: (server: ServerNode | null) => void;
   onTaskClick: (task: Task) => void;
   onCreateTask: (input: {
     title: string;

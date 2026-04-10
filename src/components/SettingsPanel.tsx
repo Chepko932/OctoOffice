@@ -28,6 +28,7 @@ interface SettingsPanelProps {
   onRefreshCli: () => void;
   oauthResult?: OAuthCallbackResult | null;
   onOauthResultClear?: () => void;
+  initialTab?: SettingsTab;
 }
 
 export default function SettingsPanel({
@@ -38,11 +39,16 @@ export default function SettingsPanel({
   onRefreshCli,
   oauthResult,
   onOauthResultClear,
+  initialTab,
 }: SettingsPanelProps) {
   const [form, setForm] = useState<LocalSettings>(settings as LocalSettings);
   const { t, locale: localeTag } = useI18n(form.language);
   const [saved, setSaved] = useState(false);
-  const [tab, setTab] = useState<SettingsTab>(oauthResult ? "oauth" : "general");
+  const [tab, setTab] = useState<SettingsTab>(oauthResult ? "oauth" : (initialTab ?? "general"));
+
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
 
   const [oauthStatus, setOauthStatus] = useState<OAuthStatus | null>(null);
   const [oauthLoading, setOauthLoading] = useState(false);

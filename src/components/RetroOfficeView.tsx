@@ -16,7 +16,7 @@ interface RetroOfficeViewProps {
   servers: ServerNode[];
   serverAllocations: ServerAllocation[];
   onSelectAgent: (agent: Agent) => void;
-  onSelectServer: (server: ServerNode) => void;
+  onSelectServer: (server: ServerNode | null) => void;
   onSelectDepartment: (dept: Department) => void;
 }
 
@@ -137,7 +137,6 @@ export default function RetroOfficeView({
     worldRef,
     serverSpritesRef,
     serverSlotsRef,
-    onSelectServerRef,
   );
 
   return (
