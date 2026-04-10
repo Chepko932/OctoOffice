@@ -9,7 +9,6 @@ import { useAgentLayer } from "./office-view/useAgentLayer";
 import { useServerLayer } from "./office-view/useServerLayer";
 import { useShadowLayer } from "./office-view/useShadowLayer";
 import { useParticleLayer } from "./office-view/useParticleLayer";
-import { useUILayer } from "./office-view/useUILayer";
 
 interface RetroOfficeViewProps {
   agents: Agent[];
@@ -41,7 +40,6 @@ export default function RetroOfficeView({
   const agentLayerRef = useRef<Container | null>(null);
   const shadowLayerRef = useRef<Container | null>(null);
   const particleLayerRef = useRef<Container | null>(null);
-  const uiLayerRef = useRef<Container | null>(null);
   const agentSpritesRef = useRef<Map<string, Container>>(new Map());
   const agentAnimRef = useRef<Map<string, AgentAnimState>>(new Map());
   const collisionGridRef = useRef<Uint8Array | null>(null);
@@ -89,10 +87,6 @@ export default function RetroOfficeView({
   const updateParticlesRef = useRef(updateParticles);
   updateParticlesRef.current = updateParticles;
 
-  const { updateBubbles } = useUILayer(loading, uiLayerRef, agentSpritesRef, agentAnimRef, agentsRef);
-  const updateBubblesRef = useRef(updateBubbles);
-  updateBubblesRef.current = updateBubbles;
-
   usePixiApp(
     containerRef,
     appRef,
@@ -121,8 +115,6 @@ export default function RetroOfficeView({
     updateShadowsRef,
     particleLayerRef,
     updateParticlesRef,
-    uiLayerRef,
-    updateBubblesRef,
   );
 
   useAgentLayer(
