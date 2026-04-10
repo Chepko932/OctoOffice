@@ -430,7 +430,6 @@ function AgentCard({ agent, onClick }: { agent: Agent; onClick: () => void }) {
           {statusLabel(agent.status)}
         </span>
       </div>
-
     </div>
   );
 }

@@ -69,7 +69,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       const entries = await r.connector.listDirectory(path);
       res.json({ entries, path });
     } catch (err) {
-      res.status(500).json({ error: "list_failed", message: String(err) });
+      console.error("[ssh] list_failed:", err);
+      res.status(500).json({ error: "list_failed" });
     }
   });
 
@@ -86,7 +87,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       await r.connector.createDirectory(path);
       res.json({ success: true, path });
     } catch (err) {
-      res.status(500).json({ error: "mkdir_failed", message: String(err) });
+      console.error("[ssh] mkdir_failed:", err);
+      res.status(500).json({ error: "mkdir_failed" });
     }
   });
 
@@ -101,7 +103,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       const [content, stat] = await Promise.all([r.connector.readFile(path), r.connector.stat(path)]);
       res.json({ content, stat });
     } catch (err) {
-      res.status(500).json({ error: "read_failed", message: String(err) });
+      console.error("[ssh] read_failed:", err);
+      res.status(500).json({ error: "read_failed" });
     }
   });
 
@@ -118,7 +121,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       await r.connector.writeFile(path, content);
       res.json({ success: true, path });
     } catch (err) {
-      res.status(500).json({ error: "write_failed", message: String(err) });
+      console.error("[ssh] write_failed:", err);
+      res.status(500).json({ error: "write_failed" });
     }
   });
 
@@ -134,7 +138,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       await r.connector.deleteFile(path);
       res.json({ success: true, path });
     } catch (err) {
-      res.status(500).json({ error: "delete_failed", message: String(err) });
+      console.error("[ssh] delete_failed:", err);
+      res.status(500).json({ error: "delete_failed" });
     }
   });
 
@@ -149,7 +154,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       const stat = await r.connector.stat(path);
       res.json(stat);
     } catch (err) {
-      res.status(500).json({ error: "stat_failed", message: String(err) });
+      console.error("[ssh] stat_failed:", err);
+      res.status(500).json({ error: "stat_failed" });
     }
   });
 
@@ -166,7 +172,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       const result = await r.connector.exec(command);
       res.json(result);
     } catch (err) {
-      res.status(403).json({ error: "command_rejected", message: String(err) });
+      console.error("[ssh] command_rejected:", err);
+      res.status(403).json({ error: "command_rejected" });
     }
   });
 
@@ -195,7 +202,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
         }
       });
     } catch (err) {
-      res.status(500).json({ error: "download_failed", message: String(err) });
+      console.error("[ssh] download_failed:", err);
+      res.status(500).json({ error: "download_failed" });
     }
   });
 
@@ -222,7 +230,8 @@ export function registerServerSshRoutes(ctx: RuntimeContext): void {
       }
       res.json({ success: true, path: remote_path });
     } catch (err) {
-      res.status(500).json({ error: "upload_failed", message: String(err) });
+      console.error("[ssh] upload_failed:", err);
+      res.status(500).json({ error: "upload_failed" });
     }
   });
 }

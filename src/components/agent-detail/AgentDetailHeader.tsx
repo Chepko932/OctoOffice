@@ -121,7 +121,6 @@ export default function AgentDetailHeader({
           </div>
         </div>
       </div>
-
     </div>
   );
 }

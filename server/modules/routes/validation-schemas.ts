@@ -33,3 +33,33 @@ export const DocsProviderUpdateSchema = z.object({
   readOnly: z.boolean().optional(),
   metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 });
+
+export const DocsBindingCreateSchema = z.object({
+  projectId: z.string().nullable().optional(),
+  projectPathPrefix: z.string().nullable().optional(),
+});
+
+export const DocsNoteWriteSchema = z.object({
+  path: z.string().min(1, "path_required"),
+  content: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export const DocsNoteCreateSchema = z.object({
+  title: z.string().min(1, "title_required"),
+  folder: z.string().optional(),
+  content: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export const DocsSearchSchema = z.object({
+  query: z.string().min(1, "query_required"),
+  limit: z.number().int().positive().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+export const DocsWikilinkFormatSchema = z.object({
+  target: z.string().min(1, "target_required"),
+  alias: z.string().optional(),
+  content: z.string().optional(),
+});

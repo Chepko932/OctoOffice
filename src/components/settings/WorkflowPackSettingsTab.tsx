@@ -14,12 +14,8 @@ interface WorkflowPackSettingsTabProps {
 function PhaseGraph({ phases }: { phases: LoadedPackEntry["phases"] }) {
   if (phases.length === 0) return null;
 
-  const chain = phases
-    .map((p) => (p.fanOut ? `${p.id} (parallel, fan-out)` : p.id))
-    .join(" → ");
-  const deptHints = phases
-    .map((p) => `[${p.id}:${p.department}${p.fanOut ? "×N" : ""}]`)
-    .join(" ");
+  const chain = phases.map((p) => (p.fanOut ? `${p.id} (parallel, fan-out)` : p.id)).join(" → ");
+  const deptHints = phases.map((p) => `[${p.id}:${p.department}${p.fanOut ? "×N" : ""}]`).join(" ");
 
   return (
     <div

@@ -346,12 +346,7 @@ export function usePixiApp(
           .stroke({ color: 0x3b82f6, alpha: 0.3, width: 1 });
         serverZone.alpha = 0;
         serverZone.eventMode = "static";
-        serverZone.hitArea = new Rectangle(
-          serverRoomObj.x,
-          serverRoomObj.y,
-          serverRoomObj.width,
-          serverRoomObj.height,
-        );
+        serverZone.hitArea = new Rectangle(serverRoomObj.x, serverRoomObj.y, serverRoomObj.width, serverRoomObj.height);
         serverZone.cursor = "pointer";
         serverZone.on("pointerover", () => {
           serverZone.alpha = 1;

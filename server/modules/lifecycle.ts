@@ -647,7 +647,8 @@ export function startLifecycle(ctx: RuntimeContext): void {
           handleCliAuthPtyConnection(ws, ptyMatch[1]);
         })
         .catch((err) => {
-          ws.send(JSON.stringify({ type: "error", message: String(err) }));
+          console.error("[ws] message_error:", err);
+          ws.send(JSON.stringify({ type: "error", message: "internal_error" }));
           ws.close();
         });
       return;
