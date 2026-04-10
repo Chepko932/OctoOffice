@@ -10,6 +10,8 @@ export interface NodeGridProps {
   queueLabel: string;
   healthLabel: string;
   onDrain: (nodeId: string) => void;
+  onEdit: (nodeId: string) => void;
+  editLabel: string;
   busyNodeId: string | null;
   formatTime: (ts: number | null) => string;
 }
@@ -30,6 +32,8 @@ export default function NodeGrid({
   queueLabel,
   healthLabel,
   onDrain,
+  onEdit,
+  editLabel,
   busyNodeId,
   formatTime,
 }: NodeGridProps) {
@@ -82,29 +86,43 @@ export default function NodeGrid({
                       {node.type}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onDrain(node.id)}
-                    disabled={drainBusy}
-                    className="rounded-md border px-2 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-                    style={{
-                      borderColor: "var(--border-strong)",
-                      background: "var(--bg-surface-hover)",
-                      color: "var(--text-primary, #e4e4e7)",
-                    }}
-                  >
-                    {drainBusy ? drainingLabel : drainLabel}
-                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(node.id)}
+                      className="rounded-md border px-2 py-1 text-xs font-medium transition"
+                      style={{
+                        borderColor: "var(--border-strong)",
+                        background: "var(--bg-surface-hover)",
+                        color: "var(--text-primary, #e4e4e7)",
+                      }}
+                    >
+                      {editLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDrain(node.id)}
+                      disabled={drainBusy}
+                      className="rounded-md border px-2 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+                      style={{
+                        borderColor: "var(--border-strong)",
+                        background: "var(--bg-surface-hover)",
+                        color: "var(--text-primary, #e4e4e7)",
+                      }}
+                    >
+                      {drainBusy ? drainingLabel : drainLabel}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-1 text-xs" style={{ color: "var(--th-text-secondary)" }}>
                   <p>
-                    <span style={{ color: "var(--th-text-muted)" }}>{capacityLabel}:</span> {node.current_jobs}/
-                    {node.max_concurrent_jobs}
+                    <span style={{ color: "var(--th-text-muted)" }}>{capacityLabel}:</span> {node.current_jobs} /{" "}
+                    {node.max_concurrent_jobs} running
                   </p>
                   <p>
                     <span style={{ color: "var(--th-text-muted)" }}>{queueLabel}:</span> {node.queued_allocations}{" "}
-                    (active {node.active_allocations})
+                    waiting, {node.active_allocations} active
                   </p>
                   <p>
                     <span style={{ color: "var(--th-text-muted)" }}>status:</span>{" "}

@@ -71,6 +71,7 @@ interface AppOverlaysProps {
   onCloseSelectedDepartment: () => void;
   onSelectAgentFromDepartment: (agent: Agent) => void;
   onChatFromDepartment: (agent: Agent) => void;
+  showServerPanel: boolean;
   selectedServer: ServerNode | null;
   activeOfficeWorkflowPack: WorkflowPackKey;
   departments: Department[];
@@ -131,6 +132,7 @@ export default function AppOverlays({
   onCloseSelectedDepartment,
   onSelectAgentFromDepartment,
   onChatFromDepartment,
+  showServerPanel,
   selectedServer,
   activeOfficeWorkflowPack,
   departments,
@@ -224,11 +226,12 @@ export default function AppOverlays({
         />
       )}
 
-      {selectedServer && (
+      {showServerPanel && (
         <ServerConfigPanel
-          server={servers.find((entry) => entry.id === selectedServer.id) ?? selectedServer}
+          server={selectedServer ? (servers.find((s) => s.id === selectedServer.id) ?? selectedServer) : null}
+          servers={servers}
           agents={agents}
-          initialAllocations={serverAllocations.filter((entry) => entry.server_id === selectedServer.id)}
+          initialAllocations={selectedServer ? serverAllocations.filter((entry) => entry.server_id === selectedServer.id) : []}
           onClose={onCloseSelectedServer}
           onUpdated={onServerUpdated}
         />

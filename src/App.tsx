@@ -120,6 +120,8 @@ function AppAuthenticated() {
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
   const [selectedServer, setSelectedServer] = useState<ServerNode | null>(null);
+  const [showServerPanel, setShowServerPanel] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<string | undefined>();
   const [chatAgent, setChatAgent] = useState<Agent | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [taskPanel, setTaskPanel] = useState<{ taskId: string; tab: TaskPanelTab } | null>(null);
@@ -408,6 +410,16 @@ function AppAuthenticated() {
 
   const activeMeetingTaskId = useActiveMeetingTaskId(meetingPresence);
 
+  const handleNavigateToServerSettings = useCallback((_serverId: string) => {
+    setSettingsInitialTab("servers");
+    setView("settings");
+  }, []);
+
+  // Clear one-shot settings tab override when navigating away from settings
+  useEffect(() => {
+    if (view !== "settings") setSettingsInitialTab(undefined);
+  }, [view]);
+
   const refreshServers = useCallback(async () => {
     const [nextServers, nextAllocations] = await Promise.all([
       api.getServers().catch(() => []),
@@ -546,7 +558,10 @@ function AppAuthenticated() {
         onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
         onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
         onSelectAgent={setSelectedAgent}
-        onSelectServer={(server) => setSelectedServer(server)}
+        onSelectServer={(server) => {
+          setSelectedServer(server);
+          setShowServerPanel(true);
+        }}
         onSelectDepartment={(department) => setSelectedDepartment(department)}
         onCreateTask={actions.handleCreateTask}
         onUpdateTask={actions.handleUpdateTask}
@@ -580,6 +595,8 @@ function AppAuthenticated() {
         setupStatus={setupStatus}
         officePackBootstrappingLabel={officePackBootstrappingLabel}
         autonomousActions={autonomousActions}
+        onNavigateToServerSettings={handleNavigateToServerSettings}
+        settingsInitialTab={settingsInitialTab}
         showChat={showChat}
         chatAgent={chatAgent}
         chatMessages={messages}
@@ -631,6 +648,7 @@ function AppAuthenticated() {
               .catch(console.error);
           }}
           selectedAgent={selectedAgent}
+          showServerPanel={showServerPanel}
           selectedServer={selectedServer}
           activeOfficeWorkflowPack={settings.officeWorkflowPack ?? "development"}
           departments={overlayDepartments}
@@ -650,7 +668,10 @@ function AppAuthenticated() {
             actions.handleOpenChat(agent);
           }}
           onCloseSelectedAgent={() => setSelectedAgent(null)}
-          onCloseSelectedServer={() => setSelectedServer(null)}
+          onCloseSelectedServer={() => {
+            setSelectedServer(null);
+            setShowServerPanel(false);
+          }}
           onChatFromAgentDetail={(agent) => {
             setSelectedAgent(null);
             actions.handleOpenChat(agent);
