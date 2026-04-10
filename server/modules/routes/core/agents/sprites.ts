@@ -27,28 +27,31 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
     try {
       const parsed = ProcessSpriteBody.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({
-          error: "validation_failed",
-          detail: parsed.error.issues
-            .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
-            .join("; "),
-        });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "validation_failed",
+            detail: parsed.error.issues
+              .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
+              .join("; "),
+          });
       }
       const { image } = parsed.data;
-      if (!image) return res.status(400).json({ error: "image_required" });
+      if (!image) return res.status(400).json({ ok: false, error: "image_required" });
 
       const match = image.match(/^data:image\/\w+;base64,(.+)$/);
-      if (!match) return res.status(400).json({ error: "invalid_image_format" });
+      if (!match) return res.status(400).json({ ok: false, error: "invalid_image_format" });
       const imgBuf = Buffer.from(match[1], "base64");
       if (!imgBuf.length || imgBuf.length > 8 * 1024 * 1024) {
-        return res.status(400).json({ error: "image_too_large" });
+        return res.status(400).json({ ok: false, error: "image_too_large" });
       }
 
       const meta = await sharp(imgBuf).metadata();
       const w = meta.width;
       const h = meta.height;
-      if (!w || !h) return res.status(400).json({ error: "invalid_image_dimensions" });
-      if (w > 4096 || h > 4096) return res.status(400).json({ error: "image_dimensions_too_large" });
+      if (!w || !h) return res.status(400).json({ ok: false, error: "invalid_image_dimensions" });
+      if (w > 4096 || h > 4096) return res.status(400).json({ ok: false, error: "image_dimensions_too_large" });
       const halfW = Math.floor(w / 2);
       const halfH = Math.floor(h / 2);
 
@@ -188,7 +191,7 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
       res.json({ ok: true, previews: results, suggestedNumber: nextNum });
     } catch (err: unknown) {
       log.error({ err }, "sprite processing failed");
-      res.status(500).json({ error: "processing_failed", message: toErrorMessage(err) });
+      res.status(500).json({ ok: false, error: "processing_failed", message: toErrorMessage(err) });
     }
   });
 
@@ -196,12 +199,15 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
     try {
       const parsed = RegisterSpritesBody.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({
-          error: "validation_failed",
-          detail: parsed.error.issues
-            .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
-            .join("; "),
-        });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "validation_failed",
+            detail: parsed.error.issues
+              .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
+              .join("; "),
+          });
       }
       const { sprites, spriteNumber } = parsed.data;
 
@@ -210,18 +216,18 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
         .map((k) => [k, sprites[k]] as const)
         .filter(([, v]) => typeof v === "string" && v.length > 0);
       if (inputPairs.length === 0) {
-        return res.status(400).json({ error: "missing_sprite_frames" });
+        return res.status(400).json({ ok: false, error: "missing_sprite_frames" });
       }
 
       const parsedSprites = new Map<string, Buffer>();
       for (const [dir, encoded] of inputPairs) {
         const match = (encoded as string).match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
         if (!match) {
-          return res.status(400).json({ error: "invalid_sprite_data_url", direction: dir });
+          return res.status(400).json({ ok: false, error: "invalid_sprite_data_url", direction: dir });
         }
         const buf = Buffer.from(match[1], "base64");
         if (!buf.length || buf.length > 8 * 1024 * 1024) {
-          return res.status(400).json({ error: "invalid_sprite_data_size", direction: dir });
+          return res.status(400).json({ ok: false, error: "invalid_sprite_data_size", direction: dir });
         }
         parsedSprites.set(dir, buf);
       }
@@ -238,7 +244,7 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
 
       const alreadyExisting = targetFiles.filter((filename) => fs.existsSync(path.join(spritesDir, filename)));
       if (alreadyExisting.length > 0) {
-        return res.status(409).json({ error: "sprite_number_exists", existing_files: alreadyExisting });
+        return res.status(409).json({ ok: false, error: "sprite_number_exists", existing_files: alreadyExisting });
       }
 
       const saved: string[] = [];
@@ -265,7 +271,7 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
       res.json({ ok: true, spriteNumber, saved });
     } catch (err: unknown) {
       log.error({ err }, "sprite registration failed");
-      res.status(500).json({ error: "save_failed", message: toErrorMessage(err) });
+      res.status(500).json({ ok: false, error: "save_failed", message: toErrorMessage(err) });
     }
   });
 }

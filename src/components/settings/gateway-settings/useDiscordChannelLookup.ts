@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as api from "../../../api";
+import { isApiRequestError, listDiscordChannelsByToken } from "../../../api";
+import type { DiscordDiscoverableChannel } from "../../../api";
 import type { ChannelSettingsTabProps } from "../types";
 import type { MessengerChannelType } from "../../../types";
 
@@ -11,7 +12,7 @@ type UseDiscordChannelLookupInput = {
 };
 
 function resolveDiscordLookupErrorMessage(t: ChannelSettingsTabProps["t"], error: unknown): string {
-  if (api.isApiRequestError(error)) {
+  if (isApiRequestError(error)) {
     const code = error.code ?? "";
     if (code === "discord_token_required") {
       return t({
@@ -61,7 +62,7 @@ function resolveDiscordLookupErrorMessage(t: ChannelSettingsTabProps["t"], error
 
 export function useDiscordChannelLookup({ editorOpen, editorChannel, editorToken, t }: UseDiscordChannelLookupInput) {
   const [discordChannelsLoading, setDiscordChannelsLoading] = useState(false);
-  const [discordChannelOptions, setDiscordChannelOptions] = useState<api.DiscordDiscoverableChannel[]>([]);
+  const [discordChannelOptions, setDiscordChannelOptions] = useState<DiscordDiscoverableChannel[]>([]);
   const [discordChannelsError, setDiscordChannelsError] = useState<string | null>(null);
   const discordLookupSeq = useRef(0);
 
@@ -87,8 +88,7 @@ export function useDiscordChannelLookup({ editorOpen, editorChannel, editorToken
     const timer = setTimeout(() => {
       setDiscordChannelsLoading(true);
       setDiscordChannelsError(null);
-      void api
-        .listDiscordChannelsByToken(token)
+      void listDiscordChannelsByToken(token)
         .then((channels) => {
           if (discordLookupSeq.current !== seq) return;
           setDiscordChannelOptions(channels);

@@ -119,77 +119,87 @@ function summarizeFigmaNode(raw: unknown): Record<string, unknown> {
 export function registerDesignParserRoutes(deps: DesignParserDeps): void {
   const { app, db, normalizeTextField } = deps;
   app.post("/api/design/parse-reference", requireAuth, async (req, res) => {
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const inputUrl = normalizeTextField(body.url) ?? "";
-    const inputFileKey = normalizeTextField(body.fileKey) ?? "";
-    const inputNodeId = normalizeTextField(body.nodeId) ?? "";
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const inputUrl = normalizeTextField(body.url) ?? "";
+      const inputFileKey = normalizeTextField(body.fileKey) ?? "";
+      const inputNodeId = normalizeTextField(body.nodeId) ?? "";
 
-    const parsedFromUrl = parseFigmaUrl(inputUrl);
-    const fileKey = parsedFromUrl?.fileKey || inputFileKey;
-    const nodeId = parsedFromUrl?.nodeId || inputNodeId || null;
+      const parsedFromUrl = parseFigmaUrl(inputUrl);
+      const fileKey = parsedFromUrl?.fileKey || inputFileKey;
+      const nodeId = parsedFromUrl?.nodeId || inputNodeId || null;
 
-    if (!fileKey) {
-      return res.status(400).json({ error: "figma_file_key_required" });
+      if (!fileKey) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "figma_file_key_required", message: "A Figma file key is required" });
+      }
+
+      const parsed: FigmaParsedRef = {
+        provider: "figma",
+        fileKey,
+        nodeId,
+        url: parsedFromUrl?.url || inputUrl || `https://www.figma.com/file/${fileKey}`,
+      };
+
+      const token =
+        process.env.FIGMA_ACCESS_TOKEN?.trim() ||
+        process.env.FIGMA_API_TOKEN?.trim() ||
+        process.env.FIGMA_PERSONAL_ACCESS_TOKEN?.trim() ||
+        "";
+
+      if (!token) {
+        return res.json({ ok: true, parsed, apiAvailable: false, reason: "figma_token_missing" });
+      }
+
+      const fileResult = await fetchFigmaJson(`https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}`, token);
+      const nodeResult = nodeId
+        ? await fetchFigmaJson(
+            `https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}/nodes?ids=${encodeURIComponent(nodeId)}`,
+            token,
+          )
+        : null;
+
+      const fileError =
+        fileResult && typeof fileResult === "object" && "error" in (fileResult as Record<string, unknown>)
+          ? String((fileResult as Record<string, unknown>).error ?? "")
+          : "";
+      const nodeError =
+        nodeResult && typeof nodeResult === "object" && "error" in (nodeResult as Record<string, unknown>)
+          ? String((nodeResult as Record<string, unknown>).error ?? "")
+          : "";
+
+      return res.json({
+        ok: true,
+        parsed,
+        apiAvailable: true,
+        summary: {
+          file: summarizeFigmaFile(fileResult),
+          node: nodeResult ? summarizeFigmaNode(nodeResult) : null,
+        },
+        errors: {
+          file: fileError || null,
+          node: nodeError || null,
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return res.status(500).json({ ok: false, error: "internal_error", message });
     }
-
-    const parsed: FigmaParsedRef = {
-      provider: "figma",
-      fileKey,
-      nodeId,
-      url: parsedFromUrl?.url || inputUrl || `https://www.figma.com/file/${fileKey}`,
-    };
-
-    const token =
-      process.env.FIGMA_ACCESS_TOKEN?.trim() ||
-      process.env.FIGMA_API_TOKEN?.trim() ||
-      process.env.FIGMA_PERSONAL_ACCESS_TOKEN?.trim() ||
-      "";
-
-    if (!token) {
-      return res.json({ ok: true, parsed, apiAvailable: false, reason: "figma_token_missing" });
-    }
-
-    const fileResult = await fetchFigmaJson(`https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}`, token);
-    const nodeResult = nodeId
-      ? await fetchFigmaJson(
-          `https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}/nodes?ids=${encodeURIComponent(nodeId)}`,
-          token,
-        )
-      : null;
-
-    const fileError =
-      fileResult && typeof fileResult === "object" && "error" in (fileResult as Record<string, unknown>)
-        ? String((fileResult as Record<string, unknown>).error ?? "")
-        : "";
-    const nodeError =
-      nodeResult && typeof nodeResult === "object" && "error" in (nodeResult as Record<string, unknown>)
-        ? String((nodeResult as Record<string, unknown>).error ?? "")
-        : "";
-
-    return res.json({
-      ok: true,
-      parsed,
-      apiAvailable: true,
-      summary: {
-        file: summarizeFigmaFile(fileResult),
-        node: nodeResult ? summarizeFigmaNode(nodeResult) : null,
-      },
-      errors: {
-        file: fileError || null,
-        node: nodeError || null,
-      },
-    });
   });
 
   app.get("/api/tasks/:id/design-assets", requireAuth, (req, res) => {
     const taskId = String(req.params.id || "").trim();
-    if (!taskId) return res.status(400).json({ error: "task_id_required" });
+    if (!taskId) return res.status(400).json({ ok: false, error: "task_id_required", message: "Task ID is required" });
 
     const task = db.prepare("SELECT project_path FROM tasks WHERE id = ? LIMIT 1").get(taskId) as
       | { project_path?: string | null }
       | undefined;
     const projectPath = String(task?.project_path ?? "").trim();
-    if (!projectPath) return res.status(404).json({ error: "task_project_path_missing" });
+    if (!projectPath)
+      return res
+        .status(404)
+        .json({ ok: false, error: "task_project_path_missing", message: "Task has no project path" });
 
     const designTaskDir = path.join(projectPath, "design_output", `task-${taskId.slice(0, 8)}`);
     const manifestPath = path.join(designTaskDir, "manifest.json");
@@ -207,7 +217,9 @@ export function registerDesignParserRoutes(deps: DesignParserDeps): void {
         manifest: parsed,
       });
     } catch {
-      return res.status(500).json({ error: "design_manifest_read_failed" });
+      return res
+        .status(500)
+        .json({ ok: false, error: "design_manifest_read_failed", message: "Failed to read design manifest" });
     }
   });
 }

@@ -90,7 +90,7 @@ function parseBody(req: Request, res: Response): ApiProviderPayload | null {
       const path = issue.path.length > 0 ? issue.path.join(".") + ": " : "";
       return path + issue.message;
     });
-    res.status(400).json({ error: "validation_failed", detail: issues.join("; ") });
+    res.status(400).json({ ok: false, error: "validation_failed", detail: issues.join("; ") });
     return null;
   }
   return result.data as ApiProviderPayload;
@@ -174,7 +174,7 @@ function parseModelsCache(value: string | null): string[] {
 }
 
 function sendNotFound(res: Response): void {
-  res.status(404).json({ error: "not_found" });
+  res.status(404).json({ ok: false, error: "not_found" });
 }
 
 export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProviderRoutesOptions): void {
@@ -182,7 +182,7 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
   function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: any): boolean {
     if (!shouldRequireCsrf(req)) return true;
     if (hasValidCsrfToken(req)) return true;
-    res.status(403).json({ error: "csrf_token_invalid" });
+    res.status(403).json({ ok: false, error: "csrf_token_invalid" });
     return false;
   }
 
@@ -214,7 +214,7 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
     const apiKey = typeof body.api_key === "string" ? body.api_key : "";
 
     if (!name || !baseUrl) {
-      return res.status(400).json({ error: "name and base_url are required" });
+      return res.status(400).json({ ok: false, error: "name and base_url are required" });
     }
 
     const allowLocal = body.allow_local ? 1 : 0;
@@ -289,7 +289,9 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
     // SSRF protection: strict by default, but allow local/private targets when the
     // provider has allow_local enabled (e.g. Ollama, LM Studio, local gateways).
     if (isBlockedSsrfTarget(url, { allowLocal: !!row.allow_local })) {
-      return res.status(400).json({ error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      return res
+        .status(400)
+        .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);
@@ -337,7 +339,9 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
     // SSRF protection: strict by default, but allow local/private targets when the
     // provider has allow_local enabled (e.g. Ollama, LM Studio, local gateways).
     if (isBlockedSsrfTarget(url, { allowLocal: !!row.allow_local })) {
-      return res.status(400).json({ error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      return res
+        .status(400)
+        .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);
@@ -348,7 +352,7 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
         if (row.models_cache) {
           return res.json({ ok: true, models: cachedModels, cached: true, stale: true });
         }
-        return res.status(502).json({ error: `upstream returned ${resp.status}` });
+        return res.status(502).json({ ok: false, error: `upstream returned ${resp.status}` });
       }
       const data = await resp.json();
       const models = extractModelIds(row.type, data);
@@ -365,7 +369,7 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
         return res.json({ ok: true, models: cachedModels, cached: true, stale: true });
       }
       const message = error instanceof Error ? error.message : String(error);
-      res.status(502).json({ error: message });
+      res.status(502).json({ ok: false, error: message });
     }
   });
 

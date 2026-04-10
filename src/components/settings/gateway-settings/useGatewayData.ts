@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import * as api from "../../../api";
+import {
+  getAgents,
+  getDiscordReceiverStatus,
+  getMessengerRuntimeSessions,
+  getTelegramReceiverStatus,
+  getWorkflowPacks,
+} from "../../../api";
 import { useSpriteMap } from "../../AgentAvatar";
 import { WORKFLOW_PACK_KEYS, type Agent, type PackRegistryEntry, type WorkflowPackKey } from "../../../types";
 import { fetchPackRegistry } from "../../../api/workflow-packs";
@@ -9,20 +15,20 @@ import { defaultWorkflowPackLabel } from "./state";
 
 export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
   const [runtimeLoading, setRuntimeLoading] = useState(false);
-  const [runtimeSessions, setRuntimeSessions] = useState<Awaited<ReturnType<typeof api.getMessengerRuntimeSessions>>>(
+  const [runtimeSessions, setRuntimeSessions] = useState<Awaited<ReturnType<typeof getMessengerRuntimeSessions>>>(
     [],
   );
   const [receiverLoading, setReceiverLoading] = useState(false);
   const [telegramReceiverStatus, setTelegramReceiverStatus] = useState<Awaited<
-    ReturnType<typeof api.getTelegramReceiverStatus>
+    ReturnType<typeof getTelegramReceiverStatus>
   > | null>(null);
   const [discordReceiverStatus, setDiscordReceiverStatus] = useState<Awaited<
-    ReturnType<typeof api.getDiscordReceiverStatus>
+    ReturnType<typeof getDiscordReceiverStatus>
   > | null>(null);
   const [agentsLoading, setAgentsLoading] = useState(false);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [workflowPacksLoading, setWorkflowPacksLoading] = useState(false);
-  const [workflowPacks, setWorkflowPacks] = useState<Awaited<ReturnType<typeof api.getWorkflowPacks>>["packs"]>([]);
+  const [workflowPacks, setWorkflowPacks] = useState<Awaited<ReturnType<typeof getWorkflowPacks>>["packs"]>([]);
   const [registryPacks, setRegistryPacks] = useState<PackRegistryEntry[]>([]);
 
   useEffect(() => {
@@ -74,7 +80,7 @@ export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
   const loadRuntimeSessions = async () => {
     setRuntimeLoading(true);
     try {
-      const sessions = await api.getMessengerRuntimeSessions();
+      const sessions = await getMessengerRuntimeSessions();
       setRuntimeSessions(sessions);
     } catch {
       setRuntimeSessions([]);
@@ -86,7 +92,7 @@ export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
   const loadAgents = async () => {
     setAgentsLoading(true);
     try {
-      const rows = await api.getAgents();
+      const rows = await getAgents();
       setAgents(rows);
     } catch {
       setAgents([]);
@@ -98,7 +104,7 @@ export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
   const loadWorkflowPacks = async () => {
     setWorkflowPacksLoading(true);
     try {
-      const result = await api.getWorkflowPacks();
+      const result = await getWorkflowPacks();
       setWorkflowPacks(result.packs ?? []);
     } catch {
       setWorkflowPacks([]);
@@ -111,8 +117,8 @@ export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
     setReceiverLoading(true);
     try {
       const [telegramStatus, discordStatus] = await Promise.all([
-        api.getTelegramReceiverStatus().catch(() => null),
-        api.getDiscordReceiverStatus().catch(() => null),
+        getTelegramReceiverStatus().catch(() => null),
+        getDiscordReceiverStatus().catch(() => null),
       ]);
       setTelegramReceiverStatus(telegramStatus);
       setDiscordReceiverStatus(discordStatus);

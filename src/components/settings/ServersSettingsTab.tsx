@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import * as api from "../../api";
+import { createServer, getServer, getServers } from "../../api";
 import type { Agent, ServerAllocation, ServerNode, ServerType } from "../../types";
 import type { TFunction } from "./types";
 import ServerConfigPanel from "../ServerConfigPanel";
@@ -20,7 +20,7 @@ export default function ServersSettingsTab({ t, agents }: Props) {
 
   const loadServers = useCallback(async () => {
     try {
-      const list = await api.getServers();
+      const list = await getServers();
       setServers(list);
     } catch {
       /* ignore */
@@ -37,7 +37,7 @@ export default function ServersSettingsTab({ t, agents }: Props) {
     if (!newName.trim()) return;
     setCreating(true);
     try {
-      const server = await api.createServer({ name: newName.trim(), type: newType });
+      const server = await createServer({ name: newName.trim(), type: newType });
       setNewName("");
       await loadServers();
       setSelectedServer(server);
@@ -50,7 +50,7 @@ export default function ServersSettingsTab({ t, agents }: Props) {
 
   const handleSelectServer = async (server: ServerNode) => {
     try {
-      const detail = await api.getServer(server.id);
+      const detail = await getServer(server.id);
       setAllocations(detail.allocations);
     } catch {
       setAllocations([]);

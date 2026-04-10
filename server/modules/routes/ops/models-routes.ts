@@ -198,55 +198,61 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
   }
 
   app.get("/api/cli-models", async (req, res) => {
-    const refresh = req.query.refresh === "true";
-
-    if (!refresh) {
-      if (cachedCliModels) {
-        return res.json({ models: cachedCliModels.data });
-      }
-      const dbCached = readModelCache("cli_models_cache");
-      if (dbCached) {
-        cachedCliModels = { data: dbCached, loadedAt: Date.now() };
-        return res.json({ models: dbCached });
-      }
-    }
-
-    const models: Record<string, CliModelInfoServer[]> = {
-      claude: [
-        "opus",
-        "sonnet",
-        "haiku",
-        "claude-opus-4-6",
-        "claude-sonnet-4-6",
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5",
-      ].map(toModelInfo),
-      gemini: fetchGeminiModels(),
-      opencode: [],
-    };
-
-    const codexModels = readCodexModelsCache();
-    models.codex =
-      codexModels.length > 0
-        ? codexModels
-        : ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5.1-codex-max", "gpt-5.2", "gpt-5.1-codex-mini"].map(toModelInfo);
-
     try {
-      const ocModels = await fetchOpenCodeModels();
-      const ocList: string[] = [];
-      for (const [, modelList] of Object.entries(ocModels)) {
-        for (const m of modelList) {
-          if (!ocList.includes(m)) ocList.push(m);
+      const refresh = req.query.refresh === "true";
+
+      if (!refresh) {
+        if (cachedCliModels) {
+          return res.json({ models: cachedCliModels.data });
+        }
+        const dbCached = readModelCache("cli_models_cache");
+        if (dbCached) {
+          cachedCliModels = { data: dbCached, loadedAt: Date.now() };
+          return res.json({ models: dbCached });
         }
       }
-      if (ocList.length > 0) models.opencode = ocList.map(toModelInfo);
-    } catch {
-      // keep defaults
-    }
 
-    cachedCliModels = { data: models, loadedAt: Date.now() };
-    writeModelCache("cli_models_cache", models);
-    res.json({ models });
+      const models: Record<string, CliModelInfoServer[]> = {
+        claude: [
+          "opus",
+          "sonnet",
+          "haiku",
+          "claude-opus-4-6",
+          "claude-sonnet-4-6",
+          "claude-sonnet-4-5",
+          "claude-haiku-4-5",
+        ].map(toModelInfo),
+        gemini: fetchGeminiModels(),
+        opencode: [],
+      };
+
+      const codexModels = readCodexModelsCache();
+      models.codex =
+        codexModels.length > 0
+          ? codexModels
+          : ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5.1-codex-max", "gpt-5.2", "gpt-5.1-codex-mini"].map(toModelInfo);
+
+      try {
+        const ocModels = await fetchOpenCodeModels();
+        const ocList: string[] = [];
+        for (const [, modelList] of Object.entries(ocModels)) {
+          for (const m of modelList) {
+            if (!ocList.includes(m)) ocList.push(m);
+          }
+        }
+        if (ocList.length > 0) models.opencode = ocList.map(toModelInfo);
+      } catch {
+        // keep defaults
+      }
+
+      cachedCliModels = { data: models, loadedAt: Date.now() };
+      writeModelCache("cli_models_cache", models);
+      res.json({ models });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[models] cli_models_fetch_failed:", err);
+      res.status(500).json({ ok: false, error: "INTERNAL_ERROR", message });
+    }
   });
 
   app.get("/api/oauth/models", async (req, res) => {
@@ -307,7 +313,7 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
       res.json({ models: merged });
     } catch (err) {
       console.error("[models] model_fetch_failed:", err);
-      res.status(500).json({ error: "model_fetch_failed" });
+      res.status(500).json({ ok: false, error: "model_fetch_failed", message: "Failed to fetch models" });
     }
   });
 }

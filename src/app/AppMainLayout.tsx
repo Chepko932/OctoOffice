@@ -14,6 +14,7 @@ import OperationsCenter from "../components/OperationsCenter";
 import ProjectsView from "../components/ProjectsView";
 import SchedulesView from "../components/schedules/SchedulesView";
 import { WorkflowEditorPage } from "../components/workflow-editor/WorkflowEditorPage";
+import { SubsystemErrorBoundary } from "../components/SubsystemErrorBoundary";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -536,7 +537,9 @@ export default function AppMainLayout({
               className="flex flex-1 flex-col overflow-hidden pb-[calc(56px+env(safe-area-inset-bottom))] lg:pb-0"
               style={{ background: "var(--bg-base)" }}
             >
-              <WorkflowEditorPage subtasks={subtasks} activePackKey={pack.officePackKey} />
+              <SubsystemErrorBoundary name="Workflow Editor" resetKey={pack.officePackKey}>
+                <WorkflowEditorPage subtasks={subtasks} activePackKey={pack.officePackKey} />
+              </SubsystemErrorBoundary>
             </main>
           )}
 
@@ -548,7 +551,9 @@ export default function AppMainLayout({
             >
               <div className="p-3 sm:p-4 md:p-6">
                 {view === "operations" && (
-                  <OperationsCenter socketOn={socketOn} onNavigateToServerSettings={onNavigateToServerSettings} />
+                  <SubsystemErrorBoundary name="Operations Center">
+                    <OperationsCenter socketOn={socketOn} onNavigateToServerSettings={onNavigateToServerSettings} />
+                  </SubsystemErrorBoundary>
                 )}
 
                 {view === "tasks" && (
@@ -601,7 +606,11 @@ export default function AppMainLayout({
                   />
                 )}
 
-                {view === "skills" && <SkillsLibrary agents={agents} />}
+                {view === "skills" && (
+                  <SubsystemErrorBoundary name="Skills Library">
+                    <SkillsLibrary agents={agents} />
+                  </SubsystemErrorBoundary>
+                )}
 
                 {view === "projects" && (
                   <ProjectsView agents={agents} departments={pack.officePresentation.departments} />
@@ -610,20 +619,22 @@ export default function AppMainLayout({
                 {view === "schedules" && <SchedulesView departments={pack.officePresentation.departments} />}
 
                 {view === "settings" && (
-                  <SettingsPanel
-                    settings={settings}
-                    cliStatus={cliStatus}
-                    agents={agents}
-                    onSave={(nextSettings) => {
-                      void onSaveSettings(nextSettings);
-                    }}
-                    onRefreshCli={() => {
-                      void onRefreshCli();
-                    }}
-                    oauthResult={oauthResult}
-                    onOauthResultClear={onOauthResultClear}
-                    initialTab={settingsInitialTab as SettingsTab | undefined}
-                  />
+                  <SubsystemErrorBoundary name="Settings">
+                    <SettingsPanel
+                      settings={settings}
+                      cliStatus={cliStatus}
+                      agents={agents}
+                      onSave={(nextSettings) => {
+                        void onSaveSettings(nextSettings);
+                      }}
+                      onRefreshCli={() => {
+                        void onRefreshCli();
+                      }}
+                      oauthResult={oauthResult}
+                      onOauthResultClear={onOauthResultClear}
+                      initialTab={settingsInitialTab as SettingsTab | undefined}
+                    />
+                  </SubsystemErrorBoundary>
                 )}
               </div>
             </main>

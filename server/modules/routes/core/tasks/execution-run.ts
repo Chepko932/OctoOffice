@@ -1012,6 +1012,11 @@ Whenever you complete a subtask, report it in this format:
       startProgressTimer(id, task.title, taskRow?.department_id ?? null);
 
       res.json({ ok: true, pid: child.pid ?? null, logPath, cwd: agentCwd, worktree: true });
+    } catch (err) {
+      if (!res.headersSent) {
+        const message = err instanceof Error ? err.message : String(err);
+        res.status(500).json({ ok: false, error: "INTERNAL_ERROR", message });
+      }
     } finally {
       taskLaunchLocks.delete(id);
     }
