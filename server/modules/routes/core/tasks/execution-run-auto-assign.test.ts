@@ -36,8 +36,6 @@ function setupDb(): DatabaseSync {
       personality TEXT,
       status TEXT NOT NULL,
       current_task_id TEXT,
-      stats_tasks_done INTEGER NOT NULL DEFAULT 0,
-      stats_xp INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL
     );
     CREATE TABLE oauth_accounts (
@@ -68,15 +66,14 @@ function insertAgent(
     oauth_account_id?: string | null;
     status?: string;
     current_task_id?: string | null;
-    stats_tasks_done?: number;
     created_at?: number;
   },
 ): void {
   db.prepare(
     `
       INSERT INTO agents (
-        id, name, department_id, role, cli_provider, oauth_account_id, status, current_task_id, stats_tasks_done, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        id, name, department_id, role, cli_provider, oauth_account_id, status, current_task_id, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
   ).run(
     input.id,
@@ -87,7 +84,6 @@ function insertAgent(
     input.oauth_account_id ?? null,
     input.status ?? "idle",
     input.current_task_id ?? null,
-    input.stats_tasks_done ?? 0,
     input.created_at ?? 1,
   );
 }

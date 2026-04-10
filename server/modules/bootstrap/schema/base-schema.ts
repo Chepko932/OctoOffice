@@ -56,8 +56,6 @@ CREATE TABLE IF NOT EXISTS agents (
   personality TEXT,
   status TEXT NOT NULL DEFAULT 'idle' CHECK(status IN ('idle','working','break','offline')),
   current_task_id TEXT,
-  stats_tasks_done INTEGER DEFAULT 0,
-  stats_xp INTEGER DEFAULT 0,
   created_at INTEGER DEFAULT (unixepoch()*1000),
   updated_at INTEGER DEFAULT (unixepoch()*1000)
 );

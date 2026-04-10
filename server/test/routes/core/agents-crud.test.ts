@@ -72,8 +72,6 @@ function createHarness(): { db: DatabaseSync; routes: Map<string, RouteHandler> 
       personality TEXT,
       status TEXT NOT NULL DEFAULT 'idle',
       current_task_id TEXT,
-      stats_tasks_done INTEGER NOT NULL DEFAULT 0,
-      stats_xp INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL DEFAULT 0
     );
 

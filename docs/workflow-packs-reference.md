@@ -37,7 +37,6 @@ inbox → planned → in_progress → review → done
 1. **Agent resolution** — the system checks if an agent is already assigned. If not, `selectAutoAssignableAgentForTask()` picks one based on:
    - Pack-specific department priority ordering (e.g., video prefers `design` → `planning` → `dev`)
    - Agent availability (`idle` status preferred)
-   - Experience ranking (`stats_tasks_done`)
    - CLI provider and model compatibility
 2. **Pipeline seeding** — on first execution, multi-phase packs seed their subtasks (see per-pack sections below). This only happens once per task (idempotency check).
 3. **Phase routing** — for multi-phase packs, the system checks the current pipeline phase and reassigns the agent to the correct department if needed via `selectAgentForDepartment()`.
@@ -63,7 +62,7 @@ When the agent process exits, the run-complete handler chain executes:
    - **QA bounce** — if a QA step fails, bounce back to the previous dev step (max 2 bounces).
    - **Auto-retry** — if configured in `workflow_meta_json.auto_retry`, reassign to a different agent and re-run.
    - **Hard failure** — set status to `failed`, notify CEO.
-5. **Agent cleanup** — set agent to `idle`, increment `stats_tasks_done` and `stats_xp`, broadcast status update.
+5. **Agent cleanup** — set agent to `idle`, broadcast status update.
 
 ### Review & Approval
 

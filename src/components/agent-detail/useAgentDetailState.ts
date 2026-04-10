@@ -41,9 +41,6 @@ export function useAgentDetailState(
 
   // Derived values
   const statusCfg = STATUS_CONFIG[agent.status] ?? STATUS_CONFIG.idle;
-  const xpLevel = Math.floor(agent.stats_xp / 100) + 1;
-  const xpProgress = agent.stats_xp % 100;
-
   const oauthProviderKey =
     selectedCli === "copilot" ? "github-copilot" : selectedCli === "antigravity" ? "antigravity" : null;
   const activeOAuthAccounts = useMemo(() => {
@@ -371,8 +368,6 @@ export function useAgentDetailState(
 
     // Derived values
     statusCfg,
-    xpLevel,
-    xpProgress,
     oauthProviderKey,
     activeOAuthAccounts,
     requiresOAuthAccount,

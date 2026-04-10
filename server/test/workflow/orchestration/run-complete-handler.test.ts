@@ -124,15 +124,6 @@ function createMockDb() {
               agent.current_task_id = null;
             }
           }
-          // UPDATE agents SET stats
-          if (trimmed.includes("STATS_TASKS_DONE")) {
-            const agentId = params[0] as string;
-            const agent = store.agents.find((a) => a.id === agentId);
-            if (agent) {
-              agent.stats_tasks_done = ((agent.stats_tasks_done as number) ?? 0) + 1;
-              agent.stats_xp = ((agent.stats_xp as number) ?? 0) + 10;
-            }
-          }
           // UPDATE subtasks SET status = 'done'
           if (trimmed.includes("UPDATE SUBTASKS SET STATUS = 'DONE'")) {
             const id = params[params.length - 1] as string;
@@ -421,8 +412,8 @@ describe("handleTaskRunComplete", () => {
     expect(deps.stopRequestModeByTask.has("task-1")).toBe(false);
   });
 
-  it("updates agent to idle and increments stats on success", async () => {
-    db.addAgent({ id: "agent-1", status: "working", current_task_id: "task-1", stats_tasks_done: 0, stats_xp: 0 });
+  it("updates agent to idle on success", async () => {
+    db.addAgent({ id: "agent-1", status: "working", current_task_id: "task-1" });
     db.addTask({
       id: "task-1",
       title: "Test",
@@ -442,13 +433,11 @@ describe("handleTaskRunComplete", () => {
 
     const agent = db._store.agents.find((a) => a.id === "agent-1");
     expect(agent?.status).toBe("idle");
-    expect(agent?.stats_tasks_done).toBe(1);
-    expect(agent?.stats_xp).toBe(10);
     expect(deps.broadcast).toHaveBeenCalledWith("agent_status", expect.anything());
   });
 
-  it("updates agent to idle but does not increment stats on failure", async () => {
-    db.addAgent({ id: "agent-1", status: "working", current_task_id: "task-1", stats_tasks_done: 5, stats_xp: 50 });
+  it("updates agent to idle on failure", async () => {
+    db.addAgent({ id: "agent-1", status: "working", current_task_id: "task-1" });
     db.addTask({
       id: "task-1",
       title: "Test",
@@ -468,7 +457,6 @@ describe("handleTaskRunComplete", () => {
 
     const agent = db._store.agents.find((a) => a.id === "agent-1");
     expect(agent?.status).toBe("idle");
-    expect(agent?.stats_tasks_done).toBe(5); // unchanged
   });
 
   it("auto-completes own-department subtasks on success", async () => {

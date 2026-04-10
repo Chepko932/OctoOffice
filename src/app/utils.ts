@@ -92,8 +92,6 @@ const AGENT_EQ_KNOWN_KEYS = new Set<string>([
   "personality",
   "status",
   "current_task_id",
-  "stats_tasks_done",
-  "stats_xp",
   "created_at",
 ]);
 
@@ -136,8 +134,6 @@ export function areAgentsEquivalent(a: Agent, b: Agent): boolean {
     (a.personality ?? null) === (b.personality ?? null) &&
     a.status === b.status &&
     (a.current_task_id ?? null) === (b.current_task_id ?? null) &&
-    a.stats_tasks_done === b.stats_tasks_done &&
-    a.stats_xp === b.stats_xp &&
     a.created_at === b.created_at
   ) {
     return areExtraFieldsEquivalent(

@@ -17,8 +17,6 @@ function makeAgent(input: Partial<Agent> & { id: string; name: string; name_ko: 
     personality: input.personality ?? null,
     status: input.status ?? "idle",
     current_task_id: input.current_task_id ?? null,
-    stats_tasks_done: input.stats_tasks_done ?? 0,
-    stats_xp: input.stats_xp ?? 0,
     created_at: input.created_at ?? 1,
   };
 }
@@ -49,8 +47,6 @@ describe("office pack display helpers", () => {
       sprite_number: 3,
       status: "working",
       current_task_id: "task-1",
-      stats_tasks_done: 7,
-      stats_xp: 80,
       created_at: 10,
     });
     const packAgent = makeAgent({
@@ -61,8 +57,6 @@ describe("office pack display helpers", () => {
       sprite_number: 11,
       status: "idle",
       current_task_id: null,
-      stats_tasks_done: 0,
-      stats_xp: 0,
       created_at: 999,
     });
 
@@ -77,8 +71,6 @@ describe("office pack display helpers", () => {
     expect(scopedAgents[0]?.sprite_number).toBe(3);
     expect(scopedAgents[0]?.status).toBe("working");
     expect(scopedAgents[0]?.current_task_id).toBe("task-1");
-    expect(scopedAgents[0]?.stats_tasks_done).toBe(7);
-    expect(scopedAgents[0]?.stats_xp).toBe(80);
     expect(mergedAgents).toHaveLength(1);
   });
 

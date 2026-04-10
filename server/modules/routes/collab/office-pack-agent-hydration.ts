@@ -351,8 +351,8 @@ export function hydrateOfficePackAgentFromSettings(db: DbLike, agentId: string, 
           workflow_pack_key,
           acts_as_planning_leader,
           cli_provider, avatar_emoji, sprite_number, personality, status, current_task_id,
-          stats_tasks_done, stats_xp, created_at, cli_model, cli_reasoning_level
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, 0, 0, ?, ?, ?)
+          created_at, cli_model, cli_reasoning_level
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, ?, ?, ?)
       `,
       ).run(
         found.agent.id,
@@ -379,8 +379,8 @@ export function hydrateOfficePackAgentFromSettings(db: DbLike, agentId: string, 
           id, name, name_ko, name_ja, name_zh, department_id, role,
           acts_as_planning_leader,
           cli_provider, avatar_emoji, sprite_number, personality, status, current_task_id,
-          stats_tasks_done, stats_xp, created_at, cli_model, cli_reasoning_level
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, 0, 0, ?, ?, ?)
+          created_at, cli_model, cli_reasoning_level
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, ?, ?, ?)
       `,
       ).run(
         found.agent.id,
@@ -427,8 +427,8 @@ function upsertOfficePackProfileAgent(
           workflow_pack_key,
           acts_as_planning_leader,
           cli_provider, avatar_emoji, sprite_number, personality, status, current_task_id,
-          stats_tasks_done, stats_xp, created_at, cli_model, cli_reasoning_level
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, 0, 0, ?, ?, ?)
+          created_at, cli_model, cli_reasoning_level
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           name = excluded.name,
           name_ko = excluded.name_ko,
@@ -471,8 +471,8 @@ function upsertOfficePackProfileAgent(
           id, name, name_ko, name_ja, name_zh, department_id, role,
           acts_as_planning_leader,
           cli_provider, avatar_emoji, sprite_number, personality, status, current_task_id,
-          stats_tasks_done, stats_xp, created_at, cli_model, cli_reasoning_level
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, 0, 0, ?, ?, ?)
+          created_at, cli_model, cli_reasoning_level
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'idle', NULL, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           name = excluded.name,
           name_ko = excluded.name_ko,
