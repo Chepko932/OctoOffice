@@ -165,16 +165,18 @@ export function registerAgentSpawnRoute(
           }
         | undefined;
     }
-    if (!agent) return res.status(404).json({ error: "not_found" });
+    if (!agent) return res.status(404).json({ ok: false, error: "not_found" });
 
     const provider = agent.cli_provider || "claude";
     if (!["claude", "codex", "gemini", "opencode", "copilot", "antigravity", "api", "openclaw"].includes(provider)) {
-      return res.status(400).json({ error: "unsupported_provider", provider });
+      return res.status(400).json({ ok: false, error: "unsupported_provider", provider });
     }
 
     const taskId = agent.current_task_id;
     if (!taskId) {
-      return res.status(400).json({ error: "no_task_assigned", message: "Assign a task to this agent first." });
+      return res
+        .status(400)
+        .json({ ok: false, error: "no_task_assigned", message: "Assign a task to this agent first." });
     }
 
     const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId) as
@@ -191,7 +193,7 @@ export function registerAgentSpawnRoute(
         }
       | undefined;
     if (!task) {
-      return res.status(400).json({ error: "task_not_found" });
+      return res.status(400).json({ ok: false, error: "task_not_found" });
     }
     ensureVideoPreprodRemotionBestPracticesSkill({
       db: db as any,
@@ -210,10 +212,13 @@ export function registerAgentSpawnRoute(
         "error",
         "Execution blocked: no project path is set. Please assign a project path before spawning.",
       );
-      return res.status(400).json({
-        error: "project_path_required",
-        message: "No project path is configured for this task. Set a project path before spawning an agent.",
-      });
+      return res
+        .status(400)
+        .json({
+          ok: false,
+          error: "project_path_required",
+          message: "No project path is configured for this task. Set a project path before spawning an agent.",
+        });
     }
 
     let agentCwd: string;
@@ -229,10 +234,13 @@ export function registerAgentSpawnRoute(
           "error",
           `Execution blocked: isolated worktree creation failed for project path '${projectPath}'`,
         );
-        return res.status(409).json({
-          error: "worktree_required",
-          message: "Isolated worktree creation failed. Task execution was blocked to protect the project root.",
-        });
+        return res
+          .status(409)
+          .json({
+            ok: false,
+            error: "worktree_required",
+            message: "Isolated worktree creation failed. Task execution was blocked to protect the project root.",
+          });
       }
       agentCwd = worktreePath;
       appendTaskLog(

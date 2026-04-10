@@ -52,7 +52,7 @@ type RegisterDocsRoutesDeps = {
 function getProviderOr404(db: DbLike, res: any, providerId: string) {
   const provider = getDocsProviderById(db, providerId);
   if (!provider) {
-    res.status(404).json({ error: "provider_not_found" });
+    res.status(404).json({ ok: false, error: "provider_not_found" });
     return null;
   }
   return provider;
@@ -74,7 +74,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
   app.post("/api/knowledge/docs/providers", (req, res) => {
     try {
       const parsed = parseBody(DocsProviderCreateSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: parsed.error });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
       const body = parsed.data;
       const provider = createDocsProvider(db, nowMs, {
         name: String(body.name || "").trim() || "Obsidian Vault",
@@ -96,7 +96,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
 
     try {
       const parsed = parseBody(DocsProviderUpdateSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: parsed.error });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
       const body = parsed.data;
       const provider = updateDocsProvider(db, nowMs, providerId, body);
       res.json({ ok: true, provider });
@@ -108,7 +108,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
   app.delete("/api/knowledge/docs/providers/:id", (req, res) => {
     const providerId = String(req.params.id);
     const ok = deleteDocsProvider(db, providerId);
-    if (!ok) return res.status(404).json({ error: "provider_not_found" });
+    if (!ok) return res.status(404).json({ ok: false, error: "provider_not_found" });
     res.json({ ok: true });
   });
 
@@ -144,7 +144,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
 
     try {
       const parsed = parseBody(DocsBindingCreateSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: parsed.error });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
       const body = parsed.data;
       const binding = upsertDocsProviderBinding(db, nowMs, {
         providerId,
@@ -160,7 +160,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
   app.delete("/api/knowledge/docs/bindings/:bindingId", (req, res) => {
     const bindingId = String(req.params.bindingId);
     const ok = deleteDocsProviderBinding(db, bindingId);
-    if (!ok) return res.status(404).json({ error: "binding_not_found" });
+    if (!ok) return res.status(404).json({ ok: false, error: "binding_not_found" });
     res.json({ ok: true });
   });
 
@@ -185,7 +185,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     if (!provider) return;
 
     const notePath = String(req.query.path || req.query.target || "").trim();
-    if (!notePath) return res.status(400).json({ error: "path_required" });
+    if (!notePath) return res.status(400).json({ ok: false, error: "path_required" });
 
     try {
       const connector = createConnector(provider);
@@ -202,7 +202,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     if (!provider) return;
 
     const parsed = parseBody(DocsNoteWriteSchema, req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
     const body = parsed.data;
 
     try {
@@ -224,7 +224,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     if (!provider) return;
 
     const parsed = parseBody(DocsNoteCreateSchema, req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
     const body = parsed.data;
 
     try {
@@ -246,7 +246,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     if (!provider) return;
 
     const parsed = parseBody(DocsSearchSchema, req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
     const body = parsed.data;
 
     try {
@@ -268,7 +268,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     if (!provider) return;
 
     const target = String(req.query.target || req.query.path || "").trim();
-    if (!target) return res.status(400).json({ error: "target_required" });
+    if (!target) return res.status(400).json({ ok: false, error: "target_required" });
 
     try {
       const connector = createConnector(provider);
@@ -281,7 +281,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
 
   app.post("/api/knowledge/docs/wikilinks/format", (req, res) => {
     const parsed = parseBody(DocsWikilinkFormatSchema, req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error });
+    if (!parsed.success) return res.status(400).json({ ok: false, error: parsed.error });
     const body = parsed.data;
 
     const wikilink = toWikilink(body.target, body.alias);
@@ -300,7 +300,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     const task = db.prepare("SELECT id, project_id, project_path FROM tasks WHERE id = ?").get(taskId) as
       | { id: string; project_id: string | null; project_path: string | null }
       | undefined;
-    if (!task) return res.status(404).json({ error: "task_not_found" });
+    if (!task) return res.status(404).json({ ok: false, error: "task_not_found" });
 
     const providers = resolveTaskDocsProviders(db, task);
     res.json({ ok: true, providers });
@@ -311,7 +311,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
     const task = db.prepare("SELECT id, project_id, project_path, title FROM tasks WHERE id = ?").get(taskId) as
       | { id: string; project_id: string | null; project_path: string | null; title: string }
       | undefined;
-    if (!task) return res.status(404).json({ error: "task_not_found" });
+    if (!task) return res.status(404).json({ ok: false, error: "task_not_found" });
 
     const syncResult = syncTaskDocsBackToVault({
       db,
@@ -332,7 +332,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
   app.get("/api/knowledge/docs/providers/:id/raw", (req, res) => {
     const providerId = String(req.params.id);
     const row = db.prepare("SELECT * FROM docs_providers WHERE id = ?").get(providerId) as DocsProviderRow | undefined;
-    if (!row) return res.status(404).json({ error: "provider_not_found" });
+    if (!row) return res.status(404).json({ ok: false, error: "provider_not_found" });
     res.json({ ok: true, provider: toDocsProviderView(row) });
   });
 }

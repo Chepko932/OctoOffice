@@ -126,7 +126,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
 
   app.get("/api/departments", (req, res) => {
     const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key);
-    if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+    if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
     const includeSeed = parseIncludeSeedParam(req.query?.include_seed);
     const departments = listScopedDepartments(resolved.packKey, includeSeed);
     res.json({ departments });
@@ -134,12 +134,12 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
 
   app.get("/api/departments/:id", (req, res) => {
     const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key);
-    if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+    if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
     const id = String(req.params.id);
     const includeSeed = parseIncludeSeedParam(req.query?.include_seed);
     const seedFilterClause = includeSeed ? "" : " AND id NOT LIKE '%-seed-%'";
     const department = getDepartmentForPack(db as any, resolved.packKey, id);
-    if (!department) return res.status(404).json({ error: "not_found" });
+    if (!department) return res.status(404).json({ ok: false, error: "not_found" });
 
     const agents =
       resolved.packKey === DEFAULT_WORKFLOW_PACK_KEY
@@ -159,18 +159,18 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
   app.post("/api/departments", (req, res) => {
     try {
       const parsed = parseBody(CreateDepartmentSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: "invalid_payload" });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: "invalid_payload" });
       const body = parsed.data;
 
       const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key, body.workflow_pack_key);
-      if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+      if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
       const packKey = resolved.packKey;
 
       const id = normalizeTextField(body.id);
       const name = normalizeTextField(body.name);
-      if (!id || !name) return res.status(400).json({ error: "id_and_name_required" });
+      if (!id || !name) return res.status(400).json({ ok: false, error: "id_and_name_required" });
       if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(id)) {
-        return res.status(400).json({ error: "invalid_department_id" });
+        return res.status(400).json({ ok: false, error: "invalid_department_id" });
       }
 
       const existing =
@@ -181,7 +181,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
                 "SELECT department_id AS id FROM office_pack_departments WHERE workflow_pack_key = ? AND department_id = ?",
               )
               .get(packKey, id);
-      if (existing) return res.status(409).json({ error: "department_id_exists" });
+      if (existing) return res.status(409).json({ ok: false, error: "department_id_exists" });
 
       const nameKo = normalizeTextField(body.name_ko) ?? "";
       const nameJa = normalizeTextField(body.name_ja) ?? "";
@@ -229,28 +229,28 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
           msg.includes("departments.sort_order") ||
           msg.includes("idx_office_pack_departments_pack_sort")
         ) {
-          return res.status(409).json({ error: "sort_order_conflict" });
+          return res.status(409).json({ ok: false, error: "sort_order_conflict" });
         }
         throw err;
       }
 
       const dept = getDepartmentForPack(db as any, packKey, id);
       broadcast("departments_changed", { workflow_pack_key: packKey });
-      res.status(201).json({ department: dept });
+      res.status(201).json({ ok: false, department: dept });
     } catch (err) {
       log.error({ err }, "POST failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error" });
     }
   });
 
   app.patch("/api/departments/:id", (req, res, next) => {
     try {
       const parsed = parseBody(UpdateDepartmentSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: "invalid_payload" });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: "invalid_payload" });
       const body = parsed.data;
 
       const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key, body.workflow_pack_key);
-      if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+      if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
       const packKey = resolved.packKey;
       const id = String(req.params.id);
       if (id === "reorder") return next();
@@ -260,13 +260,13 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
           : db
               .prepare("SELECT * FROM office_pack_departments WHERE workflow_pack_key = ? AND department_id = ?")
               .get(packKey, id);
-      if (!existing) return res.status(404).json({ error: "not_found" });
+      if (!existing) return res.status(404).json({ ok: false, error: "not_found" });
 
       let nextSortOrder: number | undefined;
       if ("sort_order" in body && body.sort_order !== undefined) {
         const sortVal = Number(body.sort_order);
         if (!Number.isInteger(sortVal) || sortVal < 0) {
-          return res.status(400).json({ error: "invalid_sort_order" });
+          return res.status(400).json({ ok: false, error: "invalid_sort_order" });
         }
         nextSortOrder = sortVal;
         const conflict =
@@ -278,7 +278,9 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
                 )
                 .get(packKey, nextSortOrder, id);
         if (conflict) {
-          return res.status(409).json({ error: "sort_order_conflict", conflicting_id: (conflict as any).id });
+          return res
+            .status(409)
+            .json({ ok: false, error: "sort_order_conflict", conflicting_id: (conflict as any).id });
         }
       }
 
@@ -287,7 +289,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
 
       if ("name" in body && body.name !== undefined) {
         const value = normalizeTextField(body.name);
-        if (!value) return res.status(400).json({ error: "invalid_name" });
+        if (!value) return res.status(400).json({ ok: false, error: "invalid_name" });
         sets.push("name = ?");
         vals.push(value);
       }
@@ -305,14 +307,14 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
       }
       if ("icon" in body && body.icon !== undefined) {
         const value = normalizeTextField(body.icon);
-        if (!value) return res.status(400).json({ error: "invalid_icon" });
+        if (!value) return res.status(400).json({ ok: false, error: "invalid_icon" });
         sets.push("icon = ?");
         vals.push(value);
       }
       if ("color" in body && body.color !== undefined) {
         const value = normalizeTextField(body.color);
         if (!value || !/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) {
-          return res.status(400).json({ error: "invalid_color" });
+          return res.status(400).json({ ok: false, error: "invalid_color" });
         }
         sets.push("color = ?");
         vals.push(value);
@@ -340,7 +342,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
         vals.push(nextSortOrder);
       }
 
-      if (sets.length === 0) return res.status(400).json({ error: "no_fields" });
+      if (sets.length === 0) return res.status(400).json({ ok: false, error: "no_fields" });
       vals.push(id);
       try {
         if (packKey === DEFAULT_WORKFLOW_PACK_KEY) {
@@ -357,7 +359,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
           msg.includes("departments.sort_order") ||
           msg.includes("idx_office_pack_departments_pack_sort")
         ) {
-          return res.status(409).json({ error: "sort_order_conflict" });
+          return res.status(409).json({ ok: false, error: "sort_order_conflict" });
         }
         throw err;
       }
@@ -367,7 +369,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
       res.json({ department: dept });
     } catch (err) {
       log.error({ err }, "PATCH failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error" });
     }
   });
 
@@ -376,7 +378,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
       const deleteParsed = parseBody(DeleteDepartmentSchema, req.body);
       const deleteBody = deleteParsed.success ? deleteParsed.data : {};
       const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key, deleteBody.workflow_pack_key);
-      if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+      if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
       const packKey = resolved.packKey;
       const id = String(req.params.id);
       const existing =
@@ -387,9 +389,9 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
                 "SELECT department_id AS id FROM office_pack_departments WHERE workflow_pack_key = ? AND department_id = ?",
               )
               .get(packKey, id);
-      if (!existing) return res.status(404).json({ error: "not_found" });
+      if (!existing) return res.status(404).json({ ok: false, error: "not_found" });
       if (packKey === DEFAULT_WORKFLOW_PACK_KEY && PROTECTED_DEPARTMENT_IDS.has(id)) {
-        return res.status(403).json({ error: "department_protected" });
+        return res.status(403).json({ ok: false, error: "department_protected" });
       }
 
       const agentCount =
@@ -408,7 +410,8 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
                 )
                 .get(...(hasAgentWorkflowPackColumn ? [id, packKey] : [id])) as any
             )?.c ?? 0);
-      if (agentCount > 0) return res.status(409).json({ error: "department_has_agents", agent_count: agentCount });
+      if (agentCount > 0)
+        return res.status(409).json({ ok: false, error: "department_has_agents", agent_count: agentCount });
       const taskCount =
         packKey === DEFAULT_WORKFLOW_PACK_KEY
           ? ((
@@ -425,7 +428,8 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
                 )
                 .get(id, packKey) as any
             )?.c ?? 0);
-      if (taskCount > 0) return res.status(409).json({ error: "department_has_tasks", task_count: taskCount });
+      if (taskCount > 0)
+        return res.status(409).json({ ok: false, error: "department_has_tasks", task_count: taskCount });
 
       if (packKey === DEFAULT_WORKFLOW_PACK_KEY) {
         db.prepare("DELETE FROM departments WHERE id = ?").run(id);
@@ -439,18 +443,18 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
       res.json({ ok: true });
     } catch (err) {
       log.error({ err }, "DELETE failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error" });
     }
   });
 
   app.patch("/api/departments/reorder", (req, res) => {
     try {
       const parsed = parseBody(ReorderDepartmentsSchema, req.body);
-      if (!parsed.success) return res.status(400).json({ error: "orders_array_required" });
+      if (!parsed.success) return res.status(400).json({ ok: false, error: "orders_array_required" });
       const body = parsed.data;
 
       const resolved = resolveRequestedPackKey(req.query?.workflow_pack_key, body.workflow_pack_key);
-      if (resolved.invalid) return res.status(400).json({ error: "invalid_workflow_pack_key" });
+      if (resolved.invalid) return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
       const packKey = resolved.packKey;
       const orders = body.orders;
 
@@ -488,7 +492,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
       res.json({ ok: true });
     } catch (err) {
       log.error({ err }, "PATCH reorder failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error" });
     }
   });
 }

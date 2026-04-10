@@ -85,10 +85,10 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
 
   app.get("/api/ops/servers/:id", (req, res) => {
     const id = normalizeTextField(req.params.id);
-    if (!id) return res.status(400).json({ error: "invalid_id" });
+    if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
 
     const server = db.prepare("SELECT * FROM servers WHERE id = ?").get(id);
-    if (!server) return res.status(404).json({ error: "server_not_found" });
+    if (!server) return res.status(404).json({ ok: false, error: "server_not_found" });
 
     const allocations = db
       .prepare(
@@ -111,11 +111,13 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     const body = (req.body ?? {}) as Record<string, unknown>;
     const name = normalizeTextField(body.name);
     const type = normalizeServerType(body.type);
-    if (!name || !type) return res.status(400).json({ error: "invalid_payload" });
+    if (!name || !type) return res.status(400).json({ ok: false, error: "invalid_payload" });
 
     const endpointUrl = normalizeTextField(body.endpoint_url) || null;
     if (endpointUrl && isBlockedSsrfTarget(endpointUrl, { allowLocal: true })) {
-      return res.status(400).json({ error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      return res
+        .status(400)
+        .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
     const departmentId = normalizeTextField(body.department_id) || "dev";
     const maxConcurrentRaw = Number(body.max_concurrent_jobs);
@@ -175,16 +177,16 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
 
     const server = db.prepare("SELECT * FROM servers WHERE id = ?").get(id);
     broadcast("server_update", { action: "created", server });
-    res.status(201).json({ ok: true, server });
+    res.status(201).json({ ok: false, ok: true, server });
   });
 
   app.patch("/api/ops/servers/:id", (req, res) => {
     const id = normalizeTextField(req.params.id);
-    if (!id) return res.status(400).json({ error: "invalid_id" });
+    if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
     const existing = db.prepare("SELECT * FROM servers WHERE id = ?").get(id) as
       | { current_jobs?: number; max_concurrent_jobs?: number; status?: string }
       | undefined;
-    if (!existing) return res.status(404).json({ error: "server_not_found" });
+    if (!existing) return res.status(404).json({ ok: false, error: "server_not_found" });
 
     const body = (req.body ?? {}) as Record<string, unknown>;
     const setParts: string[] = [];
@@ -196,7 +198,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     }
     if (body.type != null) {
       const type = normalizeServerType(body.type);
-      if (!type) return res.status(400).json({ error: "invalid_server_type" });
+      if (!type) return res.status(400).json({ ok: false, error: "invalid_server_type" });
       setParts.push("type = ?");
       values.push(type);
     }
@@ -204,7 +206,9 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
       if (typeof body.endpoint_url === "string") {
         const candidateUrl = normalizeTextField(body.endpoint_url) || "";
         if (candidateUrl && isBlockedSsrfTarget(candidateUrl, { allowLocal: true })) {
-          return res.status(400).json({ error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+          return res
+            .status(400)
+            .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
         }
       }
       setParts.push("endpoint_url = ?");
@@ -257,7 +261,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     if (body.status != null) {
       const status = String(body.status).trim().toLowerCase();
       if (!["online", "offline", "busy", "idle"].includes(status)) {
-        return res.status(400).json({ error: "invalid_status" });
+        return res.status(400).json({ ok: false, error: "invalid_status" });
       }
       setParts.push("status = ?");
       values.push(status);
@@ -266,7 +270,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     setParts.push("updated_at = ?");
     values.push(nowMs());
     values.push(id);
-    if (setParts.length <= 1) return res.status(400).json({ error: "empty_patch" });
+    if (setParts.length <= 1) return res.status(400).json({ ok: false, error: "empty_patch" });
 
     db.prepare(`UPDATE servers SET ${setParts.join(", ")} WHERE id = ?`).run(...values);
     const updated = db.prepare("SELECT * FROM servers WHERE id = ?").get(id);
@@ -276,10 +280,10 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
 
   app.delete("/api/ops/servers/:id", (req, res) => {
     const id = normalizeTextField(req.params.id);
-    if (!id) return res.status(400).json({ error: "invalid_id" });
+    if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
 
     const existing = db.prepare("SELECT id FROM servers WHERE id = ?").get(id);
-    if (!existing) return res.status(404).json({ error: "server_not_found" });
+    if (!existing) return res.status(404).json({ ok: false, error: "server_not_found" });
     db.prepare("DELETE FROM servers WHERE id = ?").run(id);
     broadcast("server_update", { action: "deleted", server_id: id });
     res.json({ ok: true });
@@ -301,7 +305,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
   app.post("/api/ops/servers/:id/health-check", async (req, res) => {
     try {
       const id = normalizeTextField(req.params.id);
-      if (!id) return res.status(400).json({ error: "invalid_id" });
+      if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
       const results = await runServerHealthChecks(db as any, nowMs(), { serverIds: [id] });
       const server = db.prepare("SELECT * FROM servers WHERE id = ?").get(id);
       broadcast("server_update", { action: "health_checked_single", server });
@@ -315,7 +319,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     const body = (req.body ?? {}) as Record<string, unknown>;
     const taskId = normalizeTextField(body.task_id);
     const agentId = normalizeTextField(body.agent_id) || null;
-    if (!taskId) return res.status(400).json({ error: "task_id_required" });
+    if (!taskId) return res.status(400).json({ ok: false, error: "task_id_required" });
 
     const requestedServerType = inferRequestedServerType({
       explicitType: body.requested_server_type,
@@ -339,7 +343,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
     const body = (req.body ?? {}) as Record<string, unknown>;
     const taskId = normalizeTextField(body.task_id);
     const agentId = normalizeTextField(body.agent_id) || null;
-    if (!taskId) return res.status(400).json({ error: "task_id_required" });
+    if (!taskId) return res.status(400).json({ ok: false, error: "task_id_required" });
 
     const result = releaseServerAccess(db as any, {
       nowMs: nowMs(),

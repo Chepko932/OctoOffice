@@ -111,7 +111,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
 
   app.get("/api/github/repos", async (req, res) => {
     const token = getGitHubAccessToken();
-    if (!token) return res.status(401).json({ error: "github_not_connected" });
+    if (!token) return res.status(401).json({ ok: false, error: "github_not_connected" });
     const q = String(req.query.q || "").trim();
     const page = Math.max(1, parseInt(String(req.query.page || "1"), 10));
     const perPage = Math.min(50, Math.max(1, parseInt(String(req.query.per_page || "30"), 10)));
@@ -151,14 +151,16 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
         })),
       });
     } catch (err) {
-      res.status(502).json({ error: "github_fetch_failed", message: err instanceof Error ? err.message : String(err) });
+      res
+        .status(502)
+        .json({ ok: false, error: "github_fetch_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
   app.get("/api/github/repos/:owner/:repo/branches", async (req, res) => {
     const pat = typeof req.headers["x-github-pat"] === "string" ? req.headers["x-github-pat"].trim() : null;
     const token = pat || getGitHubAccessToken();
-    if (!token) return res.status(401).json({ error: "github_not_connected" });
+    if (!token) return res.status(401).json({ ok: false, error: "github_not_connected" });
     const { owner, repo } = req.params;
     const authHeader = pat ? `token ${token}` : `Bearer ${token}`;
     try {
@@ -175,13 +177,16 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
       );
       if (!resp.ok) {
         if (resp.status === 404) {
-          return res.status(404).json({
-            error: "repo_not_found",
-            message: `Repository ${owner}/${repo} not found or not accessible with current token`,
-          });
+          return res
+            .status(404)
+            .json({
+              ok: false,
+              error: "repo_not_found",
+              message: `Repository ${owner}/${repo} not found or not accessible with current token`,
+            });
         }
         if (resp.status === 401) {
-          return res.status(401).json({ error: "token_invalid", message: "Token is invalid or expired" });
+          return res.status(401).json({ ok: false, error: "token_invalid", message: "Token is invalid or expired" });
         }
         return res.status(resp.status).json({ error: "github_api_error", status: resp.status });
       }
@@ -207,16 +212,18 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
         default_branch: repoData?.default_branch ?? null,
       });
     } catch (err) {
-      res.status(502).json({ error: "github_fetch_failed", message: err instanceof Error ? err.message : String(err) });
+      res
+        .status(502)
+        .json({ ok: false, error: "github_fetch_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
   app.post("/api/github/clone", (req, res) => {
     const pat = typeof req.headers["x-github-pat"] === "string" ? req.headers["x-github-pat"].trim() : null;
     const token = pat || getGitHubAccessToken();
-    if (!token) return res.status(401).json({ error: "github_not_connected" });
+    if (!token) return res.status(401).json({ ok: false, error: "github_not_connected" });
     const { owner, repo, branch, target_path } = req.body ?? {};
-    if (!owner || !repo) return res.status(400).json({ error: "owner_and_repo_required" });
+    if (!owner || !repo) return res.status(400).json({ ok: false, error: "owner_and_repo_required" });
 
     const repoFullName = `${owner}/${repo}`;
     const defaultTarget = path.join(os.homedir(), "Projects", repo);
@@ -305,7 +312,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
 
   app.get("/api/github/clone/:cloneId", (req, res) => {
     const entry = activeClones.get(req.params.cloneId);
-    if (!entry) return res.status(404).json({ error: "clone_not_found" });
+    if (!entry) return res.status(404).json({ ok: false, error: "clone_not_found" });
     res.json({ clone_id: req.params.cloneId, ...entry });
   });
 
@@ -349,7 +356,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     const project = db.prepare("SELECT id, project_path FROM projects WHERE id = ?").get(req.params.id) as
       | { id: string; project_path: string }
       | undefined;
-    if (!project) return res.status(404).json({ error: "project_not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "project_not_found" });
     try {
       const branchRaw = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
         cwd: project.project_path,
@@ -381,7 +388,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     const project = db.prepare("SELECT id, project_path FROM projects WHERE id = ?").get(req.params.id) as
       | { id: string; project_path: string }
       | undefined;
-    if (!project) return res.status(404).json({ error: "project_not_found" });
+    if (!project) return res.status(404).json({ ok: false, error: "project_not_found" });
     try {
       const raw = execFileSync("git", ["branch", "-a", "--no-color"], {
         cwd: project.project_path,
@@ -396,7 +403,9 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
       const branches = lines.map((l: string) => l.replace(/^\*\s+/, ""));
       res.json({ branches, current_branch: current });
     } catch (err) {
-      res.status(500).json({ error: "git_branch_failed", message: err instanceof Error ? err.message : String(err) });
+      res
+        .status(500)
+        .json({ ok: false, error: "git_branch_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 }

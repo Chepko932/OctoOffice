@@ -1,8 +1,17 @@
+import { z } from "zod/v4";
 import { requireAuth } from "../../../security/auth.ts";
 import { isBlockedSsrfTarget } from "../../../security/ssrf.ts";
 import type { RuntimeContext } from "../../../types/runtime-context.ts";
 
 const BINDINGS_SETTING_KEY = "connector_capability_bindings";
+
+const UpdateBindingsSchema = z.object({
+  bindings: z.record(z.string(), z.unknown()),
+});
+
+const TestConnectorSchema = z.object({
+  config: z.record(z.string(), z.unknown()).optional().default({}),
+});
 
 export function registerConnectorRoutes(ctx: RuntimeContext): void {
   const { app, db } = ctx;
@@ -50,12 +59,13 @@ export function registerConnectorRoutes(ctx: RuntimeContext): void {
 
   // ---- UPDATE BINDINGS ----
   app.put("/api/ops/connector-bindings", (req, res) => {
-    const body = req.body ?? {};
-    const bindings = body.bindings;
-
-    if (typeof bindings !== "object" || bindings === null || Array.isArray(bindings)) {
-      return res.status(400).json({ error: "bindings must be a plain object" });
+    const parseResult = UpdateBindingsSchema.safeParse(req.body ?? {});
+    if (!parseResult.success) {
+      return res
+        .status(400)
+        .json({ ok: false, error: "validation_failed", message: "bindings must be a plain object" });
     }
+    const bindings = parseResult.data.bindings;
 
     const serialized = JSON.stringify(bindings);
     const existing = db.prepare("SELECT key FROM settings WHERE key = ?").get(BINDINGS_SETTING_KEY);
@@ -90,21 +100,32 @@ export function registerConnectorRoutes(ctx: RuntimeContext): void {
   // ---- TEST CONNECTOR ----
   app.post("/api/ops/connectors/:name/test", async (req, res) => {
     const { name } = req.params;
-    const config = (req.body?.config ?? {}) as Record<string, unknown>;
+    const parsed = TestConnectorSchema.safeParse(req.body ?? {});
+    const config = parsed.success ? parsed.data.config : ({} as Record<string, unknown>);
 
     if (!connectorRegistry) {
-      return res.status(503).json({ ok: false, message: "Connector registry not available" });
+      return res
+        .status(503)
+        .json({ ok: false, error: "connector_registry_unavailable", message: "Connector registry not available" });
     }
 
     const connector = connectorRegistry.getConnector(name);
     if (!connector) {
-      return res.status(404).json({ ok: false, message: `Connector "${name}" not found` });
+      return res
+        .status(404)
+        .json({ ok: false, error: "connector_not_found", message: `Connector "${name}" not found` });
     }
 
     try {
       const serverUrl = typeof config.serverUrl === "string" ? config.serverUrl : "";
       if (serverUrl && isBlockedSsrfTarget(serverUrl, { allowLocal: true })) {
-        return res.status(400).json({ ok: false, message: "URL targets a blocked address range (SSRF protection)" });
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "blocked_ssrf_target",
+            message: "URL targets a blocked address range (SSRF protection)",
+          });
       }
       const result = await connector.testConnection(config);
       res.json(result);

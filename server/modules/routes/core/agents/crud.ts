@@ -358,7 +358,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         )
         .get(id);
     }
-    if (!agent) return res.status(404).json({ error: "not_found" });
+    if (!agent) return res.status(404).json({ ok: false, error: "not_found", message: "Agent not found" });
     const [enrichedAgent] = attachAllowedServerIds([agent as Record<string, unknown>]);
 
     const recentTasks = db
@@ -375,21 +375,26 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       const name_ko = typeof body.name_ko === "string" ? body.name_ko.trim() : "";
       const name_ja = typeof body.name_ja === "string" ? body.name_ja.trim() : "";
       const name_zh = typeof body.name_zh === "string" ? body.name_zh.trim() : "";
-      if (!name) return res.status(400).json({ error: "name_required" });
+      if (!name) return res.status(400).json({ ok: false, error: "name_required", message: "Agent name is required" });
       const requestedPackKey = parseWorkflowPackKey(body.workflow_pack_key);
       if (body.workflow_pack_key !== undefined && body.workflow_pack_key !== null && !requestedPackKey) {
-        return res.status(400).json({ error: "invalid_workflow_pack_key" });
+        return res
+          .status(400)
+          .json({ ok: false, error: "invalid_workflow_pack_key", message: "Invalid workflow pack key" });
       }
       const activePackKey = readActiveOfficeWorkflowPackKey();
       const workflowPackKey = requestedPackKey ?? activePackKey;
 
       if (body.department_id !== undefined && body.department_id !== null && typeof body.department_id !== "string") {
-        return res.status(400).json({ error: "invalid_department_id" });
+        return res
+          .status(400)
+          .json({ ok: false, error: "invalid_department_id", message: "Department ID must be a string" });
       }
       const department_id = typeof body.department_id === "string" ? body.department_id.trim() || null : null;
       if (department_id) {
         const deptExists = getDepartmentForPack(db as any, workflowPackKey, department_id);
-        if (!deptExists) return res.status(400).json({ error: "department_not_found" });
+        if (!deptExists)
+          return res.status(400).json({ ok: false, error: "department_not_found", message: "Department not found" });
       }
 
       const role =
@@ -414,7 +419,9 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
           : null;
       const allowedServerIds = normalizeAllowedServerIds(body.allowed_server_ids);
       if (!validateServerIdsExist(allowedServerIds)) {
-        return res.status(400).json({ error: "invalid_allowed_server_ids" });
+        return res
+          .status(400)
+          .json({ ok: false, error: "invalid_allowed_server_ids", message: "One or more server IDs are invalid" });
       }
 
       const id = randomUUID();
@@ -463,7 +470,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       } catch (err: unknown) {
         const msg = toErrorMessage(err);
         if (msg.includes("FOREIGN KEY constraint failed")) {
-          return res.status(400).json({ error: "department_not_found" });
+          return res.status(400).json({ ok: false, error: "department_not_found", message: "Department not found" });
         }
         throw err;
       }
@@ -500,10 +507,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       }
       const [enrichedCreated] = attachAllowedServerIds([created as Record<string, unknown>]);
       broadcast("agent_created", enrichedCreated);
-      res.status(201).json({ ok: true, agent: enrichedCreated });
+      res.status(201).json({ ok: false, ok: true, agent: enrichedCreated });
     } catch (err) {
       log.error({ err }, "POST failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error", message: "Failed to create agent" });
     }
   });
 
@@ -511,8 +518,15 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     try {
       const id = String(req.params.id);
       const existing = db.prepare("SELECT * FROM agents WHERE id = ?").get(id) as Record<string, unknown> | undefined;
-      if (!existing) return res.status(404).json({ error: "not_found" });
-      if (existing.status === "working") return res.status(400).json({ error: "cannot_delete_working_agent" });
+      if (!existing) return res.status(404).json({ ok: false, error: "not_found", message: "Agent not found" });
+      if (existing.status === "working")
+        return res
+          .status(400)
+          .json({
+            ok: false,
+            error: "cannot_delete_working_agent",
+            message: "Cannot delete an agent that is currently working",
+          });
 
       runInTransaction(() => {
         db.prepare("UPDATE tasks SET assigned_agent_id = NULL WHERE assigned_agent_id = ?").run(id);
@@ -535,14 +549,14 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       res.json({ ok: true, id });
     } catch (err) {
       log.error({ err }, "DELETE failed");
-      res.status(500).json({ error: "internal_error" });
+      res.status(500).json({ ok: false, error: "internal_error", message: "Failed to delete agent" });
     }
   });
 
   app.patch("/api/agents/:id", (req, res) => {
     const id = String(req.params.id);
     const existing = db.prepare("SELECT * FROM agents WHERE id = ?").get(id) as Record<string, unknown> | undefined;
-    if (!existing) return res.status(404).json({ error: "not_found" });
+    if (!existing) return res.status(404).json({ ok: false, error: "not_found", message: "Agent not found" });
 
     const body = (req.body ?? {}) as Record<string, unknown>;
     const nextProviderRaw = ("cli_provider" in body ? body.cli_provider : existing.cli_provider) as
@@ -578,20 +592,20 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         body.oauth_account_id = null;
       }
       if (body.oauth_account_id !== null && typeof body.oauth_account_id !== "string") {
-        return res.status(400).json({ error: "invalid_oauth_account_id" });
+        return res.status(400).json({ ok: false, error: "invalid_oauth_account_id" });
       }
       if (body.oauth_account_id && !nextOAuthProvider) {
-        return res.status(400).json({ error: "oauth_account_requires_oauth_provider" });
+        return res.status(400).json({ ok: false, error: "oauth_account_requires_oauth_provider" });
       }
       if (body.oauth_account_id && nextOAuthProvider) {
         const oauthAccount = db
           .prepare("SELECT id, status FROM oauth_accounts WHERE id = ? AND provider = ?")
           .get(body.oauth_account_id, nextOAuthProvider) as { id: string; status: "active" | "disabled" } | undefined;
         if (!oauthAccount) {
-          return res.status(400).json({ error: "oauth_account_not_found_for_provider" });
+          return res.status(400).json({ ok: false, error: "oauth_account_not_found_for_provider" });
         }
         if (oauthAccount.status !== "active") {
-          return res.status(400).json({ error: "oauth_account_disabled" });
+          return res.status(400).json({ ok: false, error: "oauth_account_disabled" });
         }
       }
     }
@@ -601,10 +615,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         body.cli_model = null;
       }
       if (body.cli_model !== null && typeof body.cli_model !== "string") {
-        return res.status(400).json({ error: "invalid_cli_model" });
+        return res.status(400).json({ ok: false, error: "invalid_cli_model" });
       }
       if (body.cli_model && !supportsCliModelOverride) {
-        return res.status(400).json({ error: "cli_model_requires_cli_provider" });
+        return res.status(400).json({ ok: false, error: "cli_model_requires_cli_provider" });
       }
     }
 
@@ -613,10 +627,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         body.cli_reasoning_level = null;
       }
       if (body.cli_reasoning_level !== null && typeof body.cli_reasoning_level !== "string") {
-        return res.status(400).json({ error: "invalid_cli_reasoning_level" });
+        return res.status(400).json({ ok: false, error: "invalid_cli_reasoning_level" });
       }
       if (body.cli_reasoning_level && !supportsCliReasoningOverride) {
-        return res.status(400).json({ error: "cli_reasoning_requires_codex_provider" });
+        return res.status(400).json({ ok: false, error: "cli_reasoning_requires_codex_provider" });
       }
     }
 
@@ -625,10 +639,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         body.cli_profile = null;
       }
       if (body.cli_profile !== null && typeof body.cli_profile !== "string") {
-        return res.status(400).json({ error: "invalid_cli_profile" });
+        return res.status(400).json({ ok: false, error: "invalid_cli_profile" });
       }
       if (body.cli_profile && nextProvider !== "openclaw") {
-        return res.status(400).json({ error: "cli_profile_requires_openclaw_provider" });
+        return res.status(400).json({ ok: false, error: "cli_profile_requires_openclaw_provider" });
       }
     }
     // Clear cli_profile when switching away from openclaw
@@ -643,14 +657,14 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       } else if (raw === false || raw === 0 || raw === "0" || raw === null || raw === "" || raw === undefined) {
         body.acts_as_planning_leader = 0;
       } else {
-        return res.status(400).json({ error: "invalid_acts_as_planning_leader" });
+        return res.status(400).json({ ok: false, error: "invalid_acts_as_planning_leader" });
       }
     }
 
     const requestedPackKey = parseWorkflowPackKey(body.workflow_pack_key);
     if ("workflow_pack_key" in body) {
       if (!requestedPackKey) {
-        return res.status(400).json({ error: "invalid_workflow_pack_key" });
+        return res.status(400).json({ ok: false, error: "invalid_workflow_pack_key" });
       }
       body.workflow_pack_key = requestedPackKey;
     }
@@ -661,14 +675,14 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       if (body.department_id === "" || body.department_id === undefined) {
         body.department_id = null;
       } else if (body.department_id !== null && typeof body.department_id !== "string") {
-        return res.status(400).json({ error: "invalid_department_id" });
+        return res.status(400).json({ ok: false, error: "invalid_department_id" });
       } else if (typeof body.department_id === "string") {
         const normalizedDepartmentId = body.department_id.trim();
         if (!normalizedDepartmentId) {
           body.department_id = null;
         } else {
           const deptExists = getDepartmentForPack(db as any, officePackKey, normalizedDepartmentId);
-          if (!deptExists) return res.status(400).json({ error: "department_not_found" });
+          if (!deptExists) return res.status(400).json({ ok: false, error: "department_not_found" });
           body.department_id = normalizedDepartmentId;
         }
       }
@@ -676,7 +690,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     const hasAllowedServerIdsUpdate = "allowed_server_ids" in body;
     const allowedServerIds = hasAllowedServerIdsUpdate ? normalizeAllowedServerIds(body.allowed_server_ids) : [];
     if (hasAllowedServerIdsUpdate && !validateServerIdsExist(allowedServerIds)) {
-      return res.status(400).json({ error: "invalid_allowed_server_ids" });
+      return res.status(400).json({ ok: false, error: "invalid_allowed_server_ids" });
     }
 
     const allowedFields = [
@@ -748,6 +762,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
 
         if (conflictLeader && !forcePlanningLeadOverride) {
           return res.status(409).json({
+            ok: false,
             error: "planning_leader_exists",
             pack_key: officePackKey,
             existing_leader: {
@@ -760,10 +775,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       } catch (err: unknown) {
         const message = toErrorMessage(err);
         if (message.includes("no such column: acts_as_planning_leader")) {
-          return res.status(400).json({ error: "planning_leader_flag_not_available" });
+          return res.status(400).json({ ok: false, error: "planning_leader_flag_not_available" });
         }
         log.error({ err }, "planning leader conflict check failed");
-        return res.status(500).json({ error: "internal_error" });
+        return res.status(500).json({ ok: false, error: "internal_error" });
       }
     }
 
@@ -778,7 +793,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     }
 
     if (updates.length === 0 && !hasAllowedServerIdsUpdate) {
-      return res.status(400).json({ error: "no_fields_to_update" });
+      return res.status(400).json({ ok: false, error: "no_fields_to_update" });
     }
 
     try {
@@ -831,10 +846,10 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     } catch (err: unknown) {
       const message = toErrorMessage(err);
       if (message.includes("no such column: acts_as_planning_leader")) {
-        return res.status(400).json({ error: "planning_leader_flag_not_available" });
+        return res.status(400).json({ ok: false, error: "planning_leader_flag_not_available" });
       }
       log.error({ err }, "planning leader update failed");
-      return res.status(500).json({ error: "internal_error" });
+      return res.status(500).json({ ok: false, error: "internal_error" });
     }
 
     const updated = db.prepare("SELECT * FROM agents WHERE id = ?").get(id);

@@ -307,7 +307,7 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
       res.json({ models: merged });
     } catch (err) {
       console.error("[models] model_fetch_failed:", err);
-      res.status(500).json({ error: "model_fetch_failed" });
+      res.status(500).json({ ok: false, error: "model_fetch_failed", message: "Failed to fetch models" });
     }
   });
 }
