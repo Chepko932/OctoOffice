@@ -16,7 +16,7 @@ import {
 const minimalPhase = {
   id: "my_phase",
   department: "dev",
-  guidance: "Do the thing",
+  guidance: "guidance/my_phase.{lang}.md",
 };
 
 const minimalPack = {
@@ -149,6 +149,16 @@ describe("PhaseSchema", () => {
     expect(PhaseSchema.safeParse(invalid).success).toBe(false);
   });
 
+  it("rejects guidance without {lang} placeholder", () => {
+    const invalid = { ...minimalPhase, guidance: "guidance/phase.en.md" };
+    expect(PhaseSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("accepts guidance with {lang} placeholder", () => {
+    const valid = { ...minimalPhase, guidance: "guidance/phase.{lang}.md" };
+    expect(PhaseSchema.safeParse(valid).success).toBe(true);
+  });
+
   it("accepts phase with capability and capability_mode", () => {
     const valid = { ...minimalPhase, capability: "web_search", capability_mode: "server" as const };
     expect(PhaseSchema.safeParse(valid).success).toBe(true);
@@ -163,7 +173,7 @@ describe("PhaseSchema", () => {
     const complex = {
       id: "crawl_phase",
       department: "dev",
-      guidance: "Crawl the web",
+      guidance: "guidance/crawl_phase.{lang}.md",
       capability: "web_search",
       capability_mode: "agent" as const,
       gate: "auto" as const,
@@ -181,7 +191,7 @@ describe("PhaseSchema", () => {
     const phase = {
       id: "planning",
       department: "planning",
-      guidance: "guidance/planning.en.md",
+      guidance: "guidance/planning.{lang}.md",
       node_type: "planning_meeting",
       node_config: { max_rounds: 4, require_approval: false },
       inputs: [],
@@ -197,7 +207,7 @@ describe("PhaseSchema", () => {
     const phase = {
       id: "dev",
       department: "development",
-      guidance: "guidance/dev.en.md",
+      guidance: "guidance/dev.{lang}.md",
       inputs: [],
       outputs: [],
     };
@@ -351,13 +361,13 @@ describe("PackDefinitionSchema — valid packs", () => {
         {
           id: "planning",
           department: "planning",
-          guidance: "Decompose the topic into sub-questions",
+          guidance: "guidance/planning.{lang}.md",
           outputs: [{ name: "strategy", type: "json", path: "research_output/search_strategy.json" }],
         },
         {
           id: "crawl",
           department: "dev",
-          guidance: "Investigate sub-questions",
+          guidance: "guidance/crawl.{lang}.md",
           capability: "web_search",
           capability_mode: "agent",
           fan_out: { count_from: "task.meta.crawler_count" },
@@ -368,7 +378,7 @@ describe("PackDefinitionSchema — valid packs", () => {
         {
           id: "synthesis",
           department: "planning",
-          guidance: "Synthesize findings into draft",
+          guidance: "guidance/synthesis.{lang}.md",
           gate: "user_approval",
           inputs: [{ name: "findings", from: "crawl" }],
           outputs: [{ name: "draft", type: "markdown", path: "research_output/draft_report.md" }],

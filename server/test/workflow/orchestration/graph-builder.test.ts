@@ -17,7 +17,7 @@ function makePhase(id: string, inputs: { name: string; from: string }[] = [], ou
   return {
     id,
     department: "test",
-    guidance: `guidance for ${id}`,
+    guidance: `guidance/${id}.{lang}.md`,
     capability_mode: "hybrid",
     gate: "auto",
     inputs,
@@ -333,6 +333,71 @@ describe("assertReferentialIntegrity", () => {
       makePhase("b", [{ name: "all", from: "a.items.*" }], []),
     ];
     expect(() => assertReferentialIntegrity(phases)).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// on_review_fail.rerun upstream validation
+// ---------------------------------------------------------------------------
+
+describe("on_review_fail.rerun upstream validation", () => {
+  it("throws PackValidationError when rerun targets a downstream phase", () => {
+    const phases: Phase[] = [
+      makePhase("generate", [], [{ name: "image" }]),
+      {
+        ...makePhase("review", [{ name: "img", from: "generate.image" }], [{ name: "result" }]),
+        on_review_fail: { rerun: "assemble", max_passes: 2, flag_output: "flags.json" },
+      },
+      makePhase("assemble", [{ name: "r", from: "review.result" }], []),
+    ];
+    expect(() => buildGraph("bad_rerun", phases)).toThrowError(PackValidationError);
+  });
+
+  it("throws PackValidationError when rerun targets an unrelated phase", () => {
+    const phases: Phase[] = [
+      makePhase("phase_a", [], [{ name: "out_a" }]),
+      makePhase("phase_b", [], [{ name: "out_b" }]),
+      {
+        ...makePhase("review", [{ name: "in", from: "phase_a.out_a" }], [{ name: "result" }]),
+        on_review_fail: { rerun: "phase_b", max_passes: 2, flag_output: "flags.json" },
+      },
+    ];
+    // phase_b is not upstream of review (review only depends on phase_a)
+    expect(() => buildGraph("unrelated_rerun", phases)).toThrowError(PackValidationError);
+  });
+
+  it("accepts rerun targeting a direct upstream phase", () => {
+    const phases: Phase[] = [
+      makePhase("generate", [], [{ name: "image" }]),
+      {
+        ...makePhase("review", [{ name: "img", from: "generate.image" }], [{ name: "result" }]),
+        on_review_fail: { rerun: "generate", max_passes: 2, flag_output: "flags.json" },
+      },
+    ];
+    expect(() => buildGraph("valid_rerun", phases)).not.toThrow();
+  });
+
+  it("accepts rerun targeting a transitive upstream phase", () => {
+    const phases: Phase[] = [
+      makePhase("concept", [], [{ name: "doc" }]),
+      makePhase("generate", [{ name: "c", from: "concept.doc" }], [{ name: "image" }]),
+      {
+        ...makePhase("review", [{ name: "img", from: "generate.image" }], [{ name: "result" }]),
+        on_review_fail: { rerun: "concept", max_passes: 2, flag_output: "flags.json" },
+      },
+    ];
+    expect(() => buildGraph("transitive_rerun", phases)).not.toThrow();
+  });
+
+  it("accepts self-referencing rerun", () => {
+    const phases: Phase[] = [
+      makePhase("generate", [], [{ name: "image" }]),
+      {
+        ...makePhase("review", [{ name: "img", from: "generate.image" }], [{ name: "result" }]),
+        on_review_fail: { rerun: "review", max_passes: 2, flag_output: "flags.json" },
+      },
+    ];
+    expect(() => buildGraph("self_rerun", phases)).not.toThrow();
   });
 });
 

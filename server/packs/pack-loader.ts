@@ -80,12 +80,14 @@ export class PackLoader {
         const relativePath = guidanceTemplate.replace("{lang}", lang);
         const fullPath = path.join(dir, relativePath);
 
-        // Guidance files are optional — skip if not found
+        // Guidance files are optional — warn if not found
         try {
           const content = await fs.readFile(fullPath, "utf8");
           guidanceCache.set(`${phase.id}.${lang}`, content);
         } catch {
-          // File doesn't exist or isn't readable — skip
+          console.warn(
+            `[PackLoader] Missing guidance file for phase "${phase.id}" (lang: ${lang}): ${fullPath}`,
+          );
         }
       }
     }

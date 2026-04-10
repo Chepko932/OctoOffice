@@ -93,7 +93,7 @@ phases:
 
   - id: image_generation
     department: production
-    guidance: "guidance/image-gen.{lang}.md"
+    guidance: "guidance/image_generation.{lang}.md"
     capability: text2img
     capability_mode: hybrid
     fan_out:
@@ -108,7 +108,7 @@ phases:
 
   - id: image_review
     department: quality
-    guidance: "guidance/image-review.{lang}.md"
+    guidance: "guidance/image_review.{lang}.md"
     on_review_fail:
       rerun: image_generation
       max_passes: 2
@@ -128,7 +128,7 @@ phases:
 
   - id: video_generation
     department: production
-    guidance: "guidance/video-gen.{lang}.md"
+    guidance: "guidance/video_generation.{lang}.md"
     capability: img2video
     capability_mode: hybrid
     fan_out:
@@ -145,7 +145,7 @@ phases:
 
   - id: voice_prep
     department: production
-    guidance: "guidance/voice-prep.{lang}.md"
+    guidance: "guidance/voice_prep.{lang}.md"
     capability: text2speech
     capability_mode: hybrid
     fan_out:
