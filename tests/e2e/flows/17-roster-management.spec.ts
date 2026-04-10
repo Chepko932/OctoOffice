@@ -155,8 +155,9 @@ test.describe("Roster / Agent Management Flow", () => {
 
     const deptARes = await request.post("/api/departments", { data: { name: deptAName } });
     expect(deptARes.ok()).toBeTruthy();
-    const deptA = (await deptARes.json()).department ?? (await deptARes.json());
-    createdDeptIds.push(deptA.id ?? (await deptARes.json()).id);
+    const deptABody = await deptARes.json();
+    const deptA = deptABody.department ?? deptABody;
+    createdDeptIds.push(deptA.id);
     // Re-fetch to get the id properly
     const deptABody = await request.get(`/api/departments`);
     const allDepts = await deptABody.json();
