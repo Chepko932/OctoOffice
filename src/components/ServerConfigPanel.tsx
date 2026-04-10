@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { deleteServer, getServer, runServerHealthCheck, updateServer } from "../api";
+import { deleteServer, getServer, getServerTypePresets, runServerHealthCheck, updateServer } from "../api";
 import { useI18n } from "../i18n";
 import type { Agent, ServerAllocation, ServerNode, ServerTypePreset } from "../types";
 import ServerFileBrowser from "./ServerFileBrowser";
@@ -130,8 +130,7 @@ export default function ServerConfigPanel({
 
     // Fetch fresh detail for the newly selected server
     let stale = false;
-    api
-      .getServer(activeServer.id)
+    getServer(activeServer.id)
       .then((payload) => {
         if (!stale) {
           setDetail(payload.server);
@@ -139,8 +138,7 @@ export default function ServerConfigPanel({
         }
       })
       .catch(() => {});
-    api
-      .getServerTypePresets()
+    getServerTypePresets()
       .then(setPresets)
       .catch(() => setPresets([]));
     return () => {

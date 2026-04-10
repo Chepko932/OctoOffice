@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Agent, ServerNode } from "../../types";
-import { createAgent, createTask, deleteAgent, sendMessage, updateAgent } from "../../api";
+import { createAgent, createTask, deleteAgent, getServers, sendMessage, updateAgent } from "../../api";
 import { resolveAgentCharacterIndex } from "../AgentAvatar";
 import { BLANK } from "./constants";
 import type { FormData, UseAgentCrudParams, UseAgentCrudReturn } from "./types";
@@ -25,8 +25,7 @@ export function useAgentCrud({
   const [servers, setServers] = useState<ServerNode[]>([]);
 
   useEffect(() => {
-    api
-      .getServers()
+    getServers()
       .then(setServers)
       .catch((error) => {
         console.error("Load servers failed:", error);
