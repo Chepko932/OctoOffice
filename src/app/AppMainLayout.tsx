@@ -108,7 +108,7 @@ interface AppMainLayoutProps {
   onCeoOfficeCallProcessed: (id: string) => void;
   onOpenActiveMeetingMinutes: (taskId: string) => void;
   onSelectAgent: (agent: Agent) => void;
-  onSelectServer: (server: ServerNode) => void;
+  onSelectServer: (server: ServerNode | null) => void;
   onSelectDepartment: (department: Department) => void;
   onCreateTask: (input: {
     title: string;

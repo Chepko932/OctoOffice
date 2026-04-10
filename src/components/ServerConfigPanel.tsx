@@ -7,7 +7,8 @@ import ServerFileBrowser from "./ServerFileBrowser";
 type AuthMode = "none" | "bearer" | "api_key" | "header";
 
 interface ServerConfigPanelProps {
-  server: ServerNode;
+  server: ServerNode | null;
+  servers?: ServerNode[];
   agents: Agent[];
   initialAllocations?: ServerAllocation[];
   onClose: () => void;
@@ -52,18 +53,19 @@ function buildAuthConfig(
 
 export default function ServerConfigPanel({
   server,
+  servers,
   agents,
   initialAllocations = [],
   onClose,
   onUpdated,
 }: ServerConfigPanelProps) {
   const { t } = useI18n();
-  const [detail, setDetail] = useState<ServerNode>(server);
+  const [detail, setDetail] = useState<ServerNode | null>(server);
   const [allocations, setAllocations] = useState<ServerAllocation[]>(initialAllocations);
   const [presets, setPresets] = useState<ServerTypePreset[]>([]);
-  const [endpoint, setEndpoint] = useState(server.endpoint_url ?? "");
-  const [maxConcurrentJobs, setMaxConcurrentJobs] = useState(Math.max(1, Number(server.max_concurrent_jobs ?? 1)));
-  const [enabled, setEnabled] = useState(Number(server.enabled ?? 1) === 1);
+  const [endpoint, setEndpoint] = useState(server?.endpoint_url ?? "");
+  const [maxConcurrentJobs, setMaxConcurrentJobs] = useState(Math.max(1, Number(server?.max_concurrent_jobs ?? 1)));
+  const [enabled, setEnabled] = useState(Number(server?.enabled ?? 1) === 1);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("none");
@@ -84,22 +86,23 @@ export default function ServerConfigPanel({
   const [showFileBrowser, setShowFileBrowser] = useState(false);
 
   const loadDetail = async () => {
+    if (!server) return;
     const payload = await api.getServer(server.id);
     setDetail(payload.server);
     setAllocations(payload.allocations);
   };
 
   useEffect(() => {
-    const auth = parseAuthConfig(server.auth_config_json);
+    const auth = parseAuthConfig(server?.auth_config_json);
     setAuthMode(auth.mode);
     setAuthToken(auth.token);
     setAuthKey(auth.key);
     setAuthHeader(auth.header || "x-api-key");
     setAuthValue(auth.value);
-  }, [server.auth_config_json, server.id]);
+  }, [server?.auth_config_json, server?.id]);
 
   useEffect(() => {
-    if (server.ssh_config_json) {
+    if (server?.ssh_config_json) {
       try {
         const parsed = JSON.parse(server.ssh_config_json) as Record<string, unknown>;
         setSshEnabled(true);
@@ -112,9 +115,9 @@ export default function ServerConfigPanel({
         setSshEnabled(false);
       }
     } else {
-      setSshEnabled(server.type === "ssh_remote");
+      setSshEnabled(server?.type === "ssh_remote");
     }
-  }, [server.ssh_config_json, server.id, server.type]);
+  }, [server?.ssh_config_json, server?.id, server?.type]);
 
   useEffect(() => {
     void loadDetail();
@@ -123,13 +126,14 @@ export default function ServerConfigPanel({
       .then(setPresets)
       .catch(() => setPresets([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [server.id]);
+  }, [server?.id]);
 
-  const preset = useMemo(() => presets.find((entry) => entry.type === detail.type) ?? null, [detail.type, presets]);
+  const preset = useMemo(() => presets.find((entry) => entry.type === detail?.type) ?? null, [detail?.type, presets]);
   const activeAllocations = useMemo(() => allocations.filter((entry) => entry.status === "active"), [allocations]);
   const queuedAllocations = useMemo(() => allocations.filter((entry) => entry.status === "queued"), [allocations]);
 
   const handleSave = async () => {
+    if (!detail) return;
     setSaving(true);
     try {
       await api.updateServer(detail.id, {
@@ -162,6 +166,7 @@ export default function ServerConfigPanel({
   };
 
   const handleHealthCheck = async () => {
+    if (!detail) return;
     try {
       await api.runServerHealthCheck(detail.id);
       await loadDetail();
@@ -172,6 +177,7 @@ export default function ServerConfigPanel({
   };
 
   const handleDelete = async () => {
+    if (!detail) return;
     if (
       !window.confirm(
         t({
@@ -196,6 +202,7 @@ export default function ServerConfigPanel({
   };
 
   const handleSshTest = async () => {
+    if (!detail) return;
     setSshTesting(true);
     setSshTestResult(null);
     try {
@@ -226,10 +233,10 @@ export default function ServerConfigPanel({
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold" style={{ color: "var(--th-text-heading)" }}>
-                {detail.name}
+                {detail?.name}
               </h2>
               <p className="text-xs" style={{ color: "var(--th-text-secondary)" }}>
-                {detail.type} · {detail.status} · {detail.current_jobs}/{detail.max_concurrent_jobs}
+                {detail?.type} · {detail?.status} · {detail?.current_jobs}/{detail?.max_concurrent_jobs}
               </p>
             </div>
             <button
@@ -381,7 +388,7 @@ export default function ServerConfigPanel({
               <span className="text-xs font-medium" style={{ color: "var(--th-text-heading)" }}>
                 SSH Configuration
               </span>
-              {detail.type !== "ssh_remote" && (
+              {detail?.type !== "ssh_remote" && (
                 <label
                   className="flex items-center gap-1.5 text-xs cursor-pointer"
                   style={{ color: "var(--th-text-secondary)" }}
@@ -511,7 +518,7 @@ export default function ServerConfigPanel({
                 </div>
               </div>
             )}
-            {sshEnabled && showFileBrowser && <ServerFileBrowser serverId={detail.id} initialPath="~" />}
+            {sshEnabled && showFileBrowser && detail && <ServerFileBrowser serverId={detail.id} initialPath="~" />}
           </div>
 
           {preset && (

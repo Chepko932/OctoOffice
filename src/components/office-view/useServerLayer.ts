@@ -11,7 +11,6 @@ export function useServerLayer(
   worldRef: MutableRefObject<Container | null>,
   serverSpritesRef: MutableRefObject<Map<string, Container>>,
   serverSlotsRef: MutableRefObject<Array<{ x: number; y: number; name: string }>>,
-  onSelectServerRef: MutableRefObject<(server: ServerNode) => void>,
 ) {
   useEffect(() => {
     if (!appRef.current || loading) return;
@@ -91,10 +90,6 @@ export function useServerLayer(
       bind.y = -2;
       cont.addChild(bind);
 
-      cont.interactive = true;
-      cont.cursor = "pointer";
-      cont.on("pointerdown", () => onSelectServerRef.current(server));
-
       world.addChild(cont);
       serverSpritesRef.current.set(server.id, cont);
     });
@@ -104,5 +99,5 @@ export function useServerLayer(
       world.removeChild(sprite);
       serverSpritesRef.current.delete(id);
     });
-  }, [loading, serverAllocations, servers, appRef, worldRef, serverSpritesRef, serverSlotsRef, onSelectServerRef]);
+  }, [loading, serverAllocations, servers, appRef, worldRef, serverSpritesRef, serverSlotsRef]);
 }

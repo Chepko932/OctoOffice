@@ -120,6 +120,7 @@ function AppAuthenticated() {
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
   const [selectedServer, setSelectedServer] = useState<ServerNode | null>(null);
+  const [showServerPanel, setShowServerPanel] = useState(false);
   const [chatAgent, setChatAgent] = useState<Agent | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [taskPanel, setTaskPanel] = useState<{ taskId: string; tab: TaskPanelTab } | null>(null);
@@ -546,7 +547,10 @@ function AppAuthenticated() {
         onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
         onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
         onSelectAgent={setSelectedAgent}
-        onSelectServer={(server) => setSelectedServer(server)}
+        onSelectServer={(server) => {
+          setSelectedServer(server);
+          setShowServerPanel(true);
+        }}
         onSelectDepartment={(department) => setSelectedDepartment(department)}
         onCreateTask={actions.handleCreateTask}
         onUpdateTask={actions.handleUpdateTask}
@@ -631,6 +635,7 @@ function AppAuthenticated() {
               .catch(console.error);
           }}
           selectedAgent={selectedAgent}
+          showServerPanel={showServerPanel}
           selectedServer={selectedServer}
           activeOfficeWorkflowPack={settings.officeWorkflowPack ?? "development"}
           departments={overlayDepartments}
@@ -650,7 +655,10 @@ function AppAuthenticated() {
             actions.handleOpenChat(agent);
           }}
           onCloseSelectedAgent={() => setSelectedAgent(null)}
-          onCloseSelectedServer={() => setSelectedServer(null)}
+          onCloseSelectedServer={() => {
+            setSelectedServer(null);
+            setShowServerPanel(false);
+          }}
           onChatFromAgentDetail={(agent) => {
             setSelectedAgent(null);
             actions.handleOpenChat(agent);
