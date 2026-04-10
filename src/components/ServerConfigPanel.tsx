@@ -85,26 +85,25 @@ export default function ServerConfigPanel({
   const [sshTesting, setSshTesting] = useState(false);
   const [showFileBrowser, setShowFileBrowser] = useState(false);
 
-  const loadDetail = async () => {
-    if (!server) return;
-    const payload = await api.getServer(server.id);
-    setDetail(payload.server);
-    setAllocations(payload.allocations);
-  };
+  const allServers = servers ?? (server ? [server] : []);
+  const [activeServerId, setActiveServerId] = useState<string | null>(server?.id ?? allServers[0]?.id ?? null);
+  const activeServer = allServers.find((s) => s.id === activeServerId) ?? null;
 
+  // Reset form fields when switching servers
   useEffect(() => {
-    const auth = parseAuthConfig(server?.auth_config_json);
+    if (!activeServer) return;
+    setEndpoint(activeServer.endpoint_url ?? "");
+    setMaxConcurrentJobs(Math.max(1, Number(activeServer.max_concurrent_jobs ?? 1)));
+    setEnabled(Number(activeServer.enabled ?? 1) === 1);
+    const auth = parseAuthConfig(activeServer.auth_config_json);
     setAuthMode(auth.mode);
     setAuthToken(auth.token);
     setAuthKey(auth.key);
     setAuthHeader(auth.header || "x-api-key");
     setAuthValue(auth.value);
-  }, [server?.auth_config_json, server?.id]);
-
-  useEffect(() => {
-    if (server?.ssh_config_json) {
+    if (activeServer.ssh_config_json) {
       try {
-        const parsed = JSON.parse(server.ssh_config_json) as Record<string, unknown>;
+        const parsed = JSON.parse(activeServer.ssh_config_json) as Record<string, unknown>;
         setSshEnabled(true);
         setSshHost(String(parsed.host ?? ""));
         setSshPort(Number(parsed.port) || 22);
@@ -115,9 +114,23 @@ export default function ServerConfigPanel({
         setSshEnabled(false);
       }
     } else {
-      setSshEnabled(server?.type === "ssh_remote");
+      setSshEnabled(activeServer.type === "ssh_remote");
+      setSshHost("");
+      setSshPort(22);
+      setSshUser("");
+      setSshKeyPath("");
+      setSshKnownHostsPolicy("accept");
     }
-  }, [server?.ssh_config_json, server?.id, server?.type]);
+    setSshTestResult(null);
+    setShowFileBrowser(false);
+  }, [activeServerId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadDetail = async () => {
+    if (!activeServerId) return;
+    const payload = await api.getServer(activeServerId);
+    setDetail(payload.server);
+    setAllocations(payload.allocations);
+  };
 
   useEffect(() => {
     void loadDetail();
@@ -126,7 +139,7 @@ export default function ServerConfigPanel({
       .then(setPresets)
       .catch(() => setPresets([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [server?.id]);
+  }, [activeServerId]);
 
   const preset = useMemo(() => presets.find((entry) => entry.type === detail?.type) ?? null, [detail?.type, presets]);
   const activeAllocations = useMemo(() => allocations.filter((entry) => entry.status === "active"), [allocations]);
@@ -233,10 +246,10 @@ export default function ServerConfigPanel({
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold" style={{ color: "var(--th-text-heading)" }}>
-                {detail?.name}
+                {detail?.name ?? activeServer?.name ?? "Server Room"}
               </h2>
               <p className="text-xs" style={{ color: "var(--th-text-secondary)" }}>
-                {detail?.type} · {detail?.status} · {detail?.current_jobs}/{detail?.max_concurrent_jobs}
+                {detail ? `${detail.type} · ${detail.status} · ${detail.current_jobs}/${detail.max_concurrent_jobs}` : (activeServer ? `${activeServer.type} · ${activeServer.status}` : `${allServers.length} servers`)}
               </p>
             </div>
             <button
@@ -249,6 +262,27 @@ export default function ServerConfigPanel({
           </div>
         </div>
 
+        {allServers.length > 1 && (
+          <div className="flex gap-1.5 overflow-x-auto border-b px-5 py-2 no-scrollbar" style={{ borderColor: "var(--th-border)" }}>
+            {allServers.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setActiveServerId(s.id)}
+                className={`flex-shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${s.id === activeServerId ? "border-blue-500 text-blue-400" : ""}`}
+                style={s.id === activeServerId ? undefined : { borderColor: "var(--th-border)", color: "var(--th-text-secondary)" }}
+              >
+                <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: s.status === "online" || s.status === "busy" ? "#4ade80" : s.status === "idle" ? "#22d3ee" : "#64748b" }} />
+                {s.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!activeServer ? (
+          <div className="px-5 py-8 text-center text-sm" style={{ color: "var(--th-text-muted)" }}>
+            No servers configured
+          </div>
+        ) : (
         <div className="space-y-4 px-5 py-4 text-sm">
           <label className="block">
             <div className="mb-1 text-xs" style={{ color: "var(--th-text-secondary)" }}>
@@ -580,14 +614,15 @@ export default function ServerConfigPanel({
           <div className="flex flex-wrap gap-2 pb-1">
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || !detail}
               className="rounded-lg border border-emerald-700 bg-emerald-900/30 px-3 py-2 text-xs text-emerald-200 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save"}
             </button>
             <button
               onClick={handleHealthCheck}
-              className="rounded-lg border border-sky-700 bg-sky-900/30 px-3 py-2 text-xs text-sky-200"
+              disabled={!detail}
+              className="rounded-lg border border-sky-700 bg-sky-900/30 px-3 py-2 text-xs text-sky-200 disabled:opacity-50"
             >
               Health Check
             </button>
@@ -602,13 +637,14 @@ export default function ServerConfigPanel({
             </button>
             <button
               onClick={handleDelete}
-              disabled={deleting}
+              disabled={deleting || !detail}
               className="rounded-lg border border-red-700 bg-red-900/30 px-3 py-2 text-xs text-red-200 disabled:opacity-50"
             >
               {deleting ? "Deleting..." : "Delete"}
             </button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
