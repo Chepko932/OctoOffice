@@ -80,14 +80,17 @@ export class PackLoader {
         const relativePath = guidanceTemplate.replace("{lang}", lang);
         const fullPath = path.join(dir, relativePath);
 
-        // Guidance files are optional — warn if not found
+        // Guidance files are optional — only warn for missing primary language (en).
+        // Non-English translations are expected to be absent for most packs.
         try {
           const content = await fs.readFile(fullPath, "utf8");
           guidanceCache.set(`${phase.id}.${lang}`, content);
         } catch {
-          console.warn(
-            `[PackLoader] Missing guidance file for phase "${phase.id}" (lang: ${lang}): ${fullPath}`,
-          );
+          if (lang === "en") {
+            console.warn(
+              `[PackLoader] Missing guidance file for phase "${phase.id}" (lang: ${lang}): ${fullPath}`,
+            );
+          }
         }
       }
     }
