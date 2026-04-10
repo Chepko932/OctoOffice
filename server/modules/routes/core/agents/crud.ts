@@ -507,7 +507,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       }
       const [enrichedCreated] = attachAllowedServerIds([created as Record<string, unknown>]);
       broadcast("agent_created", enrichedCreated);
-      res.status(201).json({ ok: false, ok: true, agent: enrichedCreated });
+      res.status(201).json({ ok: true, agent: enrichedCreated });
     } catch (err) {
       log.error({ err }, "POST failed");
       res.status(500).json({ ok: false, error: "internal_error", message: "Failed to create agent" });

@@ -236,7 +236,7 @@ export function registerDepartmentRoutes(deps: DepartmentRouteDeps): void {
 
       const dept = getDepartmentForPack(db as any, packKey, id);
       broadcast("departments_changed", { workflow_pack_key: packKey });
-      res.status(201).json({ ok: false, department: dept });
+      res.status(201).json({ ok: true, department: dept });
     } catch (err) {
       log.error({ err }, "POST failed");
       res.status(500).json({ ok: false, error: "internal_error" });

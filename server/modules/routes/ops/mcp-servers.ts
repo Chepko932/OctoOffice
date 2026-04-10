@@ -44,7 +44,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
@@ -54,7 +54,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
           .status(400)
           .json({
             ok: false,
-            error: "VALIDATION_FAILED",
+            error: "validation_failed",
             message: "Invalid MCP server config",
             details: parseResult.error.issues,
           });
@@ -66,7 +66,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       if (mcpManager.getConfig(config.name)) {
         return res
           .status(409)
-          .json({ ok: false, error: "MCP_SERVER_EXISTS", message: `MCP server "${config.name}" already exists` });
+          .json({ ok: false, error: "mcp_server_exists", message: `MCP server "${config.name}" already exists` });
       }
 
       mcpManager.addServer(config);
@@ -89,7 +89,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     } catch (err) {
       res
         .status(500)
-        .json({ ok: false, error: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err) });
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -99,7 +99,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
@@ -108,7 +108,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       if (!existing) {
         return res
           .status(404)
-          .json({ ok: false, error: "MCP_SERVER_NOT_FOUND", message: `MCP server "${name}" not found` });
+          .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
       }
 
       const parseResult = McpServerConfigSchema.safeParse({ ...req.body, name });
@@ -117,7 +117,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
           .status(400)
           .json({
             ok: false,
-            error: "VALIDATION_FAILED",
+            error: "validation_failed",
             message: "Invalid MCP server config",
             details: parseResult.error.issues,
           });
@@ -145,7 +145,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     } catch (err) {
       res
         .status(500)
-        .json({ ok: false, error: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err) });
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -155,7 +155,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
@@ -163,7 +163,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       if (!mcpManager.getConfig(name)) {
         return res
           .status(404)
-          .json({ ok: false, error: "MCP_SERVER_NOT_FOUND", message: `MCP server "${name}" not found` });
+          .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
       }
 
       await mcpManager.removeServer(name, ctx.connectorRegistry);
@@ -173,7 +173,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     } catch (err) {
       res
         .status(500)
-        .json({ ok: false, error: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err) });
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -183,7 +183,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     const name = String(req.params.name);
@@ -199,7 +199,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!config) {
       return res
         .status(404)
-        .json({ ok: false, error: "MCP_SERVER_NOT_FOUND", message: `MCP server "${name}" not found` });
+        .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
     }
 
     try {
@@ -224,14 +224,14 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     const name = String(req.params.name);
     if (!mcpManager.getConfig(name)) {
       return res
         .status(404)
-        .json({ ok: false, error: "MCP_SERVER_NOT_FOUND", message: `MCP server "${name}" not found` });
+        .json({ ok: false, error: "mcp_server_not_found", message: `MCP server "${name}" not found` });
     }
 
     try {
@@ -241,7 +241,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
       }
       res.json({ ok: true, server: mcpManager.getServerStatus(name) });
     } catch (err) {
-      res.json({ ok: false, error: "CONNECT_FAILED", message: err instanceof Error ? err.message : String(err) });
+      res.json({ ok: false, error: "connect_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -251,7 +251,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     if (!mcpManager) {
       return res
         .status(503)
-        .json({ ok: false, error: "MCP_MANAGER_UNAVAILABLE", message: "MCP manager not available" });
+        .json({ ok: false, error: "mcp_manager_unavailable", message: "MCP manager not available" });
     }
 
     try {
@@ -261,7 +261,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     } catch (err) {
       res
         .status(500)
-        .json({ ok: false, error: "INTERNAL_ERROR", message: err instanceof Error ? err.message : String(err) });
+        .json({ ok: false, error: "internal_error", message: err instanceof Error ? err.message : String(err) });
     }
   });
 

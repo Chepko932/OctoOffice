@@ -132,7 +132,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
       });
       if (!resp.ok) {
         const body = await resp.text().catch(() => "");
-        return res.status(resp.status).json({ error: "github_api_error", status: resp.status, detail: body });
+        return res.status(resp.status).json({ ok: false, error: "github_api_error", status: resp.status, detail: body });
       }
       const json = await resp.json();
       const repos = q ? ((json as any).items ?? []) : json;
@@ -188,7 +188,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
         if (resp.status === 401) {
           return res.status(401).json({ ok: false, error: "token_invalid", message: "Token is invalid or expired" });
         }
-        return res.status(resp.status).json({ error: "github_api_error", status: resp.status });
+        return res.status(resp.status).json({ ok: false, error: "github_api_error", status: resp.status });
       }
       const branches = (await resp.json()) as any[];
       const repoResp = await fetch(

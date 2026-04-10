@@ -177,7 +177,7 @@ export function registerServerManagementRoutes(ctx: ServerManagementRouteBaseDep
 
     const server = db.prepare("SELECT * FROM servers WHERE id = ?").get(id);
     broadcast("server_update", { action: "created", server });
-    res.status(201).json({ ok: false, ok: true, server });
+    res.status(201).json({ ok: true, server });
   });
 
   app.patch("/api/ops/servers/:id", (req, res) => {
