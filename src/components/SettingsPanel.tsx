@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMobile } from "../hooks/useMobile";
 import type { Agent, CliModelInfo, CliStatusMap, CompanySettings } from "../types";
 import * as api from "../api";
 import type { DeviceCodeStart, OAuthConnectProvider, OAuthStatus } from "../api";
@@ -45,6 +46,13 @@ export default function SettingsPanel({
   const { t, locale: localeTag } = useI18n(form.language);
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState<SettingsTab>(oauthResult ? "oauth" : (initialTab ?? "general"));
+  const { isMobile } = useMobile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const toggleDrawer = useCallback(() => setDrawerOpen((prev) => !prev), []);
+
+  useEffect(() => {
+    if (!isMobile) setDrawerOpen(false);
+  }, [isMobile]);
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -432,79 +440,90 @@ export default function SettingsPanel({
         {t({ ko: "설정", en: "Settings", ja: "設정", zh: "Settings", de: "Einstellungen" })}
       </h2>
 
-      <SettingsTabNav tab={tab} setTab={setTab} t={t} />
-
-      {tab === "general" && (
-        <GeneralSettingsTab t={t} form={form} setForm={setForm} saved={saved} onSave={handleSave} />
-      )}
-
-      {tab === "cli" && (
-        <CliSettingsTab
+      <div className={isMobile ? "" : "flex gap-6"}>
+        <SettingsTabNav
+          tab={tab}
+          setTab={setTab}
           t={t}
-          cliStatus={cliStatus}
-          cliModels={cliModels}
-          cliModelsLoading={cliModelsLoading}
-          form={form}
-          setForm={setForm}
-          persistSettings={persistSettings}
-          onRefresh={refreshCliTab}
+          isMobile={isMobile}
+          drawerOpen={drawerOpen}
+          onToggleDrawer={toggleDrawer}
         />
-      )}
 
-      {tab === "oauth" && (
-        <OAuthSettingsTab
-          t={t}
-          localeTag={localeTag}
-          form={form}
-          setForm={setForm}
-          persistSettings={persistSettings}
-          oauthLoading={oauthLoading}
-          oauthStatus={oauthStatus}
-          oauthResult={oauthResult}
-          onOauthResultClear={onOauthResultClear}
-          onRefresh={refreshOAuthTab}
-          models={models}
-          modelsLoading={modelsLoading}
-          refreshing={refreshing}
-          disconnecting={disconnecting}
-          savingAccountId={savingAccountId}
-          accountDrafts={accountDrafts}
-          onConnect={handleConnect}
-          onDisconnect={handleDisconnect}
-          onRefreshToken={handleRefreshOAuthToken}
-          onUpdateAccountDraft={updateAccountDraft}
-          onActivateAccount={handleActivateAccount}
-          onSaveAccount={handleSaveAccount}
-          onToggleAccount={handleToggleAccount}
-          onDeleteAccount={handleDeleteAccount}
-          deviceCode={deviceCode}
-          deviceStatus={deviceStatus}
-          deviceError={deviceError}
-          onStartDeviceCodeFlow={startDeviceCodeFlow}
-        />
-      )}
+        <div className={isMobile ? "mt-4" : "min-w-0 flex-1"}>
+          {tab === "general" && (
+            <GeneralSettingsTab t={t} form={form} setForm={setForm} saved={saved} onSave={handleSave} />
+          )}
 
-      {tab === "api" && <ApiSettingsTab t={t} localeTag={localeTag} apiState={apiState} />}
+          {tab === "cli" && (
+            <CliSettingsTab
+              t={t}
+              cliStatus={cliStatus}
+              cliModels={cliModels}
+              cliModelsLoading={cliModelsLoading}
+              form={form}
+              setForm={setForm}
+              persistSettings={persistSettings}
+              onRefresh={refreshCliTab}
+            />
+          )}
 
-      {tab === "gateway" && (
-        <GatewaySettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
-      )}
+          {tab === "oauth" && (
+            <OAuthSettingsTab
+              t={t}
+              localeTag={localeTag}
+              form={form}
+              setForm={setForm}
+              persistSettings={persistSettings}
+              oauthLoading={oauthLoading}
+              oauthStatus={oauthStatus}
+              oauthResult={oauthResult}
+              onOauthResultClear={onOauthResultClear}
+              onRefresh={refreshOAuthTab}
+              models={models}
+              modelsLoading={modelsLoading}
+              refreshing={refreshing}
+              disconnecting={disconnecting}
+              savingAccountId={savingAccountId}
+              accountDrafts={accountDrafts}
+              onConnect={handleConnect}
+              onDisconnect={handleDisconnect}
+              onRefreshToken={handleRefreshOAuthToken}
+              onUpdateAccountDraft={updateAccountDraft}
+              onActivateAccount={handleActivateAccount}
+              onSaveAccount={handleSaveAccount}
+              onToggleAccount={handleToggleAccount}
+              onDeleteAccount={handleDeleteAccount}
+              deviceCode={deviceCode}
+              deviceStatus={deviceStatus}
+              deviceError={deviceError}
+              onStartDeviceCodeFlow={startDeviceCodeFlow}
+            />
+          )}
 
-      {tab === "knowledge" && (
-        <KnowledgeSettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
-      )}
+          {tab === "api" && <ApiSettingsTab t={t} localeTag={localeTag} apiState={apiState} />}
 
-      {tab === "comfyui" && <ComfyUiSettingsTab t={t} />}
+          {tab === "gateway" && (
+            <GatewaySettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
+          )}
 
-      {tab === "connectors" && <ConnectorSettingsTab t={t} />}
+          {tab === "knowledge" && (
+            <KnowledgeSettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
+          )}
 
-      {tab === "mcp" && <McpSettingsTab t={t} />}
+          {tab === "comfyui" && <ComfyUiSettingsTab t={t} />}
 
-      {tab === "servers" && <ServersSettingsTab t={t} agents={agents} />}
+          {tab === "connectors" && <ConnectorSettingsTab t={t} />}
 
-      {tab === "workflow_packs" && <WorkflowPackSettingsTab t={t} />}
+          {tab === "mcp" && <McpSettingsTab t={t} />}
 
-      {tab === "observability" && <ObservabilitySettingsTab t={t} />}
+          {tab === "servers" && <ServersSettingsTab t={t} agents={agents} />}
+
+          {tab === "workflow_packs" && <WorkflowPackSettingsTab t={t} />}
+
+          {tab === "observability" && <ObservabilitySettingsTab t={t} />}
+        </div>
+      </div>
     </div>
   );
 }
