@@ -9,7 +9,7 @@ import type { ConnectorRegistry } from "../../../connectors/registry.ts";
 import type { NodeTypeRegistry } from "../../../node-types/node-type-registry.ts";
 import { PackDefinitionSchema } from "../../../packs/pack-schema.ts";
 import { buildGraph } from "../../workflow/orchestration/graph-builder.ts";
-import { PackLoader } from "../../../packs/pack-loader.ts";
+import { PackLoader, type LoadedPack } from "../../../packs/pack-loader.ts";
 import { resolveSessionWorkflowPackFromDb } from "../../../messenger/session-agent-routing.ts";
 import { shouldRequireCsrf, hasValidCsrfToken } from "../../../security/auth.ts";
 import {
@@ -19,6 +19,28 @@ import {
   WORKFLOW_PACK_KEYS,
   type WorkflowPackKey,
 } from "../../workflow/packs/definitions.ts";
+
+// ---------------------------------------------------------------------------
+// Exported helpers (testable)
+// ---------------------------------------------------------------------------
+
+export interface LoadedPackPhaseEntry {
+  id: string;
+  department: string;
+  fanOut?: boolean;
+}
+
+/**
+ * Extract phase entries from a LoadedPack's definition.
+ * Used by the /loaded endpoint to build the phase list for the Settings UI.
+ */
+export function extractPhases(pack: LoadedPack): LoadedPackPhaseEntry[] {
+  return pack.definition.phases.map((p) => ({
+    id: p.id,
+    department: p.department,
+    ...(p.fan_out ? { fanOut: true } : {}),
+  }));
+}
 
 /** Validate pack key to prevent path traversal — only lowercase letters, digits, underscores, hyphens */
 const SAFE_PACK_KEY = /^[a-z0-9_-]+$/;
@@ -417,7 +439,7 @@ export function registerWorkflowPackRoutes(ctx: WorkflowPackRouteBaseDeps): void
 
   // GET /api/ops/workflow-packs/loaded — list loaded packs with phase info
   app.get("/api/ops/workflow-packs/loaded", (_req, res) => {
-    type PhaseEntry = { id: string; department: string };
+    type PhaseEntry = { id: string; department: string; fanOut?: boolean };
     type LoadedPackEntry = {
       key: WorkflowPackKey;
       name: string;
@@ -441,14 +463,14 @@ export function registerWorkflowPackRoutes(ctx: WorkflowPackRouteBaseDeps): void
       const enabled = dbEntry?.enabled ?? true;
       const name = dbEntry?.name ?? seedNameMap.get(key) ?? key;
 
-      // Read phases from PackRegistry (parsed from pack.yaml) instead of hardcoding
+      // Read phases from PackRegistry (parsed from pack.yaml)
       let phases: PhaseEntry[] = [];
       let packVersion = "1.0.0";
       let packSource: "builtin" | "community" = "builtin";
       if (packRegistry) {
         try {
           const loadedPack = packRegistry.get(key);
-          phases = loadedPack.definition.phases.map((p) => ({ id: p.id, department: p.department }));
+          phases = extractPhases(loadedPack);
           packVersion = loadedPack.definition.pack.version ?? "1.0.0";
           packSource = loadedPack.source === "built-in" ? "builtin" : "community";
         } catch {

@@ -14,27 +14,12 @@ interface WorkflowPackSettingsTabProps {
 function PhaseGraph({ phases }: { phases: LoadedPackEntry["phases"] }) {
   if (phases.length === 0) return null;
 
-  // Build a simple linear chain representation
-  // The research pipeline has a fan-out at crawl, handled as a note
-  const hasCrawl = phases.some((p) => p.id === "crawl");
-
-  if (hasCrawl) {
-    // Research pipeline: planning → crawl (×N, parallel) → synthesis → fact_check → final_report
-    return (
-      <div
-        className="mt-2 overflow-x-auto rounded px-3 py-2 font-mono text-[10px]"
-        style={{ background: "var(--th-bg-surface-hover)", color: "var(--th-text-secondary)" }}
-      >
-        <div>planning → crawl (parallel, fan-out) → synthesis → fact_check → final_report</div>
-        <div className="mt-0.5 text-[9px]" style={{ color: "var(--th-text-muted)" }}>
-          [planning:planning] [crawl:dev×N] [synthesis:planning] [fact_check:qa] [final_report:qa]
-        </div>
-      </div>
-    );
-  }
-
-  const chain = phases.map((p) => p.id).join(" → ");
-  const deptHints = phases.map((p) => `[${p.id}:${p.department}]`).join(" ");
+  const chain = phases
+    .map((p) => (p.fanOut ? `${p.id} (parallel, fan-out)` : p.id))
+    .join(" → ");
+  const deptHints = phases
+    .map((p) => `[${p.id}:${p.department}${p.fanOut ? "×N" : ""}]`)
+    .join(" ");
 
   return (
     <div
