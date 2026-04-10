@@ -1,10 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { z } from "zod/v4";
 import type { RuntimeContext } from "../../../types/runtime-context.ts";
 import { logger } from "../../../observability/logger.ts";
 
 const log = logger.child({ module: "ops" });
+
+const CreateCustomSkillSchema = z.object({
+  skillName: z
+    .string()
+    .min(1, "skillName is required")
+    .max(80)
+    .regex(/^[A-Za-z0-9_-]+$/, "skillName must be alphanumeric, dash, or underscore"),
+  content: z.string().min(1, "content is required").max(512_000, "content too large (max 512KB)"),
+  providers: z.array(z.string()).min(1, "At least one provider is required"),
+});
 
 const CUSTOM_SKILL_NAME_RE = /^[A-Za-z0-9_-]{1,80}$/;
 
@@ -43,28 +54,35 @@ export function registerCustomSkillRoutes(
 
   app.post("/api/skills/custom", async (req, res) => {
     try {
-      const parsedSkillName = parseCustomSkillName(req.body?.skillName);
+      const parseResult = CreateCustomSkillSchema.safeParse(req.body ?? {});
+      if (!parseResult.success) {
+        const issues = parseResult.error.issues.map((issue) => {
+          const p = issue.path.length > 0 ? issue.path.join(".") + ": " : "";
+          return p + issue.message;
+        });
+        return res.status(400).json({ ok: false, error: "validation_failed", message: issues.join("; ") });
+      }
+
+      const { skillName: rawSkillName, content: rawContent, providers: rawProviders } = parseResult.data;
+      const parsedSkillName = parseCustomSkillName(rawSkillName);
       const skillName = parsedSkillName?.inputName ?? "";
       const canonicalSkillName = parsedSkillName?.canonicalName ?? "";
-      const content = String(req.body?.content ?? "").trim();
-      const providers = normalizeSkillLearnProviders(req.body?.providers);
+      const content = rawContent.trim();
+      const providers = normalizeSkillLearnProviders(rawProviders);
 
-      if (!skillName) {
-        return res.status(400).json({ error: "skillName required" });
-      }
       if (!parsedSkillName) {
         return res
           .status(400)
-          .json({ error: "invalid skillName format (alphanumeric, dash, underscore, max 80 chars)" });
-      }
-      if (!content) {
-        return res.status(400).json({ error: "content required (skills.md file content)" });
-      }
-      if (content.length > 512_000) {
-        return res.status(400).json({ error: "content too large (max 512KB)" });
+          .json({
+            ok: false,
+            error: "invalid_skill_name",
+            message: "Invalid skillName format (alphanumeric, dash, underscore, max 80 chars)",
+          });
       }
       if (providers.length === 0) {
-        return res.status(400).json({ error: "providers required" });
+        return res
+          .status(400)
+          .json({ ok: false, error: "providers_required", message: "At least one valid provider is required" });
       }
 
       const customSkillsDir = path.join(logsDir, "..", "custom-skills");
@@ -182,12 +200,12 @@ export function registerCustomSkillRoutes(
     try {
       const parsedSkillName = parseCustomSkillName(req.params.skillName);
       if (!parsedSkillName) {
-        return res.status(400).json({ error: "invalid skillName" });
+        return res.status(400).json({ ok: false, error: "invalid skillName" });
       }
       const customSkillsDir = path.join(logsDir, "..", "custom-skills");
       const resolvedSkill = resolveCustomSkillDirectory(customSkillsDir, parsedSkillName.canonicalName);
       if (!resolvedSkill) {
-        return res.status(404).json({ error: "skill_not_found" });
+        return res.status(404).json({ ok: false, error: "skill_not_found" });
       }
       fs.rmSync(resolvedSkill.dirPath, { recursive: true, force: true });
 

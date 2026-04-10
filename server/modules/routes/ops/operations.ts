@@ -90,7 +90,7 @@ export function registerOperationsRoutes(ctx: OperationsRouteBaseDeps): void {
   function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: any): boolean {
     if (!shouldRequireCsrf(req)) return true;
     if (hasValidCsrfToken(req)) return true;
-    res.status(403).json({ error: "csrf_token_invalid" });
+    res.status(403).json({ ok: false, error: "csrf_token_invalid" });
     return false;
   }
 
@@ -290,12 +290,12 @@ export function registerOperationsRoutes(ctx: OperationsRouteBaseDeps): void {
   app.post("/api/operations/tasks/:id/kill", (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     const id = normalizeTextField(req.params.id);
-    if (!id) return res.status(400).json({ error: "invalid_id" });
+    if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
 
     const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id) as
       | { id: string; status: string; assigned_agent_id: string | null }
       | undefined;
-    if (!task) return res.status(404).json({ error: "task_not_found" });
+    if (!task) return res.status(404).json({ ok: false, error: "task_not_found" });
 
     const now = nowMs();
     const trackedChild = activeProcesses.get(id) as { pid?: number } | undefined;
@@ -335,10 +335,10 @@ export function registerOperationsRoutes(ctx: OperationsRouteBaseDeps): void {
   app.post("/api/operations/nodes/:id/drain", (req, res) => {
     if (!requireCsrfGuard(req, res)) return;
     const id = normalizeTextField(req.params.id);
-    if (!id) return res.status(400).json({ error: "invalid_id" });
+    if (!id) return res.status(400).json({ ok: false, error: "invalid_id" });
 
     const node = db.prepare("SELECT * FROM servers WHERE id = ?").get(id) as { id: string } | undefined;
-    if (!node) return res.status(404).json({ error: "node_not_found" });
+    if (!node) return res.status(404).json({ ok: false, error: "node_not_found" });
 
     const now = nowMs();
     db.prepare("UPDATE servers SET enabled = 0, status = 'offline', current_jobs = 0, updated_at = ? WHERE id = ?").run(
