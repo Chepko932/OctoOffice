@@ -1136,12 +1136,16 @@ export class GraphRunner {
       };
 
       const NODE_TYPE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
       const result = await Promise.race([
         nodeDef.execute(ctx),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`node type "${phase.node_type}" timed out after ${NODE_TYPE_TIMEOUT_MS}ms`)), NODE_TYPE_TIMEOUT_MS),
-        ),
-      ]);
+        new Promise<never>((_, reject) => {
+          timeoutHandle = setTimeout(
+            () => reject(new Error(`node type "${phase.node_type}" timed out after ${NODE_TYPE_TIMEOUT_MS}ms`)),
+            NODE_TYPE_TIMEOUT_MS,
+          );
+        }),
+      ]).finally(() => clearTimeout(timeoutHandle));
 
       // Persist declared outputs for both success and awaiting_approval.
       // For awaiting_approval the UI needs the data (plan, handoffs, etc.)
