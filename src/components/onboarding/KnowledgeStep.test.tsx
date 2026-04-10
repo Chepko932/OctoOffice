@@ -196,4 +196,15 @@ describe("KnowledgeStep", () => {
     expect(screen.queryByText(/7 notes found/)).toBeNull();
     expect(screen.getByText("Continue")).toBeDisabled();
   });
+
+  it("renders Obsidian logo SVG", () => {
+    render(<KnowledgeStep onNext={onNext} onBack={onBack} />);
+    const svg = document.querySelector("svg[aria-label='Obsidian logo']");
+    expect(svg).toBeTruthy();
+  });
+
+  it("renders Obsidian Sync hint text", () => {
+    render(<KnowledgeStep onNext={onNext} onBack={onBack} />);
+    expect(screen.getByText(/Using Obsidian Sync\?/)).toBeTruthy();
+  });
 });
