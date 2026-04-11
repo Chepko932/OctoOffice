@@ -612,6 +612,22 @@ export class GraphRunner {
   }
 
   // =========================================================================
+  // buildPhaseContext — position-in-workflow summary for agent prompts
+  // =========================================================================
+
+  buildPhaseContext(pack: LoadedPack, phaseId: string): string {
+    const phaseIds = pack.graph.phases.map((p) => p.id);
+    const currentIndex = phaseIds.indexOf(phaseId);
+    if (currentIndex === -1) return "";
+
+    const total = phaseIds.length;
+    const position = currentIndex + 1;
+    const phaseList = phaseIds.map((id, i) => `${i === currentIndex ? "→" : " "} ${i + 1}. ${id}`).join("\n");
+
+    return `[Workflow Progress] Phase ${position}/${total}\n${phaseList}`;
+  }
+
+  // =========================================================================
   // buildPhasePrompt
   // =========================================================================
 
