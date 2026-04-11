@@ -22,9 +22,10 @@ input:
       label:
         en: "Task Type"
         ko: "작업 유형"
-      description:
-        en: "bug, feature, or greenfield"
-        ko: "버그, 기능, 또는 신규 프로젝트"
+      enum:
+        - bug
+        - feature
+        - greenfield
     - key: constraints
       type: string
       label:
@@ -58,7 +59,6 @@ phases:
     department: research
     guidance: "guidance/analysis.{lang}.md"
     skip_when: "input.skip_analysis"
-    depends_on: [research]
     inputs:
       - name: findings
         from: research.findings
@@ -76,7 +76,6 @@ phases:
     department: planning
     guidance: "guidance/planning.{lang}.md"
     gate: user_approval
-    depends_on: [analysis]
     inputs:
       - name: requirements
         from: analysis.requirements
@@ -96,7 +95,6 @@ phases:
     department: planning
     guidance: "guidance/architecture.{lang}.md"
     skip_when: "input.skip_architecture"
-    depends_on: [planning]
     inputs:
       - name: plan
         from: planning.plan
@@ -113,7 +111,6 @@ phases:
   - id: implementation
     department: dev
     guidance: "guidance/implementation.{lang}.md"
-    depends_on: [planning, architecture]
     inputs:
       - name: plan
         from: planning.plan
@@ -135,7 +132,6 @@ phases:
     department: testing
     guidance: "guidance/testing.{lang}.md"
     skip_when: "input.skip_testing"
-    depends_on: [implementation]
     inputs:
       - name: plan
         from: planning.plan
@@ -160,7 +156,6 @@ phases:
       rerun: implementation
       max_passes: 2
       flag_output: review_flags
-    depends_on: [testing, implementation]
     inputs:
       - name: plan
         from: planning.plan
