@@ -153,7 +153,7 @@ function makePack(phases: Phase[], key = "test_pack"): LoadedPack {
     input: { required: [], optional: [] },
     phases,
   };
-  return { key, source: "built-in", definition, graph, guidanceCache: new Map() };
+  return { key, source: "built-in", definition, graph, guidanceCache: new Map(), sharedGuidanceCache: new Map() };
 }
 
 function makeNodeTypeDef(

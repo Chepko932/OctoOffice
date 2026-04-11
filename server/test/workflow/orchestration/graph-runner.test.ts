@@ -133,7 +133,7 @@ function makePack(phases: Phase[], key = "test_pack"): LoadedPack {
     phases,
   };
 
-  return { key, source: "built-in", definition, graph, guidanceCache };
+  return { key, source: "built-in", definition, graph, guidanceCache, sharedGuidanceCache: new Map() };
 }
 
 // ---------------------------------------------------------------------------

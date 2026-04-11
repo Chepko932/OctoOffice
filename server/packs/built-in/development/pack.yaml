@@ -12,6 +12,7 @@ pack:
     en: "7-phase software development workflow — research, analysis, planning, architecture, implementation, testing, and review"
     ko: "리서치, 분석, 계획, 아키텍처, 구현, 테스트, 리뷰의 7단계 소프트웨어 개발 워크플로우"
   icon: "💻"
+  shared_guidance: "guidance/shared.{lang}.md"
   agent_routing: department
 
 input:

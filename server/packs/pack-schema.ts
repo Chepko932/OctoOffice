@@ -151,6 +151,10 @@ export const PackDefinitionSchema = z.object({
     description: z.record(z.string(), z.string()),
     icon: z.string().optional(),
     agent_routing: z.enum(["department", "single"]).default("department"),
+    shared_guidance: z
+      .string()
+      .regex(/\{lang\}/, "Shared guidance path must contain {lang} placeholder")
+      .optional(),
   }),
   input: z.object({
     required: z.array(PackInputFieldSchema).default([]),

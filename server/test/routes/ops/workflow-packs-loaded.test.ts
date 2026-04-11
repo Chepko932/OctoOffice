@@ -32,6 +32,7 @@ function stubPack(phases: LoadedPack["definition"]["phases"], overrides?: Partia
       terminals: phases.length ? [phases[phases.length - 1].id] : [],
     } as LoadedPack["graph"],
     guidanceCache: new Map(),
+    sharedGuidanceCache: new Map(),
     ...overrides,
   };
 }
