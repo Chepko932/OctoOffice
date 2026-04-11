@@ -77,7 +77,7 @@ function makePack(phases: Phase[], key = "test_pack", source: "built-in" | "comm
     phases,
   };
 
-  return { key, source, definition, graph, guidanceCache };
+  return { key, source, definition, graph, guidanceCache, sharedGuidanceCache: new Map() };
 }
 
 // Minimal mock DB — hooks receive it in context but our fixture hooks don't use it

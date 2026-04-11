@@ -773,11 +773,12 @@ Whenever you complete a subtask, report it in this format:
               const currentGraphPhaseId = rawGraphPhaseId.includes(":")
                 ? rawGraphPhaseId.split(":")[0]
                 : rawGraphPhaseId;
+              const phaseContext = graphRunner.buildPhaseContext(registryPackForPhase, currentGraphPhaseId);
               const phaseGuidance = graphRunner.buildPhasePrompt(registryPackForPhase, currentGraphPhaseId, taskLang);
               if (phaseGuidance) {
-                pipelinePhaseHint = `\n[Current Pipeline Phase] ${currentGraphPhaseId}\n${phaseGuidance}`;
+                pipelinePhaseHint = `\n${phaseContext}\n\n[Current Pipeline Phase] ${currentGraphPhaseId}\n${phaseGuidance}`;
               } else {
-                pipelinePhaseHint = `\n[Current Pipeline Phase] ${currentGraphPhaseId}`;
+                pipelinePhaseHint = `\n${phaseContext}\n\n[Current Pipeline Phase] ${currentGraphPhaseId}`;
               }
             }
           }

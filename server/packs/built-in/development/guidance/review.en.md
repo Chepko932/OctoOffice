@@ -20,12 +20,8 @@ Save review to dev_output/review_result.md:
 ## Verdict, ## Plan Compliance, ## Issues Found, ## Security Review, ## Test Assessment
 
 Save flags to dev_output/review_flags.json:
-{ "verdict": "pass|fail", "issues": [{ "severity": "critical|major|minor", "description": "...", "file": "...", "line": 0 }] }
+{ "failures": [{ "severity": "critical|major|minor", "description": "...", "file": "...", "line": 0 }] }
 
-[Project Context Update]
-After completing your work, update the project's CLAUDE.md if relevant:
-- Status section: OVERWRITE with current state (what's done, what's next, open items)
-- Decisions section: APPEND only if you made architecture/design choices (format: "- YYYY-MM-DD: decision")
-- Architecture/Conventions: UPDATE only if project structure or patterns changed
-- Overview: UPDATE only if project scope changed fundamentally
-Keep each section concise — facts only, no narration. Do not remove existing content from other sections.
+If PASS (no critical/major issues):
+{ "failures": [] }
+

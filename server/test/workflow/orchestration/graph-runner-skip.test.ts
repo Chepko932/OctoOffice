@@ -124,7 +124,7 @@ function makeTestPack(): LoadedPack {
     phases,
   };
 
-  return { key: "test_pack", source: "built-in", definition, graph, guidanceCache };
+  return { key: "test_pack", source: "built-in", definition, graph, guidanceCache, sharedGuidanceCache: new Map() };
 }
 
 // ---------------------------------------------------------------------------
@@ -204,6 +204,7 @@ describe("GraphRunner.seedSubtasks with skipped_phases", () => {
       definition,
       graph,
       guidanceCache: new Map(),
+      sharedGuidanceCache: new Map(),
     };
 
     // Skip only implementation — analysis is NOT skipped, so review should stay blocked

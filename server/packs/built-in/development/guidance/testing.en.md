@@ -22,10 +22,3 @@ Save test results to dev_output/test_results.md:
 Save coverage to dev_output/coverage.json:
 { "tests_written": 0, "tests_passed": 0, "tests_failed": 0, "coverage_delta": "+X%", "issues": [...] }
 
-[Project Context Update]
-After completing your work, update the project's CLAUDE.md if relevant:
-- Status section: OVERWRITE with current state (what's done, what's next, open items)
-- Decisions section: APPEND only if you made architecture/design choices (format: "- YYYY-MM-DD: decision")
-- Architecture/Conventions: UPDATE only if project structure or patterns changed
-- Overview: UPDATE only if project scope changed fundamentally
-Keep each section concise — facts only, no narration. Do not remove existing content from other sections.

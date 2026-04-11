@@ -23,6 +23,7 @@ pack:
     en: "A 3-phase workflow: plan, execute, review"
   icon: "🚀"
   agent_routing: department              # "department" (one agent per dept) or "single"
+  # shared_guidance: "guidance/shared.{lang}.md"  # Optional: common content for all phases
 
 # ---------------------------------------------------------------------------
 # User Inputs — what the user fills in when creating a task with this pack

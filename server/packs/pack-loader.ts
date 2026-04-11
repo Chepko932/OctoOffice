@@ -15,6 +15,8 @@ export interface LoadedPack {
   graph: PackGraph;
   /** "phaseId.lang" → markdown content */
   guidanceCache: Map<string, string>;
+  /** "lang" → shared guidance content (prepended to all phases) */
+  sharedGuidanceCache: Map<string, string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -95,12 +97,30 @@ export class PackLoader {
       }
     }
 
+    // Load shared guidance (pack-level, prepended to all phases)
+    const sharedGuidanceCache = new Map<string, string>();
+    if (definition.pack.shared_guidance) {
+      for (const lang of SUPPORTED_LANGS) {
+        const sharedPath = path.join(dir, definition.pack.shared_guidance.replace("{lang}", lang));
+        try {
+          const content = await fs.readFile(sharedPath, "utf8");
+          sharedGuidanceCache.set(lang, content.trim());
+        } catch {
+          // Missing language file is fine — English fallback applies
+        }
+      }
+      if (sharedGuidanceCache.size === 0) {
+        console.warn(`[PackLoader] shared_guidance defined for "${definition.pack.key}" but no files found`);
+      }
+    }
+
     return {
       key: definition.pack.key,
       source,
       definition,
       graph,
       guidanceCache,
+      sharedGuidanceCache,
     };
   }
 

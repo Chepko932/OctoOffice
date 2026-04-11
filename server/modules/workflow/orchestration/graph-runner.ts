@@ -612,14 +612,36 @@ export class GraphRunner {
   }
 
   // =========================================================================
+  // buildPhaseContext — position-in-workflow summary for agent prompts
+  // =========================================================================
+
+  buildPhaseContext(pack: LoadedPack, phaseId: string): string {
+    const phaseIds = pack.graph.phases.map((p) => p.id);
+    const currentIndex = phaseIds.indexOf(phaseId);
+    if (currentIndex === -1) return "";
+
+    const total = phaseIds.length;
+    const position = currentIndex + 1;
+    const phaseList = phaseIds.map((id, i) => `${i === currentIndex ? "→" : " "} ${i + 1}. ${id}`).join("\n");
+
+    return `[Workflow Progress] Phase ${position}/${total}\n${phaseList}`;
+  }
+
+  // =========================================================================
   // buildPhasePrompt
   // =========================================================================
 
   buildPhasePrompt(pack: LoadedPack, phaseId: string, lang: string): string {
-    // Get guidance from cache with fallback to "en"
-    const guidance = pack.guidanceCache.get(`${phaseId}.${lang}`) ?? pack.guidanceCache.get(`${phaseId}.en`) ?? "";
-
     const parts: string[] = [];
+
+    // Shared pack-level guidance (common to all phases)
+    const shared = pack.sharedGuidanceCache.get(lang) ?? pack.sharedGuidanceCache.get("en") ?? "";
+    if (shared) {
+      parts.push(shared);
+    }
+
+    // Phase-specific guidance
+    const guidance = pack.guidanceCache.get(`${phaseId}.${lang}`) ?? pack.guidanceCache.get(`${phaseId}.en`) ?? "";
     if (guidance) {
       parts.push(guidance);
     }
@@ -633,7 +655,7 @@ export class GraphRunner {
       }
     }
 
-    return parts.join("\n");
+    return parts.join("\n\n");
   }
 
   // =========================================================================
