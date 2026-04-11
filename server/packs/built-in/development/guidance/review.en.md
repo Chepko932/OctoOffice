@@ -20,7 +20,10 @@ Save review to dev_output/review_result.md:
 ## Verdict, ## Plan Compliance, ## Issues Found, ## Security Review, ## Test Assessment
 
 Save flags to dev_output/review_flags.json:
-{ "verdict": "pass|fail", "issues": [{ "severity": "critical|major|minor", "description": "...", "file": "...", "line": 0 }] }
+{ "failures": [{ "severity": "critical|major|minor", "description": "...", "file": "...", "line": 0 }] }
+
+If PASS (no critical/major issues):
+{ "failures": [] }
 
 [Project Context Update]
 After completing your work, update the project's CLAUDE.md if relevant:
