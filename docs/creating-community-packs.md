@@ -489,18 +489,22 @@ The server validates packs at startup. Check the server logs for errors.
 1. Place your pack in `server/packs/community/your_pack/`
 2. Start the server: `pnpm dev`
 3. Check the logs for validation errors
-4. Verify via API: `curl http://localhost:8790/api/ops/workflow-packs/registry`
-5. Open the Workflows tab in the UI — your pack should appear in the selector
-6. Create a test task with your pack to verify the full flow
+4. Open the Workflows tab in the UI — your pack should appear in the selector
+5. Create a test task with your pack to verify the full flow
 
 ### Validate via API
 
+All API endpoints require authentication. From localhost, first obtain a session cookie via `/api/auth/session`, then use it for subsequent requests:
+
 ```bash
-# Check loaded packs (GET endpoints are public on localhost)
-curl http://localhost:8790/api/ops/workflow-packs/registry
+# Step 1: Get session cookie (localhost only — issues cookie + CSRF token)
+curl -c cookies.txt http://localhost:8790/api/auth/session
+
+# Step 2: Check loaded packs
+curl -b cookies.txt http://localhost:8790/api/ops/workflow-packs/registry
 ```
 
-To validate a pack definition without saving, use the **Workflows tab → JSON → Validate** button in the UI. The validation API endpoint (`POST /api/ops/workflow-packs/validate`) requires a CSRF token, so using it via curl requires obtaining a token from `/api/auth/status` first — the UI handles this automatically.
+To validate a pack definition without saving, use the **Workflows tab → JSON → Validate** button in the UI. The validation endpoint (`POST /api/ops/workflow-packs/validate`) additionally requires a CSRF token header (`x-csrf-token`), which the UI handles automatically.
 
 ## Override Built-in Packs
 
