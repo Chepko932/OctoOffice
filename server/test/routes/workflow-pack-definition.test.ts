@@ -54,6 +54,7 @@ function createMockPackRegistry() {
             terminals: ["implementation"],
           },
           guidanceCache: new Map([["implementation.en", "# Implementation Guide"]]),
+          sharedGuidanceCache: new Map(),
         };
       }
       throw new Error(`Pack not found: "${key}"`);

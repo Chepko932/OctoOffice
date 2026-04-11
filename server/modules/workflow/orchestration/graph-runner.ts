@@ -616,10 +616,16 @@ export class GraphRunner {
   // =========================================================================
 
   buildPhasePrompt(pack: LoadedPack, phaseId: string, lang: string): string {
-    // Get guidance from cache with fallback to "en"
-    const guidance = pack.guidanceCache.get(`${phaseId}.${lang}`) ?? pack.guidanceCache.get(`${phaseId}.en`) ?? "";
-
     const parts: string[] = [];
+
+    // Shared pack-level guidance (common to all phases)
+    const shared = pack.sharedGuidanceCache.get(lang) ?? pack.sharedGuidanceCache.get("en") ?? "";
+    if (shared) {
+      parts.push(shared);
+    }
+
+    // Phase-specific guidance
+    const guidance = pack.guidanceCache.get(`${phaseId}.${lang}`) ?? pack.guidanceCache.get(`${phaseId}.en`) ?? "";
     if (guidance) {
       parts.push(guidance);
     }
@@ -633,7 +639,7 @@ export class GraphRunner {
       }
     }
 
-    return parts.join("\n");
+    return parts.join("\n\n");
   }
 
   // =========================================================================
