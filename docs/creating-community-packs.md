@@ -81,6 +81,19 @@ That's it — ~25 lines of YAML for a working workflow.
 | `description`    | Yes      | Localized descriptions                               |
 | `icon`           | No       | Emoji for UI display (e.g. `"🔬"`)                  |
 | `agent_routing`  | No       | `"department"` (default) or `"single"`              |
+| `shared_guidance` | No       | Path to shared guidance file prepended to every phase. Must contain `{lang}`. |
+
+#### Shared Guidance
+
+To avoid repeating the same instructions in every phase guidance file, use `shared_guidance`:
+
+```yaml
+pack:
+  key: my_pack
+  shared_guidance: "guidance/shared.{lang}.md"   # Prepended to every phase
+```
+
+The content of this file is prepended to each phase's guidance automatically. Only create it if you have content that applies to ALL phases (e.g. output conventions, CLAUDE.md update rules).
 
 ### `input:` (required, can be empty)
 
