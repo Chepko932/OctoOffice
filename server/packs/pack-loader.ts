@@ -141,7 +141,7 @@ export class PackLoader {
     const packs: LoadedPack[] = [];
 
     for (const entry of entries) {
-      if (!entry.isDirectory()) {
+      if (!entry.isDirectory() || entry.name.startsWith("_")) {
         continue;
       }
 

@@ -432,7 +432,15 @@ dependencies, and execution mode.
 | **Video Pre-Production** | `VID` | ComfyUI video pipeline | Creative Direction, Visual Production, Visual QA |
 
 Select packs in **Settings > General > Office Workflow Pack**.
-Create custom packs in `server/packs/community/` — zero code changes required.
+
+**Create your own pack:**&nbsp; Copy the starter template and edit the YAML — zero code changes required.
+
+```bash
+cp -r server/packs/community/_template server/packs/community/my_pack
+# Edit pack.yaml + guidance files, restart the server — done.
+```
+
+See the full [Community Pack Creation Guide](docs/creating-community-packs.md) for schema reference, guidance writing tips, and common patterns.
 
 </div>
 
