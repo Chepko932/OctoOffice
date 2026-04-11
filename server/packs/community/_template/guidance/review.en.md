@@ -16,8 +16,8 @@ Save as output/review.md:
 - Issues found (if any)
 - Recommendations
 
-If FAIL, save as output/review_issues.json:
-{ "verdict": "fail", "issues": [{ "step": "...", "problem": "...", "suggestion": "..." }] }
+If FAIL, save as output/review_issues.json (must use "failures" key for retry trigger):
+{ "failures": [{ "step": "...", "problem": "...", "suggestion": "..." }] }
 
 If PASS, save as output/review_issues.json:
-{ "verdict": "pass", "issues": [] }
+{ "failures": [] }

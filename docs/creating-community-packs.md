@@ -24,7 +24,7 @@ server/packs/community/my_pack/
     └── phase_three.en.md
 ```
 
-The server auto-discovers any subdirectory of `server/packs/community/` containing a `pack.yaml`.
+The server auto-discovers any subdirectory of `server/packs/community/` containing a `pack.yaml`. Directories starting with `_` (like `_template`) are skipped by the loader.
 
 ## Minimal Pack Example
 
@@ -439,6 +439,15 @@ If a review phase fails, automatically re-run an earlier phase:
       path: output/review_issues.json
 ```
 
+The `flag_output` JSON must use one of these structures for the graph runner to detect a failure:
+
+- **Array:** `[{ "problem": "..." }, ...]` — non-empty array triggers rerun
+- **Object with `failures` key:** `{ "failures": [{ "problem": "..." }] }` — non-empty `failures` array triggers rerun
+- **Object with `items` key:** `{ "items": [...] }` — non-empty `items` array triggers rerun
+- **Object with `regen_needed` flag:** `{ "regen_needed": true }` — boolean flag triggers rerun
+
+Other structures (e.g. `{ "issues": [...] }`) are **not recognized** and will not trigger a retry.
+
 ### External Capability (Connector)
 
 Use an external service like web search or image generation:
@@ -487,14 +496,11 @@ The server validates packs at startup. Check the server logs for errors.
 ### Validate via API
 
 ```bash
-# Validate without saving
-curl -X POST http://localhost:8790/api/ops/workflow-packs/validate \
-  -H "Content-Type: application/json" \
-  -d @your-pack-definition.json
-
-# Check loaded packs
+# Check loaded packs (GET endpoints are public on localhost)
 curl http://localhost:8790/api/ops/workflow-packs/registry
 ```
+
+To validate a pack definition without saving, use the **Workflows tab → JSON → Validate** button in the UI. The validation API endpoint (`POST /api/ops/workflow-packs/validate`) requires a CSRF token, so using it via curl requires obtaining a token from `/api/auth/status` first — the UI handles this automatically.
 
 ## Override Built-in Packs
 
