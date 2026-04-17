@@ -2,8 +2,6 @@
 # Usage:
 #   Production:  docker compose --profile prod up --build
 #   Development: docker compose --profile dev up --build
-#   Remote:      docker compose --profile prod -f compose.yaml -f compose.remote.yaml up --build
-#                (set BIND_HOST in .env to your Tailscale/LAN IP)
 
 services:
   octooffice:
@@ -12,7 +10,7 @@ services:
       target: production
     profiles: [prod]
     ports:
-      - "127.0.0.1:8790:8790"
+      - "${BIND_HOST:-127.0.0.1}:8790:8790"
     volumes:
       - octooffice-data:/data
       - ./workspaces:/workspaces
@@ -29,8 +27,8 @@ services:
       target: dev
     profiles: [dev]
     ports:
-      - "127.0.0.1:8800:8800"
-      - "127.0.0.1:8790:8790"
+      - "${BIND_HOST:-127.0.0.1}:8800:8800"
+      - "${BIND_HOST:-127.0.0.1}:8790:8790"
     volumes:
       - .:/app
       - dev-node-modules:/app/node_modules

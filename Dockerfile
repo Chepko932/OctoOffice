@@ -57,6 +57,7 @@ RUN chown -R node:node node_modules \
 RUN git config --system --add safe.directory '*'
 
 COPY scripts/docker-dev-entrypoint.sh /usr/local/bin/docker-dev-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-dev-entrypoint.sh
 
 EXPOSE 8800 8790
 
@@ -80,6 +81,9 @@ FROM base AS production
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
+
+# gosu for dropping privileges in the entrypoint
+RUN apt-get update && apt-get install -y --no-install-recommends gosu && rm -rf /var/lib/apt/lists/*
 
 # Create data + workspaces directories
 RUN mkdir -p /data /workspaces && chown node:node /data /workspaces
@@ -110,14 +114,18 @@ COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/AGENTS.md ./
 COPY --from=builder /app/templates ./templates/
 
+# Copy production entrypoint (chmod so a Windows clone without filemode also works)
+COPY scripts/docker-prod-entrypoint.sh /usr/local/bin/docker-prod-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-prod-entrypoint.sh
+
 # Public assets are baked into dist/ by vite build, but also needed for
 # any direct references. They're already in dist/ so no extra copy needed.
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -f http://localhost:8790/health || exit 1
 
-USER node
-
 EXPOSE 8790
 
+# Entrypoint runs as root to fix /workspaces + /data ownership, then drops to node
+ENTRYPOINT ["docker-prod-entrypoint.sh"]
 CMD ["pnpm", "start"]

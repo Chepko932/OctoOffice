@@ -121,11 +121,11 @@ Conservative by design — max 3 decisions per tick, only acts on clear signals.
 
 When you submit follow-up feedback, the CEO makes an intelligent routing decision:
 
-| Decision | When | Effect |
-|:--------:|:----:|:------:|
-| **Supplement** | Small fix or clarification | Routes to the best-fit agent (may differ from original) |
-| **Pipeline Reset** | Significant rework | Resets workflow phases from a specified point |
-| **New Task** | Out of scope | Creates a separate linked task with its own pipeline |
+|      Decision      |            When            |                         Effect                          |
+| :----------------: | :------------------------: | :-----------------------------------------------------: |
+|   **Supplement**   | Small fix or clarification | Routes to the best-fit agent (may differ from original) |
+| **Pipeline Reset** |     Significant rework     |      Resets workflow phases from a specified point      |
+|    **New Task**    |        Out of scope        |  Creates a separate linked task with its own pipeline   |
 
 </div>
 
@@ -148,11 +148,11 @@ Requires a session mapping (messenger channel → agent). The agent responds in 
 
 ### Prerequisites
 
-| Tool | Version | Install |
-|:----:|:-------:|:-------:|
-| **Node.js** | >= 22 | [nodejs.org](https://nodejs.org/) |
-| **pnpm** | latest | `corepack enable` (built into Node.js) |
-| **Git** | any | [git-scm.com](https://git-scm.com/) |
+|    Tool     | Version |                Install                 |
+| :---------: | :-----: | :------------------------------------: |
+| **Node.js** |  >= 22  |   [nodejs.org](https://nodejs.org/)    |
+|  **pnpm**   | latest  | `corepack enable` (built into Node.js) |
+|   **Git**   |   any   |  [git-scm.com](https://git-scm.com/)   |
 
 </div>
 
@@ -239,6 +239,22 @@ docker compose --profile dev up --build     # Development (Vite :8800, API :8790
   All CLI providers are pre-installed in the image. SQLite persisted to a Docker volume.
 </p>
 
+<div align="center">
+
+**Remote access (Tailscale / LAN)** — set `BIND_HOST` in `.env` to bind ports to a non-loopback IP:
+
+</div>
+
+```bash
+# .env
+BIND_HOST="100.x.x.x"   # your Tailscale IP, or 0.0.0.0 for every interface
+```
+
+<p align="center">
+  Default is <code>127.0.0.1</code> (localhost only). Combined with the login password in
+  <strong>Settings → General → Remote Access</strong>, this gives you encrypted remote access over Tailscale.
+</p>
+
 ---
 
 <a id="features"></a>
@@ -284,12 +300,12 @@ drag-and-drop, pack-aware phase views, filters, and batch operations.
 
 Four modes in one:
 
-| Mode | Purpose |
-|:----:|:-------:|
-| **Visualizer** | Read-only graph of any pack's phase DAG |
-| **Monitor** | Live execution overlay — watch phases turn green in real time |
-| **Editor** | Drag-to-connect ports, property panel, YAML preview + save |
-| **Builder** | Create new packs from scratch with a node palette and guidance editor |
+|      Mode      |                                Purpose                                |
+| :------------: | :-------------------------------------------------------------------: |
+| **Visualizer** |                Read-only graph of any pack's phase DAG                |
+|  **Monitor**   |     Live execution overlay — watch phases turn green in real time     |
+|   **Editor**   |      Drag-to-connect ports, property panel, YAML preview + save       |
+|  **Builder**   | Create new packs from scratch with a node palette and guidance editor |
 
 Built with React Flow. Node types from the registry appear in the palette, grouped by category.
 
@@ -339,12 +355,12 @@ Works in the Web UI and all connected messenger channels. Multi-language respons
 
 ### CEO Directives & Routing
 
-| Prefix | Effect |
-|:------:|:------:|
-| `$ Build a REST API` | Broadcast to all agents, delegated via Planning |
+|             Prefix             |                      Effect                      |
+| :----------------------------: | :----------------------------------------------: |
+|      `$ Build a REST API`      | Broadcast to all agents, delegated via Planning  |
 | `$ @design @qa Redesign login` | Targeted — specific departments receive the task |
-| `Fix the null check` | Direct chat with the session-mapped agent |
-| `1` or `approve` | Decision reply — approves the pending action |
+|      `Fix the null check`      |    Direct chat with the session-mapped agent     |
+|        `1` or `approve`        |   Decision reply — approves the pending action   |
 
 </div>
 
@@ -422,14 +438,14 @@ dependencies, and execution mode.
 
 **Execution modes:** `agent` (LLM executes) · `hybrid` (agent + connector guidance) · `server` (connector executes directly)
 
-| Pack | Key | Focus | Departments |
-|:----:|:---:|:-----:|:-----------:|
-| **Development** | `DEV` | Engineering baseline | Planning, Development, Design, QA/QC, DevSecOps, Operations |
-| **Design Studio** | `DSN` | UI design & design systems | Design Planning, UI Design, Design QA, Handoff Engineering |
-| **Report** | `RPT` | Document production | Editorial Planning, Research Engine, Doc Design, Review Desk |
-| **Web Research** | `WEB` | Citation-first research | Research Strategy, Crawler Team, Fact Check |
-| **Novel** | `NOV` | Creative writing | Worldbuilding, Narrative Engine, Character Art, Tone QA |
-| **Video Pre-Production** | `VID` | ComfyUI video pipeline | Creative Direction, Visual Production, Visual QA |
+|           Pack           |  Key  |           Focus            |                         Departments                          |
+| :----------------------: | :---: | :------------------------: | :----------------------------------------------------------: |
+|     **Development**      | `DEV` |    Engineering baseline    | Planning, Development, Design, QA/QC, DevSecOps, Operations  |
+|    **Design Studio**     | `DSN` | UI design & design systems |  Design Planning, UI Design, Design QA, Handoff Engineering  |
+|        **Report**        | `RPT` |    Document production     | Editorial Planning, Research Engine, Doc Design, Review Desk |
+|     **Web Research**     | `WEB` |  Citation-first research   |         Research Strategy, Crawler Team, Fact Check          |
+|        **Novel**         | `NOV` |      Creative writing      |   Worldbuilding, Narrative Engine, Character Art, Tone QA    |
+| **Video Pre-Production** | `VID` |   ComfyUI video pipeline   |       Creative Direction, Visual Production, Visual QA       |
 
 Select packs in **Settings > General > Office Workflow Pack**.
 
@@ -503,15 +519,15 @@ OctoOffice supports three provider paths:
 
 ### CLI Providers
 
-| Provider | Install | Auth |
-|:--------:|:-------:|:----:|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | `npm i -g @anthropic-ai/claude-code` | `claude` (follow prompts) |
-| [Codex CLI](https://github.com/openai/codex) | `npm i -g @openai/codex` | `OPENAI_API_KEY` in `.env` |
-| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `npm i -g @google/gemini-cli` | OAuth via Settings |
-| [OpenCode](https://github.com/opencode-ai/opencode) | `npm i -g opencode` | Provider-specific |
-| [OpenClaw](https://docs.openclaw.ai/cli) | `npm i -g openclaw` | Profile-based (`--profile`) |
-| [GitHub Copilot](https://github.com/github/copilot-cli) | `npm i -g @githubnext/github-copilot-cli` | `gh auth login` |
-| [Antigravity](https://github.com/antigravity-official/antigravity) | `npm i -g antigravity` | Provider-specific |
+|                              Provider                              |                  Install                  |            Auth             |
+| :----------------------------------------------------------------: | :---------------------------------------: | :-------------------------: |
+|   [Claude Code](https://docs.anthropic.com/en/docs/claude-code)    |   `npm i -g @anthropic-ai/claude-code`    |  `claude` (follow prompts)  |
+|            [Codex CLI](https://github.com/openai/codex)            |         `npm i -g @openai/codex`          | `OPENAI_API_KEY` in `.env`  |
+|     [Gemini CLI](https://github.com/google-gemini/gemini-cli)      |       `npm i -g @google/gemini-cli`       |     OAuth via Settings      |
+|        [OpenCode](https://github.com/opencode-ai/opencode)         |            `npm i -g opencode`            |      Provider-specific      |
+|              [OpenClaw](https://docs.openclaw.ai/cli)              |            `npm i -g openclaw`            | Profile-based (`--profile`) |
+|      [GitHub Copilot](https://github.com/github/copilot-cli)       | `npm i -g @githubnext/github-copilot-cli` |       `gh auth login`       |
+| [Antigravity](https://github.com/antigravity-official/antigravity) |          `npm i -g antigravity`           |      Provider-specific      |
 
 Configure providers and models in **Settings > CLI Tools**.
 
@@ -548,32 +564,32 @@ Configure channels in **Settings > Channel Messages**.
 
 ### Bidirectional (built-in receivers)
 
-| Channel | Protocol | Requirements |
-|:-------:|:--------:|:------------:|
+|   Channel    |   Protocol   |                         Requirements                          |
+| :----------: | :----------: | :-----------------------------------------------------------: |
 | **Telegram** | Long-polling | Bot token from [@BotFather](https://t.me/BotFather) + chat ID |
-| **Discord** | Polling | Bot token + channel ID |
+| **Discord**  |   Polling    |                    Bot token + channel ID                     |
 
 ### Outbound-only
 
-| Channel | Transport | Requirements |
-|:-------:|:---------:|:------------:|
-| **Slack** | Bot API | Bot token + channel ID |
-| **WhatsApp** | Cloud API | Access token + phone number ID |
-| **Google Chat** | Webhook | Webhook URL |
-| **Signal** | RPC | Signal RPC base URL |
-| **iMessage** | macOS native | macOS only |
+|     Channel     |  Transport   |          Requirements          |
+| :-------------: | :----------: | :----------------------------: |
+|    **Slack**    |   Bot API    |     Bot token + channel ID     |
+|  **WhatsApp**   |  Cloud API   | Access token + phone number ID |
+| **Google Chat** |   Webhook    |          Webhook URL           |
+|   **Signal**    |     RPC      |      Signal RPC base URL       |
+|  **iMessage**   | macOS native |           macOS only           |
 
 All tokens encrypted at rest (AES-256-GCM).
 
 ### Message Routing
 
-| You send | What happens |
-|:--------:|:------------:|
-| `$ Build a REST API for users` | CEO directive — broadcast, delegated to best-fit agent |
-| `$ @design @qa Redesign login` | Targeted directive — specific departments involved |
-| `Fix the null check in auth.ts` | Direct agent chat via session mapping |
-| `1` or `approve` | Decision reply — approves pending action |
-| `/new` | Resets conversation history with mapped agent |
+|            You send             |                      What happens                      |
+| :-----------------------------: | :----------------------------------------------------: |
+| `$ Build a REST API for users`  | CEO directive — broadcast, delegated to best-fit agent |
+| `$ @design @qa Redesign login`  |   Targeted directive — specific departments involved   |
+| `Fix the null check in auth.ts` |         Direct agent chat via session mapping          |
+|        `1` or `approve`         |        Decision reply — approves pending action        |
+|             `/new`              |     Resets conversation history with mapped agent      |
 
 </div>
 
@@ -601,17 +617,17 @@ All tokens encrypted at rest (AES-256-GCM).
 
 ## Tech Stack
 
-| Layer | Technology |
-|:-----:|:---------:|
-| **Frontend** | React 19, Vite 7, TailwindCSS 4, TypeScript 5.9 |
-| **Pixel Art Engine** | Pixi.js 8 |
-| **Backend** | Express 5, SQLite (embedded, zero-config) |
-| **Real-time** | WebSocket (ws) |
-| **Validation** | Zod 4 |
-| **Workflow Editor** | React Flow (@xyflow/react) |
-| **Icons** | Lucide React |
-| **Routing** | React Router 7 |
-| **Export** | PptxGenJS, Remotion |
+|        Layer         |                   Technology                    |
+| :------------------: | :---------------------------------------------: |
+|     **Frontend**     | React 19, Vite 7, TailwindCSS 4, TypeScript 5.9 |
+| **Pixel Art Engine** |                    Pixi.js 8                    |
+|     **Backend**      |    Express 5, SQLite (embedded, zero-config)    |
+|    **Real-time**     |                 WebSocket (ws)                  |
+|    **Validation**    |                      Zod 4                      |
+| **Workflow Editor**  |           React Flow (@xyflow/react)            |
+|      **Icons**       |                  Lucide React                   |
+|     **Routing**      |                 React Router 7                  |
+|      **Export**      |               PptxGenJS, Remotion               |
 
 </div>
 
@@ -652,13 +668,13 @@ OctoOffice/
 
 Copy `.env.example` to `.env`. Key variables:
 
-| Variable | Required | Description |
-|:--------:|:--------:|:-----------:|
-| `OAUTH_ENCRYPTION_SECRET` | **Yes** | Encrypts OAuth/messenger tokens (AES-256-GCM) |
-| `INBOX_WEBHOOK_SECRET` | For webhooks | Shared secret for `/api/inbox` |
-| `PORT` | No | Server port (default: `8790`) |
-| `API_AUTH_TOKEN` | Recommended | Bearer token for non-loopback API access |
-| `DB_PATH` | No | SQLite path (default: `./octooffice.sqlite`) |
+|         Variable          |   Required   |                  Description                  |
+| :-----------------------: | :----------: | :-------------------------------------------: |
+| `OAUTH_ENCRYPTION_SECRET` |   **Yes**    | Encrypts OAuth/messenger tokens (AES-256-GCM) |
+|  `INBOX_WEBHOOK_SECRET`   | For webhooks |        Shared secret for `/api/inbox`         |
+|          `PORT`           |      No      |         Server port (default: `8790`)         |
+|     `API_AUTH_TOKEN`      | Recommended  |   Bearer token for non-loopback API access    |
+|         `DB_PATH`         |      No      | SQLite path (default: `./octooffice.sqlite`)  |
 
 See [`.env.example`](.env.example) for all available variables.
 
