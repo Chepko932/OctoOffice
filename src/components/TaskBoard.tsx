@@ -286,87 +286,125 @@ export function TaskBoard(props: TaskBoardProps) {
         onSearch={setSearch}
       />
 
-      <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-2 snap-x snap-proximity [scrollbar-width:thin]">
-        {COLUMNS.map((column) => {
-          const columnTasks = tasksByStatus[column.status] ?? [];
-          return (
-            <div
-              key={column.status}
-              className="taskboard-column flex w-[46vw] min-w-[160px] max-w-[260px] snap-start flex-shrink-0 flex-col rounded-xl sm:w-48 lg:w-56"
-              style={{
-                background: "var(--bg-surface)",
-                border: `1px solid ${column.color}22`,
-              }}
-            >
+      {tasks.length === 0 ? (
+        <div
+          className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl p-8 text-center"
+          style={{ background: "var(--bg-surface)", border: "1px dashed var(--border)" }}
+        >
+          <div
+            className="text-lg font-semibold"
+            style={{ color: "var(--text-primary)", fontFamily: "'Press Start 2P', monospace" }}
+          >
+            {t({
+              ko: "아직 업무가 없습니다",
+              en: "No tasks yet",
+              ja: "タスクがまだありません",
+              zh: "No tasks yet",
+              de: "Noch keine Aufgaben",
+            })}
+          </div>
+          <div
+            className="max-w-md text-sm"
+            style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace" }}
+          >
+            {t({
+              ko: "첫 번째 업무를 만들어 AI 에이전트 팀에게 작업을 위임하세요.",
+              en: "Create your first task and delegate it to your AI agent team.",
+              ja: "最初のタスクを作成し、AIエージェントチームに委任しましょう。",
+              zh: "Create your first task and delegate it to your AI agent team.",
+              de: "Erstelle deine erste Aufgabe und delegiere sie an dein KI-Agenten-Team.",
+            })}
+          </div>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="min-h-10 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-blue-500 active:scale-95"
+          >
+            + {t({ ko: "새 업무", en: "New Task", ja: "新規タスク", zh: "New Task", de: "Neue Aufgabe" })}
+          </button>
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-2 snap-x snap-proximity [scrollbar-width:thin]">
+          {COLUMNS.map((column) => {
+            const columnTasks = tasksByStatus[column.status] ?? [];
+            return (
               <div
-                className="flex items-center justify-between px-2.5 py-2"
+                key={column.status}
+                className="taskboard-column flex w-[46vw] min-w-[160px] max-w-[260px] snap-start flex-shrink-0 flex-col rounded-xl sm:w-48 lg:w-56"
                 style={{
-                  borderBottom: "1px solid var(--border)",
-                  background: `${column.color}08`,
+                  background: "var(--bg-surface)",
+                  border: `1px solid ${column.color}22`,
                 }}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: column.color }} />
-                  <span
-                    className="truncate text-[8px] font-semibold uppercase tracking-wide"
-                    style={{ color: column.color, fontFamily: "'Press Start 2P', monospace" }}
-                  >
-                    {taskStatusLabel(column.status, t)}
-                  </span>
-                </div>
-                <span
-                  className="ml-1 flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                <div
+                  className="flex items-center justify-between px-2.5 py-2"
                   style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    color: column.color,
-                    background: `${column.color}22`,
-                    border: `1px solid ${column.color}44`,
-                    minWidth: 20,
-                    textAlign: "center",
+                    borderBottom: "1px solid var(--border)",
+                    background: `${column.color}08`,
                   }}
                 >
-                  {columnTasks.length}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-2">
-                {columnTasks.length === 0 ? (
-                  <div
-                    className="flex min-h-16 items-center justify-center py-6"
-                    style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace", fontSize: 10 }}
-                  >
-                    {t({ ko: "비어 있음", en: "empty", ja: "空", zh: "empty", de: "leer" })}
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: column.color }} />
+                    <span
+                      className="truncate text-[8px] font-semibold uppercase tracking-wide"
+                      style={{ color: column.color, fontFamily: "'Press Start 2P', monospace" }}
+                    >
+                      {taskStatusLabel(column.status, t)}
+                    </span>
                   </div>
-                ) : (
-                  columnTasks.map((task) => (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      agents={agents}
-                      departments={departments}
-                      taskSubtasks={subtasksByTask[task.id] ?? []}
-                      isHiddenTask={hiddenTaskIds.has(task.id)}
-                      onUpdateTask={onUpdateTask}
-                      onDeleteTask={onDeleteTask}
-                      onAssignTask={onAssignTask}
-                      onRunTask={onRunTask}
-                      onStopTask={onStopTask}
-                      onPauseTask={onPauseTask}
-                      onResumeTask={onResumeTask}
-                      onOpenTerminal={onOpenTerminal}
-                      onOpenMeetingMinutes={onOpenMeetingMinutes}
-                      onMergeTask={onMergeTask}
-                      onDiscardTask={onDiscardTask}
-                      onHideTask={hideTask}
-                      onUnhideTask={unhideTask}
-                    />
-                  ))
-                )}
+                  <span
+                    className="ml-1 flex-shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      color: column.color,
+                      background: `${column.color}22`,
+                      border: `1px solid ${column.color}44`,
+                      minWidth: 20,
+                      textAlign: "center",
+                    }}
+                  >
+                    {columnTasks.length}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+                  {columnTasks.length === 0 ? (
+                    <div
+                      className="flex min-h-16 items-center justify-center py-6"
+                      style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace", fontSize: 10 }}
+                    >
+                      {t({ ko: "비어 있음", en: "empty", ja: "空", zh: "empty", de: "leer" })}
+                    </div>
+                  ) : (
+                    columnTasks.map((task) => (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        agents={agents}
+                        departments={departments}
+                        taskSubtasks={subtasksByTask[task.id] ?? []}
+                        isHiddenTask={hiddenTaskIds.has(task.id)}
+                        onUpdateTask={onUpdateTask}
+                        onDeleteTask={onDeleteTask}
+                        onAssignTask={onAssignTask}
+                        onRunTask={onRunTask}
+                        onStopTask={onStopTask}
+                        onPauseTask={onPauseTask}
+                        onResumeTask={onResumeTask}
+                        onOpenTerminal={onOpenTerminal}
+                        onOpenMeetingMinutes={onOpenMeetingMinutes}
+                        onMergeTask={onMergeTask}
+                        onDiscardTask={onDiscardTask}
+                        onHideTask={hideTask}
+                        onUnhideTask={unhideTask}
+                      />
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {showCreate && (
         <CreateTaskModal

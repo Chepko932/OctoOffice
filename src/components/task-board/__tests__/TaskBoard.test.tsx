@@ -65,17 +65,37 @@ describe("TaskBoard", () => {
     expect(screen.getByText("Task Board")).toBeInTheDocument();
   });
 
-  it("renders column headers for all statuses", () => {
-    render(<TaskBoard {...defaultProps} />);
+  it("renders column headers for all statuses when tasks exist", () => {
+    const tasks = [
+      {
+        id: "t1",
+        title: "Seed",
+        status: "inbox",
+        priority: 1,
+        created_at: 1000,
+        department_id: "",
+        assigned_agent_id: "",
+        task_type: "general",
+        hidden: 0,
+      },
+    ] as Parameters<typeof TaskBoard>[0]["tasks"];
+    render(<TaskBoard {...defaultProps} tasks={tasks} />);
     const columns = ["Inbox", "Planned", "In Progress", "Review", "Done", "Pending", "Cancelled"];
     for (const col of columns) {
       expect(screen.getByText(col)).toBeInTheDocument();
     }
   });
 
+  it("renders an empty state instead of columns when no tasks exist", () => {
+    render(<TaskBoard {...defaultProps} />);
+    expect(screen.getByText("No tasks yet")).toBeInTheDocument();
+    expect(screen.queryByText("Inbox")).not.toBeInTheDocument();
+  });
+
   it("renders the New Task button", () => {
     render(<TaskBoard {...defaultProps} />);
-    expect(screen.getByText(/New Task/)).toBeInTheDocument();
+    // One button in the header, one in the empty state when tasks are empty.
+    expect(screen.getAllByText(/New Task/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders the Active / All toggle button", () => {

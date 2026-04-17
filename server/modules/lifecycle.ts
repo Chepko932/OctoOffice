@@ -14,6 +14,7 @@ import { createCeoOrchestrator } from "./lifecycle/ceo-orchestrator.ts";
 import { createScheduledTaskRunner } from "./lifecycle/scheduled-task-runner.ts";
 import { attachWsBroadcast, logger, shutdownLogger } from "../observability/logger.ts";
 import { runRetention } from "../observability/retention.ts";
+import { getEncryptionSecretStatus } from "../oauth/helpers.ts";
 
 const log = logger.child({ module: "lifecycle" });
 
@@ -587,13 +588,22 @@ export function startLifecycle(ctx: RuntimeContext): void {
 
       const g = (msg: string) => `  \x1b[32m✓\x1b[0m ${msg}`;
       const y = (msg: string) => `  \x1b[33m✗\x1b[0m ${msg}`;
+      const r = (msg: string) => `  \x1b[31m✗\x1b[0m ${msg}`;
+
+      const secretStatus = getEncryptionSecretStatus();
+      const secretsCell =
+        secretStatus.status === "ok"
+          ? g("Secrets")
+          : secretStatus.status === "fallback"
+            ? y("Secrets (legacy)")
+            : r(`Secrets (${secretStatus.status})`);
 
       const lines = [
         "",
         "\x1b[36m┌─────────────────────────────────────────────────┐\x1b[0m",
         `\x1b[36m│\x1b[0m  OctoOffice v${PKG_VERSION} — Health Check`,
         "\x1b[36m├─────────────────────────────────────────────────┤\x1b[0m",
-        `${g("Database")}        ${g("Secrets")}`,
+        `${g("Database")}        ${secretsCell}`,
         `${g(`Agents (${agentCount})`)}     ${g(`Departments (${deptCount})`)}`,
         `${g(`CLI: ${provider}`)}     ${apiKeyCount > 0 ? g("API key") : y("API key (optional)")}`,
         `${oauthCount > 0 ? g("OAuth") : y("OAuth (optional)")}      ${onboardingDone ? g("Onboarded") : y("Onboarding pending")}`,

@@ -508,7 +508,10 @@ export class GraphRunner {
             continue;
           }
           // nodeResult.executed === false means node type not found — log and fall through to agent
-          console.error(`[graph-runner] ${nodeResult.error}`);
+          logger.error(
+            { module: "graph-runner", taskId, phaseId: dsId, error: nodeResult.error },
+            "node_type_fallback",
+          );
         }
 
         // Auto-dispatch: if phase has capability_mode "server" and a connector is bound,
