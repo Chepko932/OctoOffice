@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { OAuthStatus } from "../../api";
-import { isApiRequestError, updateAgent } from "../../api";
+import { getCliModels, getOAuthStatus, isApiRequestError, updateAgent } from "../../api";
 import { useI18n } from "../../i18n";
 import type { Agent, CliModelInfo, ReasoningLevelOption, WorkflowPackKey } from "../../types";
 import { STATUS_CONFIG } from "./constants";
@@ -133,10 +133,9 @@ export function useAgentDetailState(
   useEffect(() => {
     if (!editingCli || !requiresOAuthAccount) return;
     setOauthLoading(true);
-    api
-      .getOAuthStatus()
+    getOAuthStatus()
       .then(setOauthStatus)
-      .catch((err) => console.error("Failed to load OAuth status:", err))
+      .catch((err: unknown) => console.error("Failed to load OAuth status:", err))
       .finally(() => setOauthLoading(false));
   }, [editingCli, requiresOAuthAccount]);
 
@@ -144,13 +143,12 @@ export function useAgentDetailState(
     if (!editingCli || !supportsCliModelOverride || Object.keys(cliModels).length > 0) return;
     let cancelled = false;
     setCliModelsLoading(true);
-    api
-      .getCliModels()
-      .then((models) => {
+    getCliModels()
+      .then((models: Record<string, CliModelInfo[]>) => {
         if (cancelled) return;
         setCliModels(models);
       })
-      .catch((err) => console.error("Failed to load CLI models:", err))
+      .catch((err: unknown) => console.error("Failed to load CLI models:", err))
       .finally(() => {
         if (!cancelled) setCliModelsLoading(false);
       });

@@ -121,7 +121,7 @@ export default function McpSettingsTab({ t }: McpSettingsTabProps) {
     setActionError(null);
     try {
       const res = await connectMcpServer(name);
-      if (!res.ok) setActionError(res.message ?? res.error ?? "Connection failed");
+      if (!res.ok) setActionError(res.error ?? "Connection failed");
       await loadServers();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));

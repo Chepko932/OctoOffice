@@ -142,21 +142,28 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
             de: "Projektkontext (CLAUDE.md)",
           })}
         </h4>
-        {!exists && (
-          <button
-            type="button"
-            disabled={initializing}
-            onClick={() => void handleInit()}
-            className="rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--th-bg-hover)]"
-            style={{ borderColor: "var(--th-accent)", color: "var(--th-accent)" }}
-          >
-            {initializing
+        <button
+          type="button"
+          disabled={initializing}
+          onClick={() => void handleInit()}
+          className="rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--th-bg-hover)]"
+          style={{ borderColor: "var(--th-accent)", color: "var(--th-accent)" }}
+        >
+          {initializing
+            ? t({
+                ko: "분석 중...",
+                en: "Analyzing...",
+                ja: "分析中...",
+                zh: "Analyzing...",
+                de: "Analyse läuft...",
+              })
+            : exists
               ? t({
-                  ko: "초기화 중...",
-                  en: "Initializing...",
-                  ja: "初期化中...",
-                  zh: "Initializing...",
-                  de: "Initialisierung...",
+                  ko: "다시 분석",
+                  en: "Re-analyze",
+                  ja: "再分析",
+                  zh: "Re-analyze",
+                  de: "Neu analysieren",
                 })
               : t({
                   ko: "레포에서 초기화",
@@ -165,8 +172,7 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
                   zh: "Init from Repo",
                   de: "Aus Repo initialisieren",
                 })}
-          </button>
-        )}
+        </button>
       </div>
 
       <p className="text-[11px]" style={{ color: "var(--th-text-muted)" }}>
