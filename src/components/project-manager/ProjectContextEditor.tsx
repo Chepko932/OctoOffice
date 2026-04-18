@@ -86,8 +86,22 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
   };
 
   const handleInit = async () => {
-    // Explicit opt-in for LLM analysis. Default is local static analysis so
-    // a stray click can never leak private repo content to a configured provider.
+    // Data-loss guard first: re-analyzing overwrites the entire CLAUDE.md and
+    // discards any unsaved edits in the editor. Confirm before proceeding.
+    if (exists || hasChanges) {
+      const ok = window.confirm(
+        t({
+          ko: "프로젝트 컨텍스트를 다시 분석하시겠습니까? 현재 CLAUDE.md 와 저장되지 않은 편집 내용이 덮어써집니다.",
+          en: "Re-analyze project context? This overwrites the current CLAUDE.md and any unsaved edits in the editor.",
+          ja: "プロジェクトコンテキストを再分析しますか？ 現在の CLAUDE.md と編集中の未保存の変更が上書きされます。",
+          zh: "Re-analyze project context? This overwrites the current CLAUDE.md and any unsaved edits in the editor.",
+          de: "Projektkontext neu analysieren? Das überschreibt die aktuelle CLAUDE.md und alle nicht gespeicherten Änderungen.",
+        }),
+      );
+      if (!ok) return;
+    }
+    // Then explicit opt-in for LLM analysis. Default (Cancel) is local static
+    // analysis so a stray click cannot leak private repo content to the provider.
     const useLlm = window.confirm(
       t({
         ko: "AI 기반 분석을 사용하시겠습니까? 파일 트리와 일부 설정 파일 내용이 구성된 API 제공자에게 전송됩니다. 취소를 선택하면 로컬 정적 분석만 수행됩니다.",
@@ -142,21 +156,28 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
             de: "Projektkontext (CLAUDE.md)",
           })}
         </h4>
-        {!exists && (
-          <button
-            type="button"
-            disabled={initializing}
-            onClick={() => void handleInit()}
-            className="rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--th-bg-hover)]"
-            style={{ borderColor: "var(--th-accent)", color: "var(--th-accent)" }}
-          >
-            {initializing
+        <button
+          type="button"
+          disabled={initializing}
+          onClick={() => void handleInit()}
+          className="rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--th-bg-hover)]"
+          style={{ borderColor: "var(--th-accent)", color: "var(--th-accent)" }}
+        >
+          {initializing
+            ? t({
+                ko: "분석 중...",
+                en: "Analyzing...",
+                ja: "分析中...",
+                zh: "Analyzing...",
+                de: "Analyse läuft...",
+              })
+            : exists
               ? t({
-                  ko: "초기화 중...",
-                  en: "Initializing...",
-                  ja: "初期化中...",
-                  zh: "Initializing...",
-                  de: "Initialisierung...",
+                  ko: "다시 분석",
+                  en: "Re-analyze",
+                  ja: "再分析",
+                  zh: "Re-analyze",
+                  de: "Neu analysieren",
                 })
               : t({
                   ko: "레포에서 초기화",
@@ -165,8 +186,7 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
                   zh: "Init from Repo",
                   de: "Aus Repo initialisieren",
                 })}
-          </button>
-        )}
+        </button>
       </div>
 
       <p className="text-[11px]" style={{ color: "var(--th-text-muted)" }}>

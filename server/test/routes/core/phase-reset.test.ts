@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import { registerPhaseApprovalRoutes } from "../../../modules/routes/core/tasks/phase-approval.ts";
@@ -48,7 +48,11 @@ function createMockDb(opts: { tasks?: MockTaskRow[]; subtasks?: MockSubtaskRow[]
     }
 
     // Single phase lookup by exact title match
-    if (upper.startsWith("SELECT * FROM SUBTASKS WHERE TASK_ID") && upper.includes("TITLE = ?") && upper.includes("LIMIT")) {
+    if (
+      upper.startsWith("SELECT * FROM SUBTASKS WHERE TASK_ID") &&
+      upper.includes("TITLE = ?") &&
+      upper.includes("LIMIT")
+    ) {
       return {
         get: (taskId: unknown, title: unknown) => {
           return subtasks.find((s) => s.task_id === taskId && s.title === String(title));
@@ -58,10 +62,18 @@ function createMockDb(opts: { tasks?: MockTaskRow[]; subtasks?: MockSubtaskRow[]
     }
 
     // All pipeline subtasks for a task
-    if (upper.includes("FROM SUBTASKS") && upper.includes("LIKE") && upper.includes("PIPELINE") && !upper.includes("LIMIT")) {
+    if (
+      upper.includes("FROM SUBTASKS") &&
+      upper.includes("LIKE") &&
+      upper.includes("PIPELINE") &&
+      !upper.includes("LIMIT")
+    ) {
       return {
         get: () => undefined,
-        all: (taskId: unknown) => subtasks.filter((s) => s.task_id === taskId && s.title.startsWith("[pipeline:") && s.title !== "[pipeline:__input__]"),
+        all: (taskId: unknown) =>
+          subtasks.filter(
+            (s) => s.task_id === taskId && s.title.startsWith("[pipeline:") && s.title !== "[pipeline:__input__]",
+          ),
         run: () => {},
       };
     }
@@ -201,7 +213,16 @@ function buildApp(opts: {
 
   registerPhaseApprovalRoutes(deps as never);
 
-  return { app, broadcast, appendTaskLog, db, activeProcesses, stopRequestedTasks, killPidTree, endTaskExecutionSession };
+  return {
+    app,
+    broadcast,
+    appendTaskLog,
+    db,
+    activeProcesses,
+    stopRequestedTasks,
+    killPidTree,
+    endTaskExecutionSession,
+  };
 }
 
 function authHeader() {
@@ -224,7 +245,16 @@ describe("POST /api/core/tasks/:taskId/phases/:phaseId/reset", () => {
 
   it("returns 404 when phase subtask is not found", async () => {
     const { app } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [],
     });
 
@@ -236,7 +266,16 @@ describe("POST /api/core/tasks/:taskId/phases/:phaseId/reset", () => {
 
   it("resets a single phase back to pending", async () => {
     const { app, db, broadcast, appendTaskLog } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
       ],
@@ -259,7 +298,16 @@ describe("POST /api/core/tasks/:taskId/phases/:phaseId/reset", () => {
 
   it("releases assigned agent to idle on reset", async () => {
     const { app, db, broadcast } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: "agent-1" }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: "agent-1",
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
       ],
@@ -280,7 +328,16 @@ describe("POST /api/core/tasks/:taskId/phases/:phaseId/reset", () => {
 
   it("moves task from review back to planned on reset", async () => {
     const { app, db, broadcast } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
       ],
@@ -300,9 +357,25 @@ describe("POST /api/core/tasks/:taskId/phases/:phaseId/reset", () => {
   it("stops active agent process before reset", async () => {
     const mockChild = { pid: 12345 };
     const { app, activeProcesses, killPidTree, endTaskExecutionSession, stopRequestedTasks } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "in_progress", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "in_progress",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
-        { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "in_progress", completed_at: null },
+        {
+          id: "st1",
+          task_id: "t1",
+          title: "[pipeline:concept]",
+          description: "",
+          status: "in_progress",
+          completed_at: null,
+        },
       ],
     });
 
@@ -336,7 +409,16 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
 
   it("returns 404 when no matching phase subtasks are found (no graph, no subtasks)", async () => {
     const { app } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [],
     });
 
@@ -362,11 +444,27 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
     };
 
     const { app, db, broadcast, appendTaskLog } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: "dev_pack", project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: "dev_pack",
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
         { id: "st2", task_id: "t1", title: "[pipeline:design]", description: "", status: "done", completed_at: 2000 },
-        { id: "st3", task_id: "t1", title: "[pipeline:implementation]", description: "", status: "done", completed_at: 3000 },
+        {
+          id: "st3",
+          task_id: "t1",
+          title: "[pipeline:implementation]",
+          description: "",
+          status: "done",
+          completed_at: 3000,
+        },
       ],
       packRegistry: mockPackRegistry,
     });
@@ -391,7 +489,9 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
     expect(impl?.status).toBe("blocked");
 
     // Should have broadcast updates for each reset subtask
-    const subtaskUpdates = (broadcast as ReturnType<typeof vi.fn>).mock.calls.filter((c: unknown[]) => c[0] === "subtask_update");
+    const subtaskUpdates = (broadcast as ReturnType<typeof vi.fn>).mock.calls.filter(
+      (c: unknown[]) => c[0] === "subtask_update",
+    );
     expect(subtaskUpdates).toHaveLength(3);
 
     expect(appendTaskLog).toHaveBeenCalledWith("t1", "system", expect.stringContaining("3 phases reset"));
@@ -399,11 +499,27 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
 
   it("falls back to creation-order reset when no pack registry is available", async () => {
     const { app, db } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
         { id: "st2", task_id: "t1", title: "[pipeline:design]", description: "", status: "done", completed_at: 2000 },
-        { id: "st3", task_id: "t1", title: "[pipeline:implementation]", description: "", status: "done", completed_at: 3000 },
+        {
+          id: "st3",
+          task_id: "t1",
+          title: "[pipeline:implementation]",
+          description: "",
+          status: "done",
+          completed_at: 3000,
+        },
       ],
       packRegistry: null,
     });
@@ -425,7 +541,16 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
 
   it("releases assigned agent on cascade reset", async () => {
     const { app, db } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: null, project_path: null, assigned_agent_id: "agent-1" }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: "agent-1",
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
       ],
@@ -444,9 +569,25 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
   it("stops active process before cascade reset", async () => {
     const mockChild = { pid: 99999 };
     const { app, activeProcesses, killPidTree, endTaskExecutionSession } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "in_progress", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "in_progress",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
-        { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "in_progress", completed_at: null },
+        {
+          id: "st1",
+          task_id: "t1",
+          title: "[pipeline:concept]",
+          description: "",
+          status: "in_progress",
+          completed_at: null,
+        },
       ],
     });
 
@@ -473,12 +614,28 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
       }),
     };
 
-    const { app, db } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "review", workflow_pack_key: "research", project_path: null, assigned_agent_id: null }],
+    const { app } = buildApp({
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "review",
+          workflow_pack_key: "research",
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:crawl:0]", description: "", status: "done", completed_at: 1000 },
         { id: "st2", task_id: "t1", title: "[pipeline:crawl:1]", description: "", status: "done", completed_at: 2000 },
-        { id: "st3", task_id: "t1", title: "[pipeline:synthesis]", description: "", status: "done", completed_at: 3000 },
+        {
+          id: "st3",
+          task_id: "t1",
+          title: "[pipeline:synthesis]",
+          description: "",
+          status: "done",
+          completed_at: 3000,
+        },
       ],
       packRegistry: mockPackRegistry,
     });
@@ -496,7 +653,16 @@ describe("POST /api/core/tasks/:taskId/phases/reset-from/:phaseId", () => {
 
   it("moves task back to planned when status is done or review", async () => {
     const { app, db } = buildApp({
-      tasks: [{ id: "t1", title: "Task", status: "done", workflow_pack_key: null, project_path: null, assigned_agent_id: null }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          status: "done",
+          workflow_pack_key: null,
+          project_path: null,
+          assigned_agent_id: null,
+        },
+      ],
       subtasks: [
         { id: "st1", task_id: "t1", title: "[pipeline:concept]", description: "", status: "done", completed_at: 1000 },
       ],

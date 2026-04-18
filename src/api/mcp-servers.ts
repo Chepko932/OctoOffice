@@ -59,8 +59,12 @@ export function testMcpServer(name: string): Promise<{ ok: boolean; message: str
   return post<{ ok: boolean; message: string }>(`${BASE}/${encodeURIComponent(name)}/test`);
 }
 
-export function connectMcpServer(name: string): Promise<{ ok: boolean; server?: McpServerStatus; error?: string }> {
-  return post<{ ok: boolean; server?: McpServerStatus; error?: string }>(`${BASE}/${encodeURIComponent(name)}/connect`);
+export function connectMcpServer(
+  name: string,
+): Promise<{ ok: boolean; server?: McpServerStatus; error?: string; message?: string }> {
+  return post<{ ok: boolean; server?: McpServerStatus; error?: string; message?: string }>(
+    `${BASE}/${encodeURIComponent(name)}/connect`,
+  );
 }
 
 export function disconnectMcpServer(name: string): Promise<{ ok: boolean }> {
