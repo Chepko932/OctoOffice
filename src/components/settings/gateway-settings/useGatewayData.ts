@@ -15,9 +15,7 @@ import { defaultWorkflowPackLabel } from "./state";
 
 export function useGatewayData(t: ChannelSettingsTabProps["t"]) {
   const [runtimeLoading, setRuntimeLoading] = useState(false);
-  const [runtimeSessions, setRuntimeSessions] = useState<Awaited<ReturnType<typeof getMessengerRuntimeSessions>>>(
-    [],
-  );
+  const [runtimeSessions, setRuntimeSessions] = useState<Awaited<ReturnType<typeof getMessengerRuntimeSessions>>>([]);
   const [receiverLoading, setReceiverLoading] = useState(false);
   const [telegramReceiverStatus, setTelegramReceiverStatus] = useState<Awaited<
     ReturnType<typeof getTelegramReceiverStatus>

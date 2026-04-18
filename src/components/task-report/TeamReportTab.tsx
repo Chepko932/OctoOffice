@@ -121,7 +121,11 @@ export default function TeamReportTab({
           </p>
           <div className="space-y-1">
             {keyLogs.map((lg, idx) => (
-              <div key={`${lg.created_at}-${idx}`} className="text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+              <div
+                key={`${lg.created_at}-${idx}`}
+                className="text-[11px]"
+                style={{ color: "var(--th-text-secondary)" }}
+              >
                 <span className="mr-2" style={{ color: "var(--th-text-muted)" }}>
                   {fmtTime(lg.created_at)}
                 </span>

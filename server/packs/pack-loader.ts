@@ -89,9 +89,7 @@ export class PackLoader {
           guidanceCache.set(`${phase.id}.${lang}`, content);
         } catch {
           if (lang === "en") {
-            console.warn(
-              `[PackLoader] Missing guidance file for phase "${phase.id}" (lang: ${lang}): ${fullPath}`,
-            );
+            console.warn(`[PackLoader] Missing guidance file for phase "${phase.id}" (lang: ${lang}): ${fullPath}`);
           }
         }
       }

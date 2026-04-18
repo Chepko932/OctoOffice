@@ -212,13 +212,11 @@ export function registerAgentSpawnRoute(
         "error",
         "Execution blocked: no project path is set. Please assign a project path before spawning.",
       );
-      return res
-        .status(400)
-        .json({
-          ok: false,
-          error: "project_path_required",
-          message: "No project path is configured for this task. Set a project path before spawning an agent.",
-        });
+      return res.status(400).json({
+        ok: false,
+        error: "project_path_required",
+        message: "No project path is configured for this task. Set a project path before spawning an agent.",
+      });
     }
 
     let agentCwd: string;
@@ -234,13 +232,11 @@ export function registerAgentSpawnRoute(
           "error",
           `Execution blocked: isolated worktree creation failed for project path '${projectPath}'`,
         );
-        return res
-          .status(409)
-          .json({
-            ok: false,
-            error: "worktree_required",
-            message: "Isolated worktree creation failed. Task execution was blocked to protect the project root.",
-          });
+        return res.status(409).json({
+          ok: false,
+          error: "worktree_required",
+          message: "Isolated worktree creation failed. Task execution was blocked to protect the project root.",
+        });
       }
       agentCwd = worktreePath;
       appendTaskLog(

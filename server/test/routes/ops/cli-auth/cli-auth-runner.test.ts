@@ -10,7 +10,6 @@ vi.mock("node:child_process", () => {
   };
 });
 
- 
 function createMockProc({ emitError }: { emitError?: Error } = {}): any {
   const proc = new EventEmitter();
   (proc as any).stdout = new EventEmitter();

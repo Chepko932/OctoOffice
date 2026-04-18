@@ -46,7 +46,7 @@ function buildTestApp(db: DatabaseSync, simulateRemote: boolean) {
   installSecurityMiddleware(app, db);
   app.get("/api/core/test", (_req, res) => res.json({ ok: true }));
   // Catch-all error handler so supertest surfaces real errors instead of bare 500
-   
+
   app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     res.status(500).json({ error: err.message });
   });

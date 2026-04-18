@@ -20,7 +20,7 @@ describe("process-level error handlers", () => {
     uncaughtException: [] as NodeJS.UncaughtExceptionListener[],
     unhandledRejection: [] as NodeJS.UnhandledRejectionListener[],
   };
-   
+
   let mockExit: any;
 
   beforeEach(() => {
