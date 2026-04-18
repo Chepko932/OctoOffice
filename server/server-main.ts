@@ -68,12 +68,26 @@ import {
   createRequestTraceMiddleware,
   createOtlpExporter,
 } from "./observability/index.ts";
+import { logger } from "./observability/logger.ts";
+import { assertOAuthEncryptionReady } from "./oauth/helpers.ts";
 
 export type { TaskCreationAuditInput } from "./modules/bootstrap/security-audit.ts";
 
 const app = express();
 
 const { dbPath, db, logsDir } = initializeDatabaseRuntime();
+
+// Eager OAuth encryption secret guard: fails fast if existing credentials
+// cannot be decrypted, warns loudly for fresh installs or legacy fallback.
+{
+  const countOAuthCredentials = (): number => {
+    const row = db.prepare("SELECT COUNT(*) as c FROM oauth_credentials").get() as { c: number } | undefined;
+    return row?.c ?? 0;
+  };
+  const { warnings } = assertOAuthEncryptionReady({ countOAuthCredentials });
+  for (const msg of warnings) logger.warn({ module: "startup" }, msg);
+}
+
 installSecurityMiddleware(app, db);
 const distDir = DIST_DIR;
 const isProduction = IS_PRODUCTION;

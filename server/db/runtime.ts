@@ -3,6 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { DEFAULT_DB_PATH } from "../config/runtime.ts";
+import { logger } from "../observability/logger.ts";
 
 export function readNonNegativeIntEnv(name: string, fallback: number): number {
   const raw = process.env[name];
@@ -74,26 +75,38 @@ export function initializeDatabaseRuntime(): {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec(`PRAGMA busy_timeout = ${SQLITE_BUSY_TIMEOUT_MS}`);
   db.exec("PRAGMA foreign_keys = ON");
-  console.log(
-    `[OctoOffice] SQLite write resilience: busy_timeout=${SQLITE_BUSY_TIMEOUT_MS}ms, ` +
-      `retries=${SQLITE_BUSY_RETRY_MAX_ATTEMPTS}, ` +
-      `backoff=${SQLITE_BUSY_RETRY_BASE_DELAY_MS}-${SQLITE_BUSY_RETRY_MAX_DELAY_MS}ms, ` +
-      `jitter<=${SQLITE_BUSY_RETRY_JITTER_MS}ms`,
+  logger.info(
+    {
+      module: "db-runtime",
+      busy_timeout_ms: SQLITE_BUSY_TIMEOUT_MS,
+      retries: SQLITE_BUSY_RETRY_MAX_ATTEMPTS,
+      backoff_min_ms: SQLITE_BUSY_RETRY_BASE_DELAY_MS,
+      backoff_max_ms: SQLITE_BUSY_RETRY_MAX_DELAY_MS,
+      jitter_max_ms: SQLITE_BUSY_RETRY_JITTER_MS,
+    },
+    "sqlite write resilience configured",
   );
-  console.log(
-    `[OctoOffice] Review guardrails: max_rounds=${REVIEW_MAX_ROUNDS}, ` +
-      `final_round=${REVIEW_FINAL_DECISION_ROUND}, ` +
-      `remediation_requests=${REVIEW_MAX_REMEDIATION_REQUESTS}/task, ` +
-      `hold_cap=${REVIEW_MAX_REVISION_SIGNALS_PER_ROUND}/round, ` +
-      `hold_cap_per_dept=${REVIEW_MAX_REVISION_SIGNALS_PER_DEPT_PER_ROUND}, ` +
-      `memo_cap=${REVIEW_MAX_MEMO_ITEMS_PER_ROUND}/round, ` +
-      `memo_cap_per_dept=${REVIEW_MAX_MEMO_ITEMS_PER_DEPT}`,
+  logger.info(
+    {
+      module: "db-runtime",
+      max_rounds: REVIEW_MAX_ROUNDS,
+      final_round: REVIEW_FINAL_DECISION_ROUND,
+      remediation_requests_per_task: REVIEW_MAX_REMEDIATION_REQUESTS,
+      hold_cap_per_round: REVIEW_MAX_REVISION_SIGNALS_PER_ROUND,
+      hold_cap_per_dept_per_round: REVIEW_MAX_REVISION_SIGNALS_PER_DEPT_PER_ROUND,
+      memo_cap_per_round: REVIEW_MAX_MEMO_ITEMS_PER_ROUND,
+      memo_cap_per_dept: REVIEW_MAX_MEMO_ITEMS_PER_DEPT,
+    },
+    "review guardrails configured",
   );
-  console.log(
-    `[OctoOffice] In-progress watchdog: grace=${IN_PROGRESS_ORPHAN_GRACE_MS}ms, ` +
-      `sweep=${IN_PROGRESS_ORPHAN_SWEEP_MS}ms`,
+  logger.info(
+    { module: "db-runtime", grace_ms: IN_PROGRESS_ORPHAN_GRACE_MS, sweep_ms: IN_PROGRESS_ORPHAN_SWEEP_MS },
+    "in-progress watchdog configured",
   );
-  console.log(`[OctoOffice] Subtask delegation sweep: interval=${SUBTASK_DELEGATION_SWEEP_MS}ms`);
+  logger.info(
+    { module: "db-runtime", interval_ms: SUBTASK_DELEGATION_SWEEP_MS },
+    "subtask delegation sweep configured",
+  );
 
   const logsDir = process.env.LOGS_DIR ?? path.join(process.cwd(), "logs");
   try {

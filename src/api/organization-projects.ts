@@ -630,8 +630,9 @@ export async function updateProjectContext(
 
 export async function initProjectContext(
   projectId: string,
-): Promise<{ sections: ProjectContextSections; raw: string }> {
-  return post(`/api/projects/${projectId}/init-context`);
+  options: { useLlm?: boolean } = {},
+): Promise<{ sections: ProjectContextSections; raw: string; used_llm: boolean }> {
+  return post(`/api/projects/${projectId}/init-context`, { use_llm: options.useLlm === true });
 }
 
 export async function getProjectFileContent(
