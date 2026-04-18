@@ -121,7 +121,10 @@ export default function McpSettingsTab({ t }: McpSettingsTabProps) {
     setActionError(null);
     try {
       const res = await connectMcpServer(name);
-      if (!res.ok) setActionError(res.error ?? "Connection failed");
+      // Backend sends the specific failure reason in `message` (e.g. "ENOENT: spawn
+      // claude-mcp"), while `error` is an opaque code ("connect_failed"). Prefer the
+      // message so the UI shows something actionable.
+      if (!res.ok) setActionError(res.message ?? res.error ?? "Connection failed");
       await loadServers();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
