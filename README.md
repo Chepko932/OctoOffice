@@ -236,6 +236,22 @@ docker compose --profile dev up --build     # Development (Vite :8800, API :8790
   All CLI providers are pre-installed in the image. SQLite persisted to a Docker volume.
 </p>
 
+<div align="center">
+
+**Remote access (Tailscale / LAN)** — set `BIND_HOST` in `.env` to bind ports to a non-loopback IP:
+
+</div>
+
+```bash
+# .env
+BIND_HOST="100.x.x.x"   # your Tailscale IP, or 0.0.0.0 for every interface
+```
+
+<p align="center">
+  Default is <code>127.0.0.1</code> (localhost only). Combined with the login password in
+  <strong>Settings → General → Remote Access</strong>, this gives you encrypted remote access over Tailscale.
+</p>
+
 ---
 
 <a id="features"></a>
