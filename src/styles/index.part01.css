@@ -23,10 +23,12 @@
   --color-retro-text: #e4e4e7;
 }
 
-:root,
 [data-theme="dark"] {
   color-scheme: dark;
+}
 
+:root,
+[data-theme="dark"] {
   /* ── Layout ── */
   --topbar-height: 54px;
 
