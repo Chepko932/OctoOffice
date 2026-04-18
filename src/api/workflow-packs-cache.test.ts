@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { __resetApiRuntimeForTests } from "./core";
 import {
-  fetchNodeTypes,
   fetchEditorCapabilities,
   fetchEditorDepartments,
+  fetchNodeTypes,
   invalidateEditorCaches,
 } from "./workflow-packs";
 

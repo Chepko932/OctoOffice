@@ -27,7 +27,7 @@ export default function AgentManager({
 }: AgentManagerProps) {
   const { t, locale } = useI18n();
   const isKo = locale.startsWith("ko");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   const tr = (ko: string, en: string, de = en) => t({ ko, en, ja: en, zh: en, de });
   const officePackKey = normalizeOfficeWorkflowPack(activeOfficeWorkflowPack);
   const isIsolatedPack = officePackKey !== "development";
