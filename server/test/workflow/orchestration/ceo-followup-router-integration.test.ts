@@ -26,7 +26,10 @@ vi.mock("../../../modules/workflow/orchestration/llm-call.ts", () => ({
   resolveModel: (...args: unknown[]) => mockResolveModel(...args),
 }));
 
-import { routeFollowUpViaCeo, parseFollowUpDecision } from "../../../modules/workflow/orchestration/ceo-followup-router.ts";
+import {
+  routeFollowUpViaCeo,
+  parseFollowUpDecision,
+} from "../../../modules/workflow/orchestration/ceo-followup-router.ts";
 
 // ---------------------------------------------------------------------------
 // Mock DB factory for routeFollowUpViaCeo
@@ -93,7 +96,7 @@ function createMockDb(opts: {
       if (upper.includes("FROM REVIEW_REVISION_HISTORY")) {
         return {
           get: () => reviews[0],
-          all: (taskId: unknown) => reviews.filter(() => true),
+          all: (_taskId: unknown) => reviews.filter(() => true),
           run: () => {},
         };
       }
@@ -109,7 +112,7 @@ function createMockDb(opts: {
       if (upper.includes("FROM SUBTASKS")) {
         return {
           get: () => subtasks[0],
-          all: (taskId: unknown) => subtasks,
+          all: (_taskId: unknown) => subtasks,
           run: () => {},
         };
       }
@@ -161,7 +164,19 @@ describe("routeFollowUpViaCeo", () => {
   it("returns null when no API provider is enabled", async () => {
     mockGetFirstEnabledProvider.mockReturnValue(null);
 
-    const db = createMockDb({ tasks: [{ id: "t1", title: "Task", description: null, department_id: null, assigned_agent_id: null, status: "review", workflow_pack_key: "dev" }] });
+    const db = createMockDb({
+      tasks: [
+        {
+          id: "t1",
+          title: "Task",
+          description: null,
+          department_id: null,
+          assigned_agent_id: null,
+          status: "review",
+          workflow_pack_key: "dev",
+        },
+      ],
+    });
 
     const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t1", "Fix the bug");
 
@@ -170,7 +185,15 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns null when task is not found in DB", async () => {
-    mockGetFirstEnabledProvider.mockReturnValue({ id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 });
+    mockGetFirstEnabledProvider.mockReturnValue({
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    });
 
     const db = createMockDb({ tasks: [] }); // no tasks
 
@@ -181,24 +204,36 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns parsed supplement decision from LLM response", async () => {
-    const provider = { id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 };
+    const provider = {
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    };
     mockGetFirstEnabledProvider.mockReturnValue(provider);
-    mockCallLlm.mockResolvedValue(JSON.stringify({
-      decision: "supplement",
-      target_agent_id: "agent-dev-1",
-      reasoning: "Minor fix, same agent can handle it",
-    }));
+    mockCallLlm.mockResolvedValue(
+      JSON.stringify({
+        decision: "supplement",
+        target_agent_id: "agent-dev-1",
+        reasoning: "Minor fix, same agent can handle it",
+      }),
+    );
 
     const db = createMockDb({
-      tasks: [{
-        id: "t1",
-        title: "Build login page",
-        description: "Create a login page with OAuth",
-        department_id: "dev",
-        assigned_agent_id: "agent-dev-1",
-        status: "review",
-        workflow_pack_key: "development",
-      }],
+      tasks: [
+        {
+          id: "t1",
+          title: "Build login page",
+          description: "Create a login page with OAuth",
+          department_id: "dev",
+          assigned_agent_id: "agent-dev-1",
+          status: "review",
+          workflow_pack_key: "development",
+        },
+      ],
     });
 
     const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t1", "Fix the button color");
@@ -211,31 +246,47 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns parsed pipeline_reset decision from LLM response", async () => {
-    const provider = { id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 };
+    const provider = {
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    };
     mockGetFirstEnabledProvider.mockReturnValue(provider);
-    mockCallLlm.mockResolvedValue(JSON.stringify({
-      decision: "pipeline_reset",
-      reset_from_phase: "design",
-      reasoning: "Design phase output was wrong",
-    }));
+    mockCallLlm.mockResolvedValue(
+      JSON.stringify({
+        decision: "pipeline_reset",
+        reset_from_phase: "design",
+        reasoning: "Design phase output was wrong",
+      }),
+    );
 
     const db = createMockDb({
-      tasks: [{
-        id: "t2",
-        title: "Redesign dashboard",
-        description: "Full dashboard redesign",
-        department_id: "design",
-        assigned_agent_id: "agent-design-1",
-        status: "review",
-        workflow_pack_key: "design_studio",
-      }],
+      tasks: [
+        {
+          id: "t2",
+          title: "Redesign dashboard",
+          description: "Full dashboard redesign",
+          department_id: "design",
+          assigned_agent_id: "agent-design-1",
+          status: "review",
+          workflow_pack_key: "design_studio",
+        },
+      ],
       subtasks: [
         { id: "st1", title: "[pipeline:design]", status: "done" },
         { id: "st2", title: "[pipeline:implementation]", status: "done" },
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t2", "The design is completely wrong");
+    const result = await routeFollowUpViaCeo(
+      { db: db as never, appendTaskLog },
+      "t2",
+      "The design is completely wrong",
+    );
 
     expect(result).not.toBeNull();
     expect(result!.decision).toBe("pipeline_reset");
@@ -243,25 +294,37 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns parsed new_task decision from LLM response", async () => {
-    const provider = { id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 };
+    const provider = {
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    };
     mockGetFirstEnabledProvider.mockReturnValue(provider);
-    mockCallLlm.mockResolvedValue(JSON.stringify({
-      decision: "new_task",
-      new_task_title: "Build mobile app",
-      new_task_description: "Completely new scope: build a React Native app",
-      reasoning: "This is unrelated to the web dashboard task",
-    }));
+    mockCallLlm.mockResolvedValue(
+      JSON.stringify({
+        decision: "new_task",
+        new_task_title: "Build mobile app",
+        new_task_description: "Completely new scope: build a React Native app",
+        reasoning: "This is unrelated to the web dashboard task",
+      }),
+    );
 
     const db = createMockDb({
-      tasks: [{
-        id: "t3",
-        title: "Build web dashboard",
-        description: "Dashboard for analytics",
-        department_id: "dev",
-        assigned_agent_id: "agent-dev-1",
-        status: "review",
-        workflow_pack_key: "development",
-      }],
+      tasks: [
+        {
+          id: "t3",
+          title: "Build web dashboard",
+          description: "Dashboard for analytics",
+          department_id: "dev",
+          assigned_agent_id: "agent-dev-1",
+          status: "review",
+          workflow_pack_key: "development",
+        },
+      ],
     });
 
     const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t3", "Build a mobile app instead");
@@ -273,20 +336,30 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns null when LLM returns unparseable response", async () => {
-    const provider = { id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 };
+    const provider = {
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    };
     mockGetFirstEnabledProvider.mockReturnValue(provider);
     mockCallLlm.mockResolvedValue("I think you should do supplement but here is my thoughts...");
 
     const db = createMockDb({
-      tasks: [{
-        id: "t4",
-        title: "Task",
-        description: null,
-        department_id: null,
-        assigned_agent_id: null,
-        status: "review",
-        workflow_pack_key: "development",
-      }],
+      tasks: [
+        {
+          id: "t4",
+          title: "Task",
+          description: null,
+          department_id: null,
+          assigned_agent_id: null,
+          status: "review",
+          workflow_pack_key: "development",
+        },
+      ],
     });
 
     const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t4", "Fix it");
@@ -296,20 +369,30 @@ describe("routeFollowUpViaCeo", () => {
   });
 
   it("returns null when LLM call throws an error", async () => {
-    const provider = { id: "p1", name: "OpenAI", type: "openai", base_url: "https://api.openai.com", api_key_enc: "key", models_cache: null, enabled: 1 };
+    const provider = {
+      id: "p1",
+      name: "OpenAI",
+      type: "openai",
+      base_url: "https://api.openai.com",
+      api_key_enc: "key",
+      models_cache: null,
+      enabled: 1,
+    };
     mockGetFirstEnabledProvider.mockReturnValue(provider);
     mockCallLlm.mockRejectedValue(new Error("API rate limited"));
 
     const db = createMockDb({
-      tasks: [{
-        id: "t5",
-        title: "Task",
-        description: null,
-        department_id: null,
-        assigned_agent_id: null,
-        status: "review",
-        workflow_pack_key: "development",
-      }],
+      tasks: [
+        {
+          id: "t5",
+          title: "Task",
+          description: null,
+          department_id: null,
+          assigned_agent_id: null,
+          status: "review",
+          workflow_pack_key: "development",
+        },
+      ],
     });
 
     const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t5", "Fix it");
@@ -339,7 +422,7 @@ describe("parseFollowUpDecision — additional edge cases", () => {
   });
 
   it("handles code fence without json language tag", () => {
-    const raw = "```\n{\"decision\": \"supplement\", \"reasoning\": \"test\"}\n```";
+    const raw = '```\n{"decision": "supplement", "reasoning": "test"}\n```';
     const result = parseFollowUpDecision(raw);
     expect(result).not.toBeNull();
     expect(result!.decision).toBe("supplement");
