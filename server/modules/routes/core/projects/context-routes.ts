@@ -348,6 +348,12 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
   });
 
   // ---------- POST /api/projects/:id/init-context ----------
+  // Body: { use_llm?: boolean } — default false. When true AND an API provider
+  // is configured, repository context (file tree + contents of CLAUDE.md,
+  // AGENTS.md, package.json, README, …) is sent to that provider for analysis.
+  // Without the flag, a purely local static analysis is used. The flag is an
+  // explicit opt-in so a casual click in the UI cannot leak private repo
+  // content to an external service.
   app.post("/api/projects/:id/init-context", async (req, res) => {
     const id = String(req.params.id);
     const project = db.prepare("SELECT id, name, project_path, core_goal FROM projects WHERE id = ?").get(id) as
@@ -355,27 +361,29 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       | undefined;
     if (!project) return res.status(404).json({ ok: false, error: "not_found" });
 
+    const body = (req.body ?? {}) as { use_llm?: unknown };
+    const useLlm = body.use_llm === true;
+
     const projectPath = project.project_path;
 
-    // Collect repo data for LLM analysis
+    // Collect repo data for analysis
     const fileTree = collectFileTree(projectPath, projectPath);
     const keyFileContents = collectKeyFileContents(projectPath);
 
-    // Build user message with repo context
-    const userParts: string[] = [];
-    userParts.push(`Project name: ${project.name}`);
-    if (project.core_goal) userParts.push(`Description: ${project.core_goal}`);
-    userParts.push(`\nFile tree (${fileTree.length} files):\n${fileTree.join("\n")}`);
-    for (const [name, content] of Object.entries(keyFileContents)) {
-      userParts.push(`\n--- ${name} ---\n${content}`);
-    }
-    const userMessage = userParts.join("\n").slice(0, 80_000);
-
-    // Try LLM-powered analysis, fall back to static if no provider configured
-    const provider = getFirstEnabledProvider(db);
     let sections: ClaudeMdSections;
+    const provider = useLlm ? getFirstEnabledProvider(db) : null;
 
-    if (provider) {
+    if (useLlm && provider) {
+      // Build user message with repo context (only when user explicitly opted in)
+      const userParts: string[] = [];
+      userParts.push(`Project name: ${project.name}`);
+      if (project.core_goal) userParts.push(`Description: ${project.core_goal}`);
+      userParts.push(`\nFile tree (${fileTree.length} files):\n${fileTree.join("\n")}`);
+      for (const [name, content] of Object.entries(keyFileContents)) {
+        userParts.push(`\n--- ${name} ---\n${content}`);
+      }
+      const userMessage = userParts.join("\n").slice(0, 80_000);
+
       const settingRow = db.prepare("SELECT value FROM settings WHERE key = 'ceo_model'").get() as
         | { value: string }
         | undefined;
@@ -383,7 +391,6 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
 
       try {
         const raw = await callLlm(provider, model, INIT_SYSTEM_PROMPT, userMessage);
-        // Extract JSON from response (handle possible markdown fences)
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error("No JSON object in LLM response");
         const parsed = JSON.parse(jsonMatch[0]) as Record<string, string>;
@@ -394,13 +401,17 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
           decisions: String(parsed.decisions ?? ""),
           status: String(parsed.status ?? ""),
         };
-        log.info({ project: project.name, model }, "init-context: LLM analysis complete");
+        log.info({ project: project.name, model, provider }, "init-context: LLM analysis complete");
       } catch (err) {
         log.warn({ err, project: project.name }, "init-context: LLM call failed, using static fallback");
         sections = buildStaticSections(projectPath, project, fileTree, keyFileContents);
       }
     } else {
-      log.info({ project: project.name }, "init-context: no API provider, using static fallback");
+      if (useLlm) {
+        log.info({ project: project.name }, "init-context: LLM requested but no provider — static fallback");
+      } else {
+        log.info({ project: project.name }, "init-context: local static analysis (LLM opt-out)");
+      }
       sections = buildStaticSections(projectPath, project, fileTree, keyFileContents);
     }
 
@@ -414,7 +425,7 @@ export function registerProjectContextRoutes({ app, db }: RegisterProjectContext
       return res.status(500).json({ ok: false, error: "write_failed" });
     }
 
-    return res.json({ sections, raw });
+    return res.json({ sections, raw, used_llm: useLlm && provider !== null });
   });
 
   // ---------- GET /api/projects/:id/file-content ----------
