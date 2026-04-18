@@ -4,7 +4,6 @@ import { parseProviderOutput, type ParsedAuthOutput } from "./parsers.ts";
 
 // Strip ANSI escape sequences + control chars that PTY adds
 function stripAnsi(s: string): string {
-   
   return s
     .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
     .replace(/\x1b[>=][^\x1b]*/g, "")

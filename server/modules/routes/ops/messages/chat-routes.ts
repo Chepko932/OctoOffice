@@ -1,4 +1,4 @@
-import type { SQLInputValue , DatabaseSync } from "node:sqlite";
+import type { SQLInputValue, DatabaseSync } from "node:sqlite";
 import type { Express } from "express";
 import type { BaseRuntimeContext } from "../../../../types/runtime-context.ts";
 import type { AgentRow, StoredMessage, DelegationOptions } from "../../shared/types.ts";

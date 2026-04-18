@@ -5,7 +5,15 @@ import crypto, { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
 
-import { globalApiLimiter, strictApiLimiter, authApiLimiter , loginRateLimiter, isLoginLockedOut, recordLoginFailure, resetLoginFailures } from "./rate-limit.ts";
+import {
+  globalApiLimiter,
+  strictApiLimiter,
+  authApiLimiter,
+  loginRateLimiter,
+  isLoginLockedOut,
+  recordLoginFailure,
+  resetLoginFailures,
+} from "./rate-limit.ts";
 import {
   isPasswordConfigured,
   getPasswordHash,

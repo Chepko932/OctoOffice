@@ -33,7 +33,7 @@
   <a href="#messenger-integration">Messenger</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
   <a href="#tech-stack">Tech Stack</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
   <a href="#security">Security</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
-  <a href="docs/releases/v2.0.1.md">Release Notes</a>
+  <a href="docs/releases/v2.5.0.md">Release Notes</a>
 </p>
 
 ---

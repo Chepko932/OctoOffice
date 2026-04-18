@@ -40,7 +40,7 @@ export default function SetupWizard({ settings, cliStatus: cliStatusProp, onComp
   // reflect changes made during onboarding (e.g. vault configured in step 3)
   useEffect(() => {
     refreshSetupStatus();
-  }, []);  
+  }, []);
 
   useEffect(() => {
     if (step === 4) refreshSetupStatus();

@@ -89,7 +89,7 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       // Walk up to find deepest existing ancestor
       let current = absolute;
       const trailing: string[] = [];
-       
+
       while (true) {
         const parent = path.dirname(current);
         if (parent === current) break; // reached filesystem root
