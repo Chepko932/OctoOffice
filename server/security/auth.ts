@@ -21,6 +21,7 @@ import {
 import {
   ALLOWED_ORIGINS,
   ALLOWED_ORIGIN_SUFFIXES,
+  IS_PRODUCTION,
   SESSION_AUTH_TOKEN,
   SESSION_COOKIE_NAME,
 } from "../config/runtime.ts";
@@ -209,6 +210,9 @@ export function isIncomingMessageOriginTrusted(req: IncomingMessage): boolean {
 
 export function installSecurityMiddleware(app: Express, db?: DatabaseSync): void {
   _db = db;
+  // In production, only allow encrypted WebSocket origins. In development we
+  // keep ws: so the Vite dev server and HTTP-served local builds continue to work.
+  const connectSrc = IS_PRODUCTION ? ["'self'", "wss:"] : ["'self'", "ws:", "wss:"];
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -218,7 +222,7 @@ export function installSecurityMiddleware(app: Express, db?: DatabaseSync): void
           styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           fontSrc: ["'self'", "https://fonts.gstatic.com"],
           imgSrc: ["'self'", "data:", "blob:"],
-          connectSrc: ["'self'", "ws:", "wss:"],
+          connectSrc,
           workerSrc: ["'self'", "blob:"],
           frameSrc: ["'self'"],
         },

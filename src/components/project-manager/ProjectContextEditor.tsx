@@ -86,9 +86,20 @@ export default function ProjectContextEditor({ projectId, projectName, projectPa
   };
 
   const handleInit = async () => {
+    // Explicit opt-in for LLM analysis. Default is local static analysis so
+    // a stray click can never leak private repo content to a configured provider.
+    const useLlm = window.confirm(
+      t({
+        ko: "AI 기반 분석을 사용하시겠습니까? 파일 트리와 일부 설정 파일 내용이 구성된 API 제공자에게 전송됩니다. 취소를 선택하면 로컬 정적 분석만 수행됩니다.",
+        en: "Use AI analysis? Your file tree and selected config files will be sent to the configured API provider. Cancel to use local static analysis only.",
+        ja: "AI解析を使用しますか？ ファイルツリーと一部の設定ファイルが構成済みAPIプロバイダーに送信されます。キャンセルするとローカルの静的解析のみ実行されます。",
+        zh: "Use AI analysis? Your file tree and selected config files will be sent to the configured API provider. Cancel to use local static analysis only.",
+        de: "KI-Analyse verwenden? Dateibaum und ausgewählte Konfigurationsdateien werden an den konfigurierten API-Provider gesendet. Abbrechen nutzt nur lokale statische Analyse.",
+      }),
+    );
     setInitializing(true);
     try {
-      const res = await initProjectContext(projectId);
+      const res = await initProjectContext(projectId, { useLlm });
       setSections(res.sections);
       setOriginalSections(res.sections);
       setExists(true);
