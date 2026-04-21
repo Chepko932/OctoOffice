@@ -71,13 +71,11 @@ export function registerCustomSkillRoutes(
       const providers = normalizeSkillLearnProviders(rawProviders);
 
       if (!parsedSkillName) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "invalid_skill_name",
-            message: "Invalid skillName format (alphanumeric, dash, underscore, max 80 chars)",
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "invalid_skill_name",
+          message: "Invalid skillName format (alphanumeric, dash, underscore, max 80 chars)",
+        });
       }
       if (providers.length === 0) {
         return res

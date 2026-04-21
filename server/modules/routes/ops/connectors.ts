@@ -119,13 +119,11 @@ export function registerConnectorRoutes(ctx: RuntimeContext): void {
     try {
       const serverUrl = typeof config.serverUrl === "string" ? config.serverUrl : "";
       if (serverUrl && isBlockedSsrfTarget(serverUrl, { allowLocal: true })) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "blocked_ssrf_target",
-            message: "URL targets a blocked address range (SSRF protection)",
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "blocked_ssrf_target",
+          message: "URL targets a blocked address range (SSRF protection)",
+        });
       }
       const result = await connector.testConnection(config);
       res.json(result);

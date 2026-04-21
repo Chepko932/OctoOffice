@@ -579,7 +579,9 @@ export function startLifecycle(ctx: RuntimeContext): void {
       let oauthCount = 0;
       try {
         oauthCount = (db.prepare("SELECT COUNT(*) as c FROM oauth_credentials").get() as { c: number }).c;
-      } catch {}
+      } catch {
+        // table may not exist in fresh installs
+      }
 
       const onboardingRow = db
         .prepare("SELECT value FROM settings WHERE key = 'onboarding_completed' LIMIT 1")

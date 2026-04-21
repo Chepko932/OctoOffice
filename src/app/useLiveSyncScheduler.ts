@@ -63,7 +63,7 @@ export function useLiveSyncScheduler({
         liveSyncQueuedRef.current = false;
         setTimeout(() => runLiveSync(), 120);
       });
-  }, [setAgents, setDecisionInboxItems, setStats, setTasks, shouldIncludeSeedAgents]);
+  }, [setAgents, setDecisionInboxItems, setStats, setSubtasks, setTasks, shouldIncludeSeedAgents]);
 
   const scheduleLiveSync = useCallback(
     (delayMs = 120) => {

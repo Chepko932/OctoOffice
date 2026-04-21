@@ -50,14 +50,12 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     try {
       const parseResult = McpServerConfigSchema.safeParse(req.body);
       if (!parseResult.success) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "validation_failed",
-            message: "Invalid MCP server config",
-            details: parseResult.error.issues,
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "validation_failed",
+          message: "Invalid MCP server config",
+          details: parseResult.error.issues,
+        });
       }
 
       const config = parseResult.data;
@@ -113,14 +111,12 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
 
       const parseResult = McpServerConfigSchema.safeParse({ ...req.body, name });
       if (!parseResult.success) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "validation_failed",
-            message: "Invalid MCP server config",
-            details: parseResult.error.issues,
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "validation_failed",
+          message: "Invalid MCP server config",
+          details: parseResult.error.issues,
+        });
       }
 
       const config = parseResult.data;
