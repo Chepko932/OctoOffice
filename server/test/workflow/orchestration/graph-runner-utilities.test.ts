@@ -320,7 +320,10 @@ describe("GraphRunner — setBroadcast", () => {
     await runner.onPhaseComplete(db as never, "task-gate", "concept", pack, "/tmp");
 
     // broadcastFn should have been called with the subtask_update event
-    expect(broadcastFn).toHaveBeenCalledWith("subtask_update", expect.objectContaining({ title: "[pipeline:concept]" }));
+    expect(broadcastFn).toHaveBeenCalledWith(
+      "subtask_update",
+      expect.objectContaining({ title: "[pipeline:concept]" }),
+    );
   });
 });
 
@@ -350,10 +353,7 @@ describe("GraphRunner — seedSubtasks with skipped phases", () => {
       return undefined;
     };
 
-    const phases = [
-      makePhase("a", [], [{ name: "out_a" }]),
-      makePhase("b", [{ name: "in_b", from: "a.out_a" }], []),
-    ];
+    const phases = [makePhase("a", [], [{ name: "out_a" }]), makePhase("b", [{ name: "in_b", from: "a.out_a" }], [])];
     const pack = makePack(phases);
 
     await runner.seedSubtasks(db as never, "task-skip", pack, {});

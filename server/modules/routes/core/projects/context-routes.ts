@@ -28,7 +28,7 @@ interface ProjectRow {
  * Static fallback when no LLM provider is available.
  */
 function buildStaticSections(
-  projectPath: string,
+  _projectPath: string,
   project: ProjectRow,
   fileTree: string[],
   keyFileContents: Record<string, string>,

@@ -274,7 +274,7 @@ function writeSetupJson({ companyName, ceoName, defaultProvider }) {
     company_name: companyName,
     ceo_name: ceoName,
     default_provider: defaultProvider,
-    setup_version: "2.0.1",
+    setup_version: "2.5.0",
     created_at: new Date().toISOString(),
   };
   fs.writeFileSync(SETUP_JSON_PATH, JSON.stringify(data, null, 2) + "\n", "utf8");

@@ -12,17 +12,18 @@
 # ============================================================================
 
 pack:
-  key: _template                         # CHANGE THIS — must start with a letter (a-z), not underscore
-                                         # The _template key is intentionally invalid so this pack
-                                         # is never loaded by accident. Rename it to your own key.
+  key:
+    _template # CHANGE THIS — must start with a letter (a-z), not underscore
+    # The _template key is intentionally invalid so this pack
+    # is never loaded by accident. Rename it to your own key.
   schema_version: 1
   name:
-    en: "My Custom Workflow"             # Add more languages: ko, ja, zh, de
+    en: "My Custom Workflow" # Add more languages: ko, ja, zh, de
   version: "1.0.0"
   description:
     en: "A 3-phase workflow: plan, execute, review"
   icon: "🚀"
-  agent_routing: department              # "department" (one agent per dept) or "single"
+  agent_routing: department # "department" (one agent per dept) or "single"
   # shared_guidance: "guidance/shared.{lang}.md"  # Optional: common content for all phases
 
 # ---------------------------------------------------------------------------
@@ -48,7 +49,7 @@ phases:
   - id: planning
     department: planning
     guidance: "guidance/planning.{lang}.md"
-    gate: user_approval                  # Pause for user review before continuing
+    gate: user_approval # Pause for user review before continuing
     outputs:
       - name: plan
         type: markdown
@@ -60,7 +61,7 @@ phases:
     guidance: "guidance/execution.{lang}.md"
     inputs:
       - name: plan
-        from: planning.plan              # <phase_id>.<output_name>
+        from: planning.plan # <phase_id>.<output_name>
     outputs:
       - name: result
         type: markdown
@@ -74,7 +75,7 @@ phases:
     department: review
     guidance: "guidance/review.{lang}.md"
     on_review_fail:
-      rerun: execution                   # Re-run execution if review fails
+      rerun: execution # Re-run execution if review fails
       max_passes: 2
       flag_output: issues
     inputs:

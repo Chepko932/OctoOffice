@@ -390,7 +390,7 @@ export function applyDefaultSeeds(db: DbLike): void {
   }
 
   // Read setup.json if it exists (created by CLI wizard)
-  let setupConfig: { company_name?: string; ceo_name?: string; default_provider?: string } = {};
+  const setupConfig: { company_name?: string; ceo_name?: string; default_provider?: string } = {};
   const setupJsonPath = path.resolve("setup.json");
   try {
     const raw = fs.readFileSync(setupJsonPath, "utf8");

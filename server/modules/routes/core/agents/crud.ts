@@ -520,13 +520,11 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       const existing = db.prepare("SELECT * FROM agents WHERE id = ?").get(id) as Record<string, unknown> | undefined;
       if (!existing) return res.status(404).json({ ok: false, error: "not_found", message: "Agent not found" });
       if (existing.status === "working")
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "cannot_delete_working_agent",
-            message: "Cannot delete an agent that is currently working",
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "cannot_delete_working_agent",
+          message: "Cannot delete an agent that is currently working",
+        });
 
       runInTransaction(() => {
         db.prepare("UPDATE tasks SET assigned_agent_id = NULL WHERE assigned_agent_id = ?").run(id);

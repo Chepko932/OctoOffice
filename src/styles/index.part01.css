@@ -23,6 +23,10 @@
   --color-retro-text: #e4e4e7;
 }
 
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 :root,
 [data-theme="dark"] {
   /* ── Layout ── */
@@ -122,6 +126,16 @@
   image-rendering: pixelated;
 }
 
+/* Native <select> dropdown options follow theme (fix #6) */
+select option {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+select option:checked {
+  background: var(--accent);
+  color: var(--bg-base);
+}
+
 @keyframes pulse-glow {
   0%,
   100% {
@@ -135,6 +149,8 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
+
   /* ── Light Palette ── */
   --bg-base: #fafafa;
   --bg-surface: rgba(0, 0, 0, 0.02);

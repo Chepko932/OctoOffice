@@ -20,7 +20,7 @@ describe("process-level error handlers", () => {
     uncaughtException: [] as NodeJS.UncaughtExceptionListener[],
     unhandledRejection: [] as NodeJS.UnhandledRejectionListener[],
   };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   let mockExit: any;
 
   beforeEach(() => {

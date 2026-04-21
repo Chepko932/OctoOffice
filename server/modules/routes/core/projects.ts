@@ -286,13 +286,11 @@ export function registerProjectRoutes({
     if (!projectPath) {
       const productionBase = resolveProductionBasePath();
       if (!productionBase) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "production_folder_not_found",
-            message: "PRODUCTION folder not found and no project_path provided",
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "production_folder_not_found",
+          message: "PRODUCTION folder not found and no project_path provided",
+        });
       }
       const nextId = getNextProductionFolderId(productionBase);
       const autoPath = path.join(productionBase, String(nextId));
@@ -311,15 +309,13 @@ export function registerProjectRoutes({
     }
     const conflictingProject = findConflictingProjectByPath(projectPath);
     if (conflictingProject) {
-      return res
-        .status(409)
-        .json({
-          ok: false,
-          error: "project_path_conflict",
-          existing_project_id: conflictingProject.id,
-          existing_project_name: conflictingProject.name,
-          existing_project_path: conflictingProject.project_path,
-        });
+      return res.status(409).json({
+        ok: false,
+        error: "project_path_conflict",
+        existing_project_id: conflictingProject.id,
+        existing_project_name: conflictingProject.name,
+        existing_project_path: conflictingProject.project_path,
+      });
     }
     const inspected = inspectDirectoryPath(projectPath);
     if (inspected.exists && !inspected.isDirectory) {
@@ -327,15 +323,13 @@ export function registerProjectRoutes({
     }
     if (!inspected.exists && !autoCreatedPath) {
       if (!createPathIfMissing) {
-        return res
-          .status(409)
-          .json({
-            ok: false,
-            error: "project_path_not_found",
-            normalized_path: projectPath,
-            can_create: inspected.canCreate,
-            nearest_existing_parent: inspected.nearestExistingParent,
-          });
+        return res.status(409).json({
+          ok: false,
+          error: "project_path_not_found",
+          normalized_path: projectPath,
+          can_create: inspected.canCreate,
+          nearest_existing_parent: inspected.nearestExistingParent,
+        });
       }
       const ensureDir = ensureDirectoryPathExists(projectPath);
       if (!ensureDir.ok) {
@@ -355,13 +349,11 @@ export function registerProjectRoutes({
     const defaultPackKey = requestedDefaultPackKey ?? DEFAULT_WORKFLOW_PACK_KEY;
     const validatedAgentIds = validateProjectAgentIds(body.agent_ids);
     if ("error" in validatedAgentIds) {
-      return res
-        .status(400)
-        .json({
-          ok: false,
-          error: validatedAgentIds.error.code,
-          invalid_ids: validatedAgentIds.error.invalidIds ?? [],
-        });
+      return res.status(400).json({
+        ok: false,
+        error: validatedAgentIds.error.code,
+        invalid_ids: validatedAgentIds.error.invalidIds ?? [],
+      });
     }
     const agentIds = validatedAgentIds.agentIds;
 
@@ -454,15 +446,13 @@ export function registerProjectRoutes({
       }
       const conflictingProject = findConflictingProjectByPath(value, id);
       if (conflictingProject) {
-        return res
-          .status(409)
-          .json({
-            ok: false,
-            error: "project_path_conflict",
-            existing_project_id: conflictingProject.id,
-            existing_project_name: conflictingProject.name,
-            existing_project_path: conflictingProject.project_path,
-          });
+        return res.status(409).json({
+          ok: false,
+          error: "project_path_conflict",
+          existing_project_id: conflictingProject.id,
+          existing_project_name: conflictingProject.name,
+          existing_project_path: conflictingProject.project_path,
+        });
       }
       const inspected = inspectDirectoryPath(value);
       if (inspected.exists && !inspected.isDirectory) {
@@ -470,15 +460,13 @@ export function registerProjectRoutes({
       }
       if (!inspected.exists) {
         if (!createPathIfMissing) {
-          return res
-            .status(409)
-            .json({
-              ok: false,
-              error: "project_path_not_found",
-              normalized_path: value,
-              can_create: inspected.canCreate,
-              nearest_existing_parent: inspected.nearestExistingParent,
-            });
+          return res.status(409).json({
+            ok: false,
+            error: "project_path_not_found",
+            normalized_path: value,
+            can_create: inspected.canCreate,
+            nearest_existing_parent: inspected.nearestExistingParent,
+          });
         }
         const ensureDir = ensureDirectoryPathExists(value);
         if (!ensureDir.ok) {
@@ -528,13 +516,11 @@ export function registerProjectRoutes({
     if (hasAgentIdsUpdate) {
       const validatedAgentIds = validateProjectAgentIds((body as Record<string, unknown>).agent_ids);
       if ("error" in validatedAgentIds) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: validatedAgentIds.error.code,
-            invalid_ids: validatedAgentIds.error.invalidIds ?? [],
-          });
+        return res.status(400).json({
+          ok: false,
+          error: validatedAgentIds.error.code,
+          invalid_ids: validatedAgentIds.error.invalidIds ?? [],
+        });
       }
       agentIds = validatedAgentIds.agentIds;
     }

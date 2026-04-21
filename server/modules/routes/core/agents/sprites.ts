@@ -27,15 +27,13 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
     try {
       const parsed = ProcessSpriteBody.safeParse(req.body);
       if (!parsed.success) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "validation_failed",
-            detail: parsed.error.issues
-              .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
-              .join("; "),
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "validation_failed",
+          detail: parsed.error.issues
+            .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
+            .join("; "),
+        });
       }
       const { image } = parsed.data;
       if (!image) return res.status(400).json({ ok: false, error: "image_required" });
@@ -199,15 +197,13 @@ export function registerSpriteRoutes(ctx: RuntimeContext): void {
     try {
       const parsed = RegisterSpritesBody.safeParse(req.body);
       if (!parsed.success) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error: "validation_failed",
-            detail: parsed.error.issues
-              .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
-              .join("; "),
-          });
+        return res.status(400).json({
+          ok: false,
+          error: "validation_failed",
+          detail: parsed.error.issues
+            .map((i) => (i.path.length > 0 ? i.path.join(".") + ": " : "") + i.message)
+            .join("; "),
+        });
       }
       const { sprites, spriteNumber } = parsed.data;
 
