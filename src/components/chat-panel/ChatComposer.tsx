@@ -40,6 +40,7 @@ export default function ChatComposer({
         <button
           onClick={() => onModeChange(mode === "task" ? "chat" : "task")}
           disabled={!selectedAgent}
+          aria-label={tr("업무 지시", "Task", "タスク指示", "任务指示", "Aufgabe")}
           className="flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           style={
             mode === "task"
@@ -53,6 +54,7 @@ export default function ChatComposer({
 
         <button
           onClick={() => onModeChange(mode === "announcement" ? "chat" : "announcement")}
+          aria-label={tr("전사 공지", "Announcement", "全体告知", "全员公告", "Ankündigung")}
           className="flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors"
           style={
             mode === "announcement"
@@ -67,6 +69,7 @@ export default function ChatComposer({
         <button
           onClick={() => onModeChange(mode === "report" ? "chat" : "report")}
           disabled={!selectedAgent}
+          aria-label={tr("보고 요청", "Report", "レポート依頼", "报告请求", "Bericht")}
           className="flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           style={
             mode === "report"

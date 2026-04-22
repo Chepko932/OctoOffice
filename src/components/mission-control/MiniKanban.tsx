@@ -47,6 +47,7 @@ const TaskCard = React.memo(function TaskCard({
   return (
     <button
       onClick={onClick}
+      aria-label={`Open task: ${task.title}`}
       style={{
         display: "block",
         width: "100%",
