@@ -126,7 +126,15 @@
   image-rendering: pixelated;
 }
 
-/* Native <select> dropdown options follow theme (fix #6) */
+/* Native <select> dropdown options follow theme (fix #6)
+ * color-scheme on the element itself is what actually drives the native popup
+ * on Chromium/Linux — without this, the popup ignores :root color-scheme and
+ * renders with the OS light palette even in dark mode. */
+select,
+input,
+textarea {
+  color-scheme: inherit;
+}
 select option {
   background: var(--bg-elevated);
   color: var(--text-primary);
