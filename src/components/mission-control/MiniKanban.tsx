@@ -19,6 +19,9 @@ function useIsMobile(breakpoint = 640) {
   return isMobile;
 }
 
+// TODO(theme): No CSS tokens exist yet for task-status colors (inbox/planned/review/done).
+// Only --status-working/--status-idle exist in index.part01.css, which are for agent status,
+// not task status. Leaving hex values until a task-status token palette is introduced.
 const COLUMNS: { status: TaskStatus; label: string; color: string; bg: string; maxCards: number }[] = [
   { status: "inbox", label: "Inbox", color: "#94A3B8", bg: "rgba(148,163,184,0.08)", maxCards: 5 },
   { status: "planned", label: "Planned", color: "#60A5FA", bg: "rgba(96,165,250,0.08)", maxCards: 5 },
