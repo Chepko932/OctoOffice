@@ -56,17 +56,16 @@ describe("MobileTaskBoard", () => {
     expect(screen.getByText("Cancelled")).toBeInTheDocument();
   });
 
-  it("renders the + New button", () => {
+  it("renders the + New Task button", () => {
     render(<MobileTaskBoard {...defaultProps} />);
-    expect(screen.getByText("+ New")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /new task/i }).length).toBeGreaterThan(0);
   });
 
-  it("calls onCreateTask indirectly when + New is tapped (opens create flow)", () => {
+  it("calls onCreateTask indirectly when + New Task is tapped (opens create flow)", () => {
     const onCreateTask = vi.fn();
     render(<MobileTaskBoard {...defaultProps} onCreateTask={onCreateTask} />);
-    const btn = screen.getByText("+ New");
+    const [btn] = screen.getAllByRole("button", { name: /new task/i });
     expect(btn).toBeInTheDocument();
-    // The button should exist and be clickable
     fireEvent.click(btn);
   });
 
