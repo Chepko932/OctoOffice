@@ -14,7 +14,8 @@ const BASE_URL = "http://127.0.0.1:8800";
 const OUT_DIR = resolve(process.cwd(), "docs/screenshots");
 
 const ONBOARDING_VIEWPORT = { width: 1440, height: 900 };
-const MAIN_VIEWPORT = { width: 2560, height: 1440 };
+const MAIN_VIEWPORT = { width: 1920, height: 1080 };
+const OFFICE_VIEWPORT = { width: 1440, height: 900 };
 
 async function shoot(page, name) {
   const path = `${OUT_DIR}/${name}.png`;
@@ -79,8 +80,20 @@ async function main() {
   await waitSettle(page, 1500);
 
   // ───── Main app views (dark by default) ─────
-  // Office (landing)
+  // Office (landing) — use fullscreen expand so the Pixi canvas dominates the frame
+  await page.setViewportSize(OFFICE_VIEWPORT);
+  await waitSettle(page, 1000);
+  const expandBtn = page.getByText("↗ Expand").first();
+  if (await expandBtn.count()) {
+    await expandBtn.click();
+    await waitSettle(page, 1500);
+  }
   await shoot(page, "screenshot-office");
+  // Exit fullscreen if possible, then switch back to main viewport for other views
+  await page.keyboard.press("Escape").catch(() => {});
+  await waitSettle(page, 800);
+  await page.setViewportSize(MAIN_VIEWPORT);
+  await waitSettle(page, 1000);
 
   // Tasks
   await clickByText(page, "TASKS");
@@ -105,6 +118,8 @@ async function main() {
   // ───── Light theme: back to office, flip theme, reshoot ─────
   await clickByText(page, "OFFICE");
   await waitSettle(page, 1200);
+  await page.setViewportSize(OFFICE_VIEWPORT);
+  await waitSettle(page, 800);
 
   // Theme toggle: OctoOfficeTopBar has a button with title/aria-label for theme.
   // Try common selectors; fall back to evaluating document theme attribute.
@@ -117,7 +132,12 @@ async function main() {
     // Fallback: set attribute directly so screenshot reflects light palette.
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
   }
-  await waitSettle(page, 1500);
+  await waitSettle(page, 1200);
+  const expandBtn2 = page.getByText("↗ Expand").first();
+  if (await expandBtn2.count()) {
+    await expandBtn2.click();
+    await waitSettle(page, 1500);
+  }
   await shoot(page, "screenshot-office-light");
 
   await browser.close();
