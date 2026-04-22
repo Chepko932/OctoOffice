@@ -219,6 +219,8 @@ export function taskStatusLabel(status: TaskStatus, t: TFunction) {
       return t({ ko: "수신함", en: "Inbox", ja: "受信箱", zh: "Inbox", de: "Posteingang" });
     case "planned":
       return t({ ko: "계획됨", en: "Planned", ja: "計画済み", zh: "Planned", de: "Geplant" });
+    case "collaborating":
+      return t({ ko: "협업 중", en: "Collaborating", ja: "協業中", zh: "Collaborating", de: "Zusammenarbeit" });
     case "in_progress":
       return t({ ko: "진행 중", en: "In Progress", ja: "進行中", zh: "In Progress", de: "In Arbeit" });
     case "review":
