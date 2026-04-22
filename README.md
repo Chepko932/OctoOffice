@@ -437,11 +437,9 @@ dependencies, and execution mode.
 
 |           Pack           |  Key  |           Focus            |                         Departments                          |
 | :----------------------: | :---: | :------------------------: | :----------------------------------------------------------: |
-|     **Development**      | `DEV` |    Engineering baseline    | Planning, Development, Design, QA/QC, DevSecOps, Operations  |
+|     **Development**      | `DEV` |    Engineering baseline    | Research, Planning, Development, Testing, Review, Design, QA |
 |    **Design Studio**     | `DSN` | UI design & design systems |  Design Planning, UI Design, Design QA, Handoff Engineering  |
-|        **Report**        | `RPT` |    Document production     | Editorial Planning, Research Engine, Doc Design, Review Desk |
 |     **Web Research**     | `WEB` |  Citation-first research   |         Research Strategy, Crawler Team, Fact Check          |
-|        **Novel**         | `NOV` |      Creative writing      |   Worldbuilding, Narrative Engine, Character Art, Tone QA    |
 | **Video Pre-Production** | `VID` |   ComfyUI video pipeline   |       Creative Direction, Visual Production, Visual QA       |
 
 Select packs in **Settings > General > Office Workflow Pack**.
