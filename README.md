@@ -500,6 +500,23 @@ See the full [Community Pack Creation Guide](docs/creating-community-packs.md) f
 </tr>
 </table>
 
+### Onboarding
+
+First launch walks you through a 5-step wizard — company/CEO identity, default CLI provider, optional extras, Obsidian knowledge base, and final sanity check.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/onboarding-01-welcome.png" alt="Onboarding — Welcome" width="100%" /></td>
+<td width="33%"><img src="docs/screenshots/onboarding-02-provider.png" alt="Onboarding — Choose AI provider" width="100%" /></td>
+<td width="33%"><img src="docs/screenshots/onboarding-03-extras.png" alt="Onboarding — Extras" width="100%" /></td>
+</tr>
+<tr>
+<td width="33%"><img src="docs/screenshots/onboarding-04-knowledge.png" alt="Onboarding — Obsidian knowledge base" width="100%" /></td>
+<td width="33%"><img src="docs/screenshots/onboarding-05-ready.png" alt="Onboarding — Ready to launch" width="100%" /></td>
+<td width="33%"></td>
+</tr>
+</table>
+
 ---
 
 <a id="provider-setup"></a>
