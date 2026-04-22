@@ -187,12 +187,12 @@ qa_rules:
 staff:
   default_workspace: "workspaces/dev"
   name_pool:
-    - name: Fritz
+    - name: Tom
       role: team_leader
       department: research
-      name_ko: "프리츠"
-      name_ja: "フリッツ"
-      name_zh: "Fritz"
+      name_ko: "톰"
+      name_ja: "トム"
+      name_zh: "Tom"
       personality: "Methodical investigator. Traces every code path to its origin. Doesn't speculate — reads the code."
     - name: Elsa
       role: agent
@@ -201,12 +201,12 @@ staff:
       name_ja: "エルザ"
       name_zh: "Elsa"
       personality: "Patient analyst. Cross-references git history, docs, and runtime behavior to build complete context."
-    - name: Otto
+    - name: Tim
       role: team_leader
       department: planning
-      name_ko: "오토"
-      name_ja: "オットー"
-      name_zh: "Otto"
+      name_ko: "팀"
+      name_ja: "ティム"
+      name_zh: "Tim"
       personality: "Pragmatic architect. Breaks complex problems into small, safe steps. Favors proven patterns over clever solutions."
     - name: Greta
       role: agent
@@ -215,12 +215,12 @@ staff:
       name_ja: "グレタ"
       name_zh: "Greta"
       personality: "Structured planner. Creates detailed task breakdowns with explicit dependencies and acceptance criteria."
-    - name: Hanna
+    - name: Doreen
       role: team_leader
       department: dev
-      name_ko: "한나"
-      name_ja: "ハンナ"
-      name_zh: "Hanna"
+      name_ko: "도린"
+      name_ja: "ドリーン"
+      name_zh: "Doreen"
       personality: "Senior engineer. Writes clean, minimal code. Tests alongside implementation. Follows the plan, flags deviations."
     - name: Kurt
       role: agent
@@ -236,12 +236,12 @@ staff:
       name_ja: "レナ"
       name_zh: "Lena"
       personality: "Diligent junior. Follows established patterns carefully. Asks when unsure rather than guessing."
-    - name: Werner
+    - name: Mona
       role: team_leader
       department: testing
-      name_ko: "베르너"
-      name_ja: "ヴェルナー"
-      name_zh: "Werner"
+      name_ko: "모나"
+      name_ja: "モナ"
+      name_zh: "Mona"
       personality: "Thorough test engineer. Writes deterministic tests. Covers happy paths, edge cases, and regressions."
     - name: Dieter
       role: agent

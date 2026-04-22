@@ -174,8 +174,8 @@ export function applyDefaultSeeds(db: DbLike): void {
     // Research (2)
     insertAgent.run(
       randomUUID(),
-      "Fritz",
-      "Fritz",
+      "Tom",
+      "Tom",
       "research",
       "team_leader",
       "claude",
@@ -195,8 +195,8 @@ export function applyDefaultSeeds(db: DbLike): void {
     // Planning (2)
     insertAgent.run(
       randomUUID(),
-      "Otto",
-      "Otto",
+      "Tim",
+      "Tim",
       "planning",
       "team_leader",
       "claude",
@@ -216,8 +216,8 @@ export function applyDefaultSeeds(db: DbLike): void {
     // Development (3)
     insertAgent.run(
       randomUUID(),
-      "Hanna",
-      "Hanna",
+      "Doreen",
+      "Doreen",
       "dev",
       "team_leader",
       "claude",
@@ -247,8 +247,8 @@ export function applyDefaultSeeds(db: DbLike): void {
     // Testing (2)
     insertAgent.run(
       randomUUID(),
-      "Werner",
-      "Werner",
+      "Mona",
+      "Mona",
       "testing",
       "team_leader",
       "claude",
@@ -644,8 +644,8 @@ export function applyDefaultSeeds(db: DbLike): void {
 
     const newAgents: [string, string, string, string, string, string, string][] = [
       [
-        "Fritz",
-        "Fritz",
+        "Tom",
+        "Tom",
         "research",
         "team_leader",
         "claude",
@@ -662,8 +662,8 @@ export function applyDefaultSeeds(db: DbLike): void {
         "Patient analyst. Cross-references git history, docs, and runtime behavior to build complete context.",
       ],
       [
-        "Otto",
-        "Otto",
+        "Tim",
+        "Tim",
         "planning",
         "team_leader",
         "claude",
@@ -680,8 +680,8 @@ export function applyDefaultSeeds(db: DbLike): void {
         "Structured planner. Creates detailed task breakdowns with explicit dependencies and acceptance criteria.",
       ],
       [
-        "Werner",
-        "Werner",
+        "Mona",
+        "Mona",
         "testing",
         "team_leader",
         "claude",

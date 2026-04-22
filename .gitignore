@@ -91,6 +91,7 @@ sss/
 
 # Playwright artifacts
 test-results/
+playwright-report/
 .playwright-mcp/
 .worktrees/
 test-screenshots/
