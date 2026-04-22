@@ -6,8 +6,8 @@ Security fixes are primarily applied to the latest stable line.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.0.x   | Yes       |
-| < 2.0.0 | No        |
+| 2.5.x   | Yes       |
+| < 2.5.0 | No        |
 
 ## Reporting a Vulnerability
 
