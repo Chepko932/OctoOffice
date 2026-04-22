@@ -49,8 +49,11 @@ export function assertOAuthEncryptionReady(deps: { countOAuthCredentials: () => 
 
   // status === "fallback" — legacy SESSION_SECRET in use
   warnings.push(
-    "OAUTH_ENCRYPTION_SECRET is not set; falling back to legacy SESSION_SECRET. " +
-      "Rename SESSION_SECRET to OAUTH_ENCRYPTION_SECRET in .env — the fallback will be removed in a future release.",
+    "SECURITY: OAUTH_ENCRYPTION_SECRET is not set; falling back to legacy SESSION_SECRET. " +
+      "This fallback is DEPRECATED and will be removed in a future release. " +
+      "Migrate now: copy the current SESSION_SECRET value to OAUTH_ENCRYPTION_SECRET in .env " +
+      "(and remove SESSION_SECRET once confirmed). Existing encrypted credentials will keep " +
+      "working as long as the value is identical.",
   );
   return { warnings };
 }

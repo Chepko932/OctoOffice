@@ -17,6 +17,35 @@ import { createRequire } from "node:module";
 // node-pty is a native module — use createRequire for ESM compatibility
 const require = createRequire(import.meta.url);
 
+/**
+ * Deny-list of env var name patterns that must NOT be forwarded to the
+ * interactive PTY shell. These are server-side secrets that the CLI being
+ * authenticated has no business seeing — keeping them out prevents accidental
+ * leakage via `env`, subprocess spawning, or shell history.
+ */
+const SENSITIVE_ENV_PATTERNS: RegExp[] = [
+  /^OAUTH_ENCRYPTION_SECRET$/,
+  /^SESSION_SECRET$/,
+  /^INBOX_WEBHOOK_SECRET$/,
+  /^API_AUTH_TOKEN$/,
+  /^OAUTH_.*_CLIENT_SECRET$/,
+  /^OAUTH_.*_CLIENT_ID$/,
+  /^ACCESS_PASSWORD.*$/,
+  /^TELEGRAM_BOT_TOKEN$/,
+  /^DISCORD_BOT_TOKEN$/,
+];
+
+function buildFilteredEnv(): Record<string, string> {
+  const src = process.env;
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(src)) {
+    if (value === undefined) continue;
+    if (SENSITIVE_ENV_PATTERNS.some((re) => re.test(key))) continue;
+    out[key] = value;
+  }
+  return out;
+}
+
 const PROVIDER_COMMANDS: Record<string, string[]> = {
   // "claude" (no subcommand) runs the interactive setup wizard which handles
   // auth inline — the user can select theme and paste the code directly in the terminal.
@@ -49,7 +78,7 @@ export function handleCliAuthPtyConnection(ws: WebSocket, provider: string): voi
       name: "xterm-256color",
       cols: 80,
       rows: 24,
-      env: process.env as Record<string, string>,
+      env: buildFilteredEnv(),
     });
   } catch (err: any) {
     ws.send(`\x1b[31mFailed to start terminal: ${err.message}\x1b[0m\r\n`);
