@@ -182,7 +182,9 @@ git clone https://github.com/Chepko932/OctoOffice.git; cd OctoOffice; powershell
 </div>
 
 ```bash
-pnpm dev          # Web UI on :8800, API on :8790
+pnpm dev          # Web UI on :8800, API on :8790 (binds 0.0.0.0, network-accessible)
+# or
+pnpm dev:local    # Same, but loopback only (127.0.0.1)
 ```
 
 <p align="center">
@@ -724,6 +726,8 @@ pnpm format:check && pnpm lint && pnpm build && pnpm test:ci
 **Remote access** — Optional password protection with scrypt hashing for Tailscale setups
 
 **Rate limits** — Login and API endpoints protected; loopback skipped by default (see [`SECURITY.md`](SECURITY.md#deployment-hardening-notes) before putting a reverse proxy in front)
+
+**Report a vulnerability** — [GitHub Private Vulnerability Reporting](https://github.com/Chepko932/OctoOffice/security/advisories/new) (preferred, see [`SECURITY.md`](SECURITY.md) for details)
 
 Security policy: [`SECURITY.md`](SECURITY.md) · API docs: [`docs/api.md`](docs/api.md) · OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
 

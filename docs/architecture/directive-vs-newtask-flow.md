@@ -337,7 +337,7 @@ execution-run.ts:114
 Phase 1: analysis          Phase 2: planning         Phase 3: implementation    Phase 4: review
 ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
 │ Dept: planning   │      │ Dept: planning   │      │ Dept: dev        │      │ Dept: qa         │
-│ Agent: Greta     │─────▶│ Agent: Greta     │─────▶│ Agent: Kurt      │─────▶│ Agent: Werner    │
+│ Agent: Greta     │─────▶│ Agent: Greta     │─────▶│ Agent: Kurt      │─────▶│ Agent: Nele      │
 │ (Planning)       │      │ (Planning)       │      │ (Dev)            │      │ (QA)             │
 │                  │      │                  │      │                  │      │                  │
 │ Gate:            │      │ Gate: auto       │      │ Gate: auto       │      │ Gate: auto       │
