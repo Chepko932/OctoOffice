@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { logger } from "../../../observability/logger.ts";
 import { requireAuth } from "../../../security/auth.ts";
 import { parseBody } from "../validation.ts";
 import {
@@ -29,7 +30,7 @@ import { extractTags, extractWikilinks, toWikilink, upsertTags } from "./wikilin
 import type { DocsProviderRow } from "./types.ts";
 
 function safeErrorResponse(res: any, status: number, errorCode: string, err: unknown) {
-  console.error(`[docs] ${errorCode}:`, err);
+  logger.error({ module: "docs", err }, `[docs] ${errorCode}`);
   res.status(status).json({ error: errorCode });
 }
 
@@ -123,7 +124,7 @@ export function registerDocsRoutes(deps: RegisterDocsRoutesDeps): void {
       const noteCount = connector.listNotes(20).length;
       res.json({ ok: true, reachable: true, previewCount: noteCount });
     } catch (err: unknown) {
-      console.error("[docs] provider_test_failed:", err);
+      logger.error({ module: "docs", err }, "[docs] provider_test_failed");
       res.status(400).json({ ok: false, reachable: false, error: "provider_test_failed" });
     }
   });
