@@ -69,7 +69,7 @@ import {
   createOtlpExporter,
 } from "./observability/index.ts";
 import { logger } from "./observability/logger.ts";
-import { assertOAuthEncryptionReady } from "./oauth/helpers.ts";
+import { assertOAuthEncryptionReady, getEncryptionSecretStatus } from "./oauth/helpers.ts";
 
 export type { TaskCreationAuditInput } from "./modules/bootstrap/security-audit.ts";
 
@@ -85,7 +85,15 @@ const { dbPath, db, logsDir } = initializeDatabaseRuntime();
     return row?.c ?? 0;
   };
   const { warnings } = assertOAuthEncryptionReady({ countOAuthCredentials });
-  for (const msg of warnings) logger.warn({ module: "startup" }, msg);
+  const isFallback = getEncryptionSecretStatus().status === "fallback";
+  for (const msg of warnings) {
+    if (isFallback) {
+      // Deprecated SESSION_SECRET fallback — escalate so operators notice and migrate.
+      logger.error({ module: "startup" }, msg);
+    } else {
+      logger.warn({ module: "startup" }, msg);
+    }
+  }
 }
 
 installSecurityMiddleware(app, db);

@@ -78,8 +78,8 @@ export default function GitHubOAuthAppConfig({ t }: { t: TFunction }) {
               de: "Application name: beliebiger Name (z. B. My OctoOffice)",
             })}
           </li>
-          <li>Homepage URL: http://localhost:8800</li>
-          <li>Callback URL: http://localhost:8800/oauth/callback</li>
+          <li>Homepage URL: {window.location.origin}</li>
+          <li>Callback URL: {window.location.origin + "/oauth/callback"}</li>
           <li>
             {t({
               ko: "☑ Enable Device Flow 체크",
