@@ -72,7 +72,16 @@ export default function MobileHeader({
         </span>
       </div>
       <div className="min-w-0 px-2 text-center">
-        <p className="truncate text-xs font-medium tracking-wide" style={{ color: "var(--th-text-secondary)" }}>
+        <p
+          className="truncate"
+          style={{
+            color: "var(--th-text-primary)",
+            fontFamily: "'Press Start 2P', monospace",
+            fontSize: 10,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
           {labels.viewTitle}
         </p>
       </div>

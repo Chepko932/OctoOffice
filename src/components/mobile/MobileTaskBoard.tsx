@@ -108,7 +108,7 @@ export function MobileTaskBoard({
           onClick={handleCreateClick}
           className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow active:scale-95"
         >
-          + New
+          + {t({ ko: "새 작업", en: "New Task", ja: "新規タスク", zh: "New Task", de: "Neue Aufgabe" })}
         </button>
       </div>
 
@@ -148,13 +148,41 @@ export function MobileTaskBoard({
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         {filteredTasks.length === 0 ? (
           <div
-            className="flex flex-col items-center justify-center py-16"
-            style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}
+            className="flex flex-col items-center justify-center gap-2 py-16 text-center"
+            style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace" }}
           >
-            <span className="mb-2 text-2xl">
-              {activeTab === "done" ? "🎉" : activeTab === "cancelled" ? "🚫" : "📭"}
+            <span
+              style={{
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 14,
+                color: "var(--text-primary)",
+                letterSpacing: "0.04em",
+              }}
+            >
+              {t({
+                ko: "아직 작업이 없습니다",
+                en: "No tasks yet",
+                ja: "タスクがありません",
+                zh: "暂无任务",
+                de: "Noch keine Aufgaben",
+              })}
             </span>
-            <span>No tasks</span>
+            <span style={{ fontSize: 12, maxWidth: 260, lineHeight: 1.5 }}>
+              {t({
+                ko: "첫 작업을 만들어 AI 에이전트 팀에 위임하세요.",
+                en: "Create your first task and delegate it to your AI agent team.",
+                ja: "最初のタスクを作成してAIエージェントチームに委任しましょう。",
+                zh: "创建您的第一个任务,并将其委托给 AI 代理团队。",
+                de: "Erstelle deine erste Aufgabe und übergib sie an dein KI-Agenten-Team.",
+              })}
+            </span>
+            <button
+              onClick={handleCreateClick}
+              className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow active:scale-95"
+              style={{ minHeight: 44 }}
+            >
+              + {t({ ko: "새 작업", en: "New Task", ja: "新規タスク", zh: "New Task", de: "Neue Aufgabe" })}
+            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
