@@ -34,11 +34,11 @@ export function useAppLabels({
     de: "OctoOffice wird geladen...",
   });
   const loadingSubtitle = pickLang(uiLanguage, {
-    ko: "AI 에이전트 제국을 준비하고 있습니다",
-    en: "Preparing your AI agent empire",
-    ja: "AIエージェント帝国を準備しています",
-    zh: "Preparing your AI agent empire",
-    de: "Dein KI-Agenten-Imperium wird vorbereitet",
+    ko: "AI 에이전트 오피스를 준비하고 있습니다",
+    en: "Preparing your AI agent office",
+    ja: "AIエージェントオフィスを準備しています",
+    zh: "正在准备你的 AI 智能体办公室",
+    de: "Dein KI-Agenten-Office wird vorbereitet",
   });
   const viewTitle = (() => {
     switch (view) {
