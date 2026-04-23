@@ -57,9 +57,9 @@ describe("MobileChatPanel", () => {
     expect(backButton.className).toContain("min-h-[44px]");
   });
 
-  it('renders "Chat" title', () => {
+  it("renders the announcement header when no agent is selected", () => {
     render(<MobileChatPanel {...defaultProps} />);
-    expect(screen.getByText("Chat")).toBeInTheDocument();
+    expect(screen.getByText(/company announcement/i)).toBeInTheDocument();
   });
 
   it("calls onClose when back button is tapped", () => {

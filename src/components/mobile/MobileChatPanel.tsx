@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import type { Agent, Message, Project } from "../../types";
-import { buildSpriteMap } from "../AgentAvatar";
+import AgentAvatar, { buildSpriteMap } from "../AgentAvatar";
 import { useI18n } from "../../i18n";
 import { createProject, getProjects, isApiRequestError } from "../../api";
 import { parseDecisionRequest } from "../chat/decision-request";
@@ -9,6 +9,9 @@ import ChatComposer from "../chat-panel/ChatComposer";
 import ChatMessageList from "../chat-panel/ChatMessageList";
 import { useDecisionReplyHandlers } from "../chat-panel/useDecisionReply";
 import {
+  ROLE_LABELS,
+  STATUS_COLORS,
+  STATUS_LABELS,
   type ChatMode,
   type PendingSendAction,
   type ProjectMetaPayload,
@@ -53,7 +56,7 @@ export function MobileChatPanel({
   onSendMessage,
   onSendAnnouncement,
   onSendDirective,
-  onClearMessages: _onClearMessages,
+  onClearMessages,
   onClose,
 }: MobileChatPanelProps) {
   const [input, setInput] = useState("");
@@ -70,6 +73,22 @@ export function MobileChatPanel({
     if (!agent) return "";
     return isKorean ? agent.name_ko || agent.name : agent.name || agent.name_ko;
   };
+
+  const getRoleLabel = (role: string) => {
+    const label = ROLE_LABELS[role];
+    return label ? t(label) : role;
+  };
+
+  const getStatusLabel = (status: string) => {
+    const label = STATUS_LABELS[status];
+    return label ? t(label) : status;
+  };
+
+  const selectedDeptName = selectedAgent?.department
+    ? isKorean
+      ? selectedAgent.department.name_ko || selectedAgent.department.name
+      : selectedAgent.department.name || selectedAgent.department.name_ko
+    : selectedAgent?.department_id;
 
   const selectedTaskId = selectedAgent?.current_task_id;
 
@@ -411,9 +430,9 @@ export function MobileChatPanel({
         fontFamily: "'JetBrains Mono', monospace",
       }}
     >
-      {/* Mobile header with back button */}
+      {/* Mobile header — back + agent/announcement context + clear action */}
       <div
-        className="flex flex-shrink-0 items-center gap-2 px-3 py-2"
+        className="flex flex-shrink-0 items-center gap-2 px-2 py-2"
         style={{
           background: "var(--bg-surface-solid, var(--th-card-bg))",
           borderBottom: "1px solid var(--border)",
@@ -422,23 +441,115 @@ export function MobileChatPanel({
         <button
           type="button"
           aria-label="Back"
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-lg"
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-lg"
           style={{ color: "var(--text-primary, var(--th-text))" }}
           onClick={onClose}
         >
           &larr;
         </button>
-        <span
-          className="flex-1 text-center text-sm font-bold uppercase tracking-wider"
-          style={{
-            color: "var(--text-primary, var(--th-text))",
-            fontFamily: "'Press Start 2P', monospace",
-          }}
-        >
-          Chat
-        </span>
-        {/* Spacer to balance the back button */}
-        <div className="min-w-[44px]" />
+
+        {selectedAgent ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="relative flex-shrink-0">
+              <AgentAvatar agent={selectedAgent} spriteMap={spriteMap} size={36} />
+              <span
+                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${
+                  STATUS_COLORS[selectedAgent.status] ?? "bg-[var(--text-muted)]"
+                }`}
+                style={{ borderColor: "var(--bg-surface-solid, var(--th-card-bg))" }}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="truncate text-sm font-semibold"
+                  style={{ color: "var(--th-text-heading, var(--th-text-primary))" }}
+                >
+                  {getAgentName(selectedAgent)}
+                </span>
+                <span
+                  className="flex-shrink-0 rounded px-1.5 py-0.5 text-[10px]"
+                  style={{ background: "var(--th-bg-surface-hover)", color: "var(--th-text-secondary)" }}
+                >
+                  {getRoleLabel(selectedAgent.role)}
+                </span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-1 text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+                <span className="truncate">{selectedDeptName}</span>
+                <span style={{ color: "var(--th-text-muted)" }}>·</span>
+                <span>{getStatusLabel(selectedAgent.status)}</span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-yellow-500/20 text-base">
+              📢
+            </div>
+            <div className="min-w-0 flex-1">
+              <div
+                className="truncate text-sm font-semibold"
+                style={{ color: "var(--th-text-heading, var(--th-text-primary))" }}
+              >
+                {tr("전사 공지", "Company Announcement", "全体告知", "全员公告", "Unternehmens­ankündigung")}
+              </div>
+              <div className="mt-0.5 truncate text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+                {tr(
+                  "모든 에이전트에게 전달됩니다",
+                  "Sent to all agents",
+                  "すべてのエージェントに送信されます",
+                  "将发送给所有代理",
+                  "Wird an alle Agenten gesendet",
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {onClearMessages && visibleMessages.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              const ok = window.confirm(
+                selectedAgent
+                  ? tr(
+                      `${getAgentName(selectedAgent)}와의 대화를 삭제하시겠습니까?`,
+                      `Delete conversation with ${getAgentName(selectedAgent)}?`,
+                      `${getAgentName(selectedAgent)}との会話を削除しますか？`,
+                      `要删除与 ${getAgentName(selectedAgent)} 的对话吗？`,
+                      `Gespräch mit ${getAgentName(selectedAgent)} löschen?`,
+                    )
+                  : tr(
+                      "전사 공지 내역을 삭제하시겠습니까?",
+                      "Delete announcement history?",
+                      "全体告知履歴を削除しますか？",
+                      "要删除全员公告记录吗？",
+                      "Ankündigungsverlauf löschen?",
+                    ),
+              );
+              if (ok) onClearMessages(selectedAgent?.id);
+            }}
+            aria-label={tr("대화 내역 삭제", "Clear history", "履歴を削除", "清除记录", "Verlauf löschen")}
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg"
+            style={{ color: "var(--th-text-muted)" }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <path d="M3 6h18" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            </svg>
+          </button>
+        ) : (
+          <div className="min-w-[44px]" />
+        )}
       </div>
 
       {/* Message list */}
