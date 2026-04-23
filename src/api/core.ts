@@ -173,10 +173,6 @@ export async function postWithIdempotency<T>(
         signal: controller.signal,
         credentials: "same-origin",
       });
-      if (r.status === 401 && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
-        await bootstrapSession({ force: true });
-        return postWithIdempotency<T>(url, body, idempotencyKey, false);
-      }
       if (r.ok) {
         return r.json();
       }
@@ -184,6 +180,14 @@ export async function postWithIdempotency<T>(
       const responseBody = await r.json().catch(() => null);
       const errCode = typeof responseBody?.error === "string" ? responseBody.error : null;
       const errMsg = errCode ?? responseBody?.message ?? `Request failed: ${r.status}`;
+      if (
+        canRetryAuth &&
+        url !== SESSION_BOOTSTRAP_PATH &&
+        (r.status === 401 || (r.status === 403 && errCode === "csrf_token_invalid"))
+      ) {
+        await bootstrapSession({ force: true });
+        return postWithIdempotency<T>(url, body, idempotencyKey, false);
+      }
       if (attempt < POST_RETRY_LIMIT && shouldRetryStatus(r.status)) {
         await sleep(backoffDelayMs(attempt));
         continue;
@@ -288,6 +292,13 @@ export async function bootstrapSession(options?: {
 }
 
 export async function request<T>(url: string, init?: RequestInit, canRetryAuth = true): Promise<T> {
+  // For mutations, ensure a CSRF token is in place before firing. This avoids
+  // a 403 race on the first save right after a hard reload, when the session
+  // bootstrap may still be in flight.
+  if (canRetryAuth && url !== SESSION_BOOTSTRAP_PATH && isMutationMethod(init?.method) && !readStoredCsrfToken()) {
+    await bootstrapSession({ promptOnUnauthorized: false });
+  }
+
   const headers = withAuthHeaders(init?.headers, init?.method);
   const requestUrl = `${base}${url}`;
 
@@ -300,21 +311,25 @@ export async function request<T>(url: string, init?: RequestInit, canRetryAuth =
     headers,
     signal,
   });
-  if (r.status === 401 && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
+  if (r.ok) {
+    return r.json();
+  }
+  const body = await r.json().catch(() => null);
+  const errorCode = typeof body?.error === "string" ? body.error : null;
+  if (
+    canRetryAuth &&
+    url !== SESSION_BOOTSTRAP_PATH &&
+    (r.status === 401 || (r.status === 403 && errorCode === "csrf_token_invalid"))
+  ) {
     await bootstrapSession({ force: true });
     return request<T>(url, init, false);
   }
-  if (!r.ok) {
-    const body = await r.json().catch(() => null);
-    const errorCode = typeof body?.error === "string" ? body.error : null;
-    throw new ApiRequestError(errorCode ?? body?.message ?? `Request failed: ${r.status}`, {
-      status: r.status,
-      code: errorCode,
-      details: body,
-      url: requestUrl,
-    });
-  }
-  return r.json();
+  throw new ApiRequestError(errorCode ?? body?.message ?? `Request failed: ${r.status}`, {
+    status: r.status,
+    code: errorCode,
+    details: body,
+    url: requestUrl,
+  });
 }
 
 export function post<T = unknown>(url: string, body?: unknown): Promise<T> {

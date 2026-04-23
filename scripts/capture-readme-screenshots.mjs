@@ -110,7 +110,9 @@ async function main() {
   // Theme toggle: OctoOfficeTopBar has a button with title/aria-label for theme.
   // Try common selectors; fall back to evaluating document theme attribute.
   const themeBtn = page
-    .locator('button[title*="theme" i], button[aria-label*="theme" i], button[title*="Light" i], button[title*="Dark" i]')
+    .locator(
+      'button[title*="theme" i], button[aria-label*="theme" i], button[title*="Light" i], button[title*="Dark" i]',
+    )
     .first();
   if (await themeBtn.count()) {
     await themeBtn.click();

@@ -8,6 +8,7 @@ import { PropertyPanel } from "../pack-editor/PropertyPanel";
 import { PreviewPanel } from "../pack-editor/PreviewPanel";
 import { NodePalette } from "../pack-editor/NodePalette";
 import { PackMetaPanel } from "../pack-editor/PackMetaPanel";
+import { CreatePackDialog } from "../pack-editor/CreatePackDialog";
 import type { PackDefinitionResponse } from "../pack-editor/types";
 import type { SubTask } from "../../types";
 import { WorkflowToolbar } from "./WorkflowToolbar";
@@ -29,6 +30,7 @@ export function WorkflowEditorPage({ subtasks, activePackKey }: WorkflowEditorPa
   const [monitorEnabled, setMonitorEnabled] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showPackMeta, setShowPackMeta] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
 
   // Invalidate editor metadata caches on mount so departments, connectors,
   // and node types are always fresh when the user opens the editor.
@@ -165,9 +167,7 @@ export function WorkflowEditorPage({ subtasks, activePackKey }: WorkflowEditorPa
 
         {isEditing && (
           <button
-            onClick={() => {
-              /* placeholder for CreatePackDialog */
-            }}
+            onClick={() => setShowCreateDialog(true)}
             className="rounded-lg border px-2 py-1 text-[10px] font-medium"
             style={{
               borderColor: "var(--status-working)",
@@ -272,6 +272,17 @@ export function WorkflowEditorPage({ subtasks, activePackKey }: WorkflowEditorPa
               }
             }}
             onClose={() => setShowPackMeta(false)}
+          />
+        )}
+
+        {showCreateDialog && (
+          <CreatePackDialog
+            onClose={() => setShowCreateDialog(false)}
+            onCreated={(newKey) => {
+              setShowCreateDialog(false);
+              invalidateEditorCaches();
+              setSelectedPackKey(newKey);
+            }}
           />
         )}
 

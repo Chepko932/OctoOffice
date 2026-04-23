@@ -76,9 +76,7 @@ export function MobileChatPanel({
     for (const a of agents) {
       const key = a.department?.id ?? a.department_id ?? "__unassigned__";
       const label = a.department
-        ? (isKorean
-            ? a.department.name_ko || a.department.name
-            : a.department.name || a.department.name_ko) || key
+        ? (isKorean ? a.department.name_ko || a.department.name : a.department.name || a.department.name_ko) || key
         : key === "__unassigned__"
           ? "—"
           : key;
