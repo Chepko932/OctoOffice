@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Agent, Department } from "../../types";
 import { useI18n } from "../../i18n";
+import { getProjects } from "../../api";
 import ProjectManagerContent from "../ProjectManagerContent";
 
 interface MobileProjectsViewProps {
@@ -18,43 +19,102 @@ type Tab = "projects" | "editor";
  * management and renders both the sidebar and content panes. On mobile we overlay
  * a tab bar and use CSS to show only the relevant pane per active tab, rather than
  * duplicating the complex state machine.
- *
- * The component wraps ProjectManagerContent inside a container that clips the visible
- * pane via overflow-hidden. The sidebar (left column, w-[280px]/[330px]) and content
- * (flex-1) are revealed by translating the inner flex row left/right.
  */
 export function MobileProjectsView({ agents, departments }: MobileProjectsViewProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<Tab>("projects");
+  const [projectCount, setProjectCount] = useState<number>(0);
+  const [countLoaded, setCountLoaded] = useState(false);
+
+  const refreshCount = useCallback(async () => {
+    try {
+      const res = await getProjects({ page: 1, page_size: 1 });
+      setProjectCount(res.total ?? res.projects.length ?? 0);
+    } catch {
+      // ignore; ProjectManagerContent will surface its own errors
+    } finally {
+      setCountLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCount();
+  }, [refreshCount]);
 
   const tabLabel = (tab: Tab) =>
     tab === "projects"
-      ? t({ ko: "프로젝트", en: "Projects", ja: "プロジェクト", zh: "Projects", de: "Projekte" })
-      : t({ ko: "편집기", en: "Editor", ja: "エディター", zh: "Editor", de: "Editor" });
+      ? t({ ko: "프로젝트", en: "Projects", ja: "プロジェクト", zh: "项目", de: "Projekte" })
+      : t({ ko: "편집기", en: "Editor", ja: "エディター", zh: "编辑器", de: "Editor" });
+
+  const emptyHeading = t({
+    ko: "선택된 프로젝트 없음",
+    en: "No project selected",
+    ja: "プロジェクトが選択されていません",
+    zh: "未选择项目",
+    de: "Kein Projekt ausgewählt",
+  });
+  const emptySubtitle = t({
+    ko: "목록에서 프로젝트를 선택하거나 새 프로젝트를 만들어 시작하세요.",
+    en: "Pick a project from the list or create a new one to get started.",
+    ja: "リストからプロジェクトを選択するか、新しいプロジェクトを作成してください。",
+    zh: "从列表中选择一个项目,或创建一个新项目以开始。",
+    de: "Wähle ein Projekt aus der Liste oder erstelle ein neues, um loszulegen.",
+  });
+  const emptyCta = t({
+    ko: "프로젝트 보기",
+    en: "Browse Projects",
+    ja: "プロジェクト一覧へ",
+    zh: "查看项目",
+    de: "Projekte anzeigen",
+  });
+
+  const showEmptyState = activeTab === "editor" && countLoaded && projectCount === 0;
+
+  const tabs: Tab[] = ["projects", "editor"];
 
   return (
     <div className="flex h-full flex-col overflow-hidden" style={{ background: "var(--th-bg-secondary)" }}>
       {/* Tab bar */}
       <div
-        className="flex flex-shrink-0 items-center gap-1 px-3 pt-2 pb-0"
+        className="flex flex-shrink-0 items-center gap-1 px-3 pt-2"
         style={{ borderBottom: "1px solid var(--th-border)" }}
       >
-        {(["projects", "editor"] as Tab[]).map((tab) => {
+        {tabs.map((tab) => {
           const isActive = activeTab === tab;
+          const showBadge = tab === "projects" && countLoaded;
           return (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className="relative rounded-t-lg px-4 py-2 text-xs font-semibold transition-colors"
+              className={`relative flex min-h-[44px] items-center gap-2 rounded-t-lg px-4 transition-colors ${
+                isActive ? "bg-retro-green/15 text-retro-green" : ""
+              }`}
               style={{
-                fontFamily: "'JetBrains Mono', monospace",
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 10,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
                 color: isActive ? "var(--accent)" : "var(--th-text-secondary)",
-                background: isActive ? "var(--th-bg-base, var(--bg-base))" : "transparent",
                 borderBottom: isActive ? "2px solid var(--accent)" : "2px solid transparent",
               }}
             >
-              {tabLabel(tab)}
+              <span>{tabLabel(tab)}</span>
+              {showBadge ? (
+                <span
+                  className="rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none"
+                  data-testid="mobile-projects-count-badge"
+                  style={{
+                    background: isActive ? "var(--accent)" : "var(--th-card-bg)",
+                    color: isActive ? "var(--th-bg-primary)" : "var(--th-text-muted)",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    minWidth: 18,
+                    textAlign: "center",
+                  }}
+                >
+                  {projectCount}
+                </span>
+              ) : null}
             </button>
           );
         })}
@@ -63,22 +123,9 @@ export function MobileProjectsView({ agents, departments }: MobileProjectsViewPr
       {/*
        * Content area: renders ProjectManagerContent in embedded mode.
        * We override the internal sidebar/content visibility by injecting
-       * CSS classes that force the correct pane to be visible based on
-       * the active tab, overriding the component's own md: responsive classes.
-       *
-       * - "projects" tab: show sidebar (left pane), hide content (right pane)
-       * - "editor" tab: hide sidebar (left pane), show content (right pane)
-       *
-       * We achieve this via a wrapper with data attributes and scoped CSS
-       * applied via an inline <style> block that targets the internal structure.
+       * CSS that targets the internal structure based on the active tab.
        */}
       <div className="relative min-h-0 flex-1 overflow-hidden" data-mobile-projects-tab={activeTab}>
-        {/*
-         * Scoped style overrides for the two panes inside ProjectManagerContent.
-         * The sidebar has class `w-full md:w-[280px]` and uses `hidden md:block`.
-         * The content section uses `hidden md:flex` / `flex`.
-         * We override visibility using the data attribute on the parent wrapper.
-         */}
         <style>{`
           [data-mobile-projects-tab="projects"] > div > div:first-child {
             display: block !important;
@@ -100,30 +147,66 @@ export function MobileProjectsView({ agents, departments }: MobileProjectsViewPr
           }
         `}</style>
 
-        {/*
-         * Intercept clicks on the project list to auto-switch to the Editor tab.
-         * We use a capture-phase click listener on the sidebar portion only,
-         * triggered when the user selects a project item. The sidebar renders
-         * buttons with role or data attributes we can detect, but the simplest
-         * approach is to listen for any click inside the sidebar while on the
-         * "projects" tab and switch to "editor" after a short microtask delay
-         * (to let ProjectManagerContent update its selectedProjectId state first).
-         */}
-        <div
-          className="h-full"
-          onClick={(e) => {
-            if (activeTab !== "projects") return;
-            // Only switch if the click came from inside the sidebar (first child)
-            const wrapper = e.currentTarget;
-            const sidebar = wrapper.querySelector<HTMLElement>(":scope > div > div:first-child");
-            if (sidebar?.contains(e.target as Node)) {
-              // Delay so ProjectManagerContent can update selectedProjectId first
-              setTimeout(() => setActiveTab("editor"), 0);
-            }
-          }}
-        >
-          <ProjectManagerContent agents={agents} departments={departments} embedded />
-        </div>
+        {showEmptyState ? (
+          <div
+            className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center"
+            data-testid="mobile-projects-empty-state"
+          >
+            <span
+              style={{
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 14,
+                letterSpacing: "0.04em",
+                color: "var(--th-text-primary)",
+                lineHeight: 1.4,
+              }}
+            >
+              {emptyHeading}
+            </span>
+            <p
+              className="max-w-xs"
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 12,
+                color: "var(--th-text-secondary)",
+                lineHeight: 1.5,
+              }}
+            >
+              {emptySubtitle}
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab("projects")}
+              className="min-h-[44px] rounded-lg px-5 py-2 transition-colors bg-retro-green/15 text-retro-green hover:bg-retro-green/25"
+              style={{
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 10,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                border: "1px solid var(--accent)",
+              }}
+            >
+              {emptyCta}
+            </button>
+          </div>
+        ) : (
+          <div
+            className="h-full"
+            onClick={(e) => {
+              if (activeTab !== "projects") return;
+              const wrapper = e.currentTarget;
+              const sidebar = wrapper.querySelector<HTMLElement>(":scope > div > div:first-child");
+              if (sidebar?.contains(e.target as Node)) {
+                setTimeout(() => {
+                  setActiveTab("editor");
+                  void refreshCount();
+                }, 0);
+              }
+            }}
+          >
+            <ProjectManagerContent agents={agents} departments={departments} embedded />
+          </div>
+        )}
       </div>
     </div>
   );
