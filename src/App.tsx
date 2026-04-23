@@ -613,6 +613,13 @@ function AppAuthenticated() {
           }
         }}
         onCloseChat={() => setShowChat(false)}
+        onSelectChatAgent={(agent) => {
+          if (agent) {
+            actions.handleOpenChat(agent);
+          } else {
+            setChatAgent(null);
+          }
+        }}
       >
         <AppOverlays
           chatEmbedded={view === "office"}
@@ -626,6 +633,13 @@ function AppAuthenticated() {
           onSendDirective={actions.handleSendDirective}
           onClearMessages={actions.handleClearMessages}
           onCloseChat={() => setShowChat(false)}
+          onSelectChatAgent={(agent) => {
+            if (agent) {
+              actions.handleOpenChat(agent);
+            } else {
+              setChatAgent(null);
+            }
+          }}
           showDecisionInbox={showDecisionInbox}
           decisionInboxLoading={decisionInboxLoading}
           decisionInboxItems={decisionInboxItems}

@@ -49,6 +49,7 @@ interface AppOverlaysProps {
   onSendAnnouncement: (content: string) => Promise<void>;
   onSendDirective: (content: string, projectMeta?: ProjectMetaPayload) => Promise<void>;
   onClearMessages: (agentId?: string) => Promise<void>;
+  onSelectChatAgent?: (agent: Agent | null) => void;
   onCloseChat: () => void;
   showDecisionInbox: boolean;
   decisionInboxLoading: boolean;
@@ -114,6 +115,7 @@ export default function AppOverlays({
   onSendAnnouncement,
   onSendDirective,
   onClearMessages,
+  onSelectChatAgent,
   onCloseChat,
   showDecisionInbox,
   decisionInboxLoading,
@@ -175,6 +177,7 @@ export default function AppOverlays({
           onSendAnnouncement={onSendAnnouncement}
           onSendDirective={onSendDirective}
           onClearMessages={onClearMessages}
+          onSelectAgent={onSelectChatAgent}
           onClose={onCloseChat}
         />
       )}
