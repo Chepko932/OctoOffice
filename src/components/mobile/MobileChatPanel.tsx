@@ -18,6 +18,7 @@ import {
   type StreamingMessage,
 } from "../chat-panel/model";
 import ProjectFlowDialog from "../chat-panel/ProjectFlowDialog";
+import { MobileBottomSheet } from "./MobileBottomSheet";
 
 interface MobileChatPanelProps {
   selectedAgent: Agent | null;
@@ -45,6 +46,7 @@ interface MobileChatPanelProps {
     },
   ) => void;
   onClearMessages?: (agentId?: string) => void;
+  onSelectAgent?: (agent: Agent | null) => void;
   onClose: () => void;
 }
 
@@ -57,8 +59,10 @@ export function MobileChatPanel({
   onSendAnnouncement,
   onSendDirective,
   onClearMessages,
+  onSelectAgent,
   onClose,
 }: MobileChatPanelProps) {
+  const [agentPickerOpen, setAgentPickerOpen] = useState(false);
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<ChatMode>(selectedAgent ? "task" : "announcement");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -66,6 +70,24 @@ export function MobileChatPanel({
   const spriteMap = useMemo(() => buildSpriteMap(agents), [agents]);
   const { t, locale } = useI18n();
   const isKorean = locale.startsWith("ko");
+
+  const groupedAgents = useMemo(() => {
+    const groups = new Map<string, { label: string; items: Agent[] }>();
+    for (const a of agents) {
+      const key = a.department?.id ?? a.department_id ?? "__unassigned__";
+      const label = a.department
+        ? (isKorean
+            ? a.department.name_ko || a.department.name
+            : a.department.name || a.department.name_ko) || key
+        : key === "__unassigned__"
+          ? "—"
+          : key;
+      const bucket = groups.get(key);
+      if (bucket) bucket.items.push(a);
+      else groups.set(key, { label, items: [a] });
+    }
+    return Array.from(groups.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [agents, isKorean]);
 
   const tr = (ko: string, en: string, ja = en, zh = en, de = en) => t({ ko, en, ja, zh, de });
 
@@ -506,6 +528,29 @@ export function MobileChatPanel({
           </div>
         )}
 
+        {onSelectAgent ? (
+          <button
+            type="button"
+            onClick={() => setAgentPickerOpen(true)}
+            aria-label={tr("에이전트 선택", "Select agent", "エージェント選択", "选择代理", "Agent auswählen")}
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg"
+            style={{ color: "var(--th-text-secondary)" }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        ) : null}
+
         {onClearMessages && visibleMessages.length > 0 ? (
           <button
             type="button"
@@ -568,6 +613,116 @@ export function MobileChatPanel({
         streamingMessage={streamingMessage}
         messagesEndRef={messagesEndRef}
       />
+
+      {onSelectAgent ? (
+        <MobileBottomSheet
+          open={agentPickerOpen}
+          onClose={() => setAgentPickerOpen(false)}
+          title={tr("에이전트 선택", "Select agent", "エージェント選択", "选择代理", "Agent auswählen")}
+        >
+          <ul className="flex flex-col gap-1 py-2">
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectAgent(null);
+                  setAgentPickerOpen(false);
+                }}
+                className={`flex w-full min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-left ${
+                  !selectedAgent ? "bg-retro-green/15 text-retro-green" : ""
+                }`}
+                style={{ color: !selectedAgent ? undefined : "var(--th-text-primary)" }}
+              >
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-yellow-500/20 text-base">
+                  📢
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold">
+                    {tr(
+                      "브로드캐스트 (전체)",
+                      "Broadcast (all agents)",
+                      "ブロードキャスト (全員)",
+                      "广播（全部代理）",
+                      "Rundruf (alle Agenten)",
+                    )}
+                  </span>
+                  <span className="truncate text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+                    {tr(
+                      "모든 에이전트에게 전달됩니다",
+                      "Sent to all agents",
+                      "すべてのエージェントに送信されます",
+                      "将发送给所有代理",
+                      "Wird an alle Agenten gesendet",
+                    )}
+                  </span>
+                </span>
+              </button>
+            </li>
+            {groupedAgents.map((group) => (
+              <li key={group.label} className="pt-2">
+                <div
+                  className="px-3 pb-1 text-[10px] uppercase tracking-wider"
+                  style={{ color: "var(--th-text-muted)" }}
+                >
+                  {group.label}
+                </div>
+                <ul className="flex flex-col">
+                  {group.items.map((a) => {
+                    const isActive = selectedAgent?.id === a.id;
+                    return (
+                      <li key={a.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectAgent(a);
+                            setAgentPickerOpen(false);
+                          }}
+                          className={`flex w-full min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-left ${
+                            isActive ? "bg-retro-green/15 text-retro-green" : ""
+                          }`}
+                          style={{ color: isActive ? undefined : "var(--th-text-primary)" }}
+                        >
+                          <div className="relative flex-shrink-0">
+                            <AgentAvatar agent={a} spriteMap={spriteMap} size={32} />
+                            <span
+                              className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-2 ${
+                                STATUS_COLORS[a.status] ?? "bg-[var(--text-muted)]"
+                              }`}
+                              style={{ borderColor: "var(--th-bg-primary)" }}
+                            />
+                          </div>
+                          <div className="flex min-w-0 flex-1 flex-col">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold">{getAgentName(a)}</span>
+                              <span
+                                className="flex-shrink-0 rounded px-1.5 py-0.5 text-[10px]"
+                                style={{
+                                  background: "var(--th-bg-surface-hover)",
+                                  color: "var(--th-text-secondary)",
+                                }}
+                              >
+                                {getRoleLabel(a.role)}
+                              </span>
+                            </div>
+                            <div
+                              className="mt-0.5 flex items-center gap-1 truncate text-[11px]"
+                              style={{ color: "var(--th-text-secondary)" }}
+                            >
+                              <span className="truncate">{group.label}</span>
+                              <span style={{ color: "var(--th-text-muted)" }}>·</span>
+                              <span>{getStatusLabel(a.status)}</span>
+                            </div>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </MobileBottomSheet>
+      ) : null}
 
       <ProjectFlowDialog
         open={projectFlowOpen}
