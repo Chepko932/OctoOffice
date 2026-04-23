@@ -94,62 +94,135 @@ export function MobileTerminalPanel({
 
   return (
     <MobileBottomSheet open={true} onClose={onClose} title={title} maxHeight="80dvh">
-      {/* Tab switcher */}
-      <div className="flex items-center gap-2 pb-2 pt-1">
+      {/* Header row: status dot + agent + close */}
+      <div
+        className="flex items-center gap-2 pt-1 pb-2 border-b"
+        style={{ borderColor: "var(--th-border)" }}
+      >
+        {task?.status === "in_progress" && (
+          <span
+            className="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0"
+            aria-hidden="true"
+          />
+        )}
+        <span
+          className={`inline-flex items-center px-1.5 py-0.5 rounded border flex-shrink-0 ${badge.color}`}
+          style={{
+            fontFamily: "'Press Start 2P', monospace",
+            fontSize: 8,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
+          {badgeLabel}
+        </span>
+        {agentName && (
+          <span
+            className="truncate"
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 11,
+              color: "var(--th-text-secondary)",
+              minWidth: 0,
+            }}
+          >
+            {agentName}
+            {agent?.cli_provider ? ` \u00b7 ${agent.cli_provider}` : ""}
+          </span>
+        )}
+        <button
+          onClick={onClose}
+          aria-label={tr("닫기", "Close", "閉じる", "关闭", "Schließen")}
+          className="ml-auto flex items-center justify-center rounded transition flex-shrink-0"
+          style={{
+            width: 44,
+            height: 44,
+            color: "var(--th-text-secondary)",
+            background: "transparent",
+            border: "none",
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Tab switcher + controls */}
+      <div className="flex items-center gap-2 pt-2 pb-2">
         <div
           className="inline-flex rounded-md border overflow-hidden w-fit"
           style={{ borderColor: "var(--th-border)" }}
+          role="tablist"
         >
           <button
+            role="tab"
+            aria-selected={activeTab === "terminal"}
             onClick={() => setActiveTab("terminal")}
-            className="px-3 py-1 text-[11px] transition"
-            style={
-              activeTab === "terminal"
+            className="transition"
+            style={{
+              minHeight: 32,
+              padding: "6px 12px",
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: 9,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              ...(activeTab === "terminal"
                 ? {
                     background: "var(--accent-subtle)",
                     color: "var(--accent)",
-                    borderRight: "1px solid var(--border)",
+                    borderRight: "1px solid var(--th-border)",
                   }
                 : {
-                    background: "var(--bg-surface)",
-                    color: "var(--text-secondary)",
-                    borderRight: "1px solid var(--border)",
-                  }
-            }
+                    background: "var(--th-bg-surface)",
+                    color: "var(--th-text-secondary)",
+                    borderRight: "1px solid var(--th-border)",
+                  }),
+            }}
           >
             {tr("터미널", "Terminal", "ターミナル", "终端", "Terminal")}
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === "minutes"}
             onClick={() => setActiveTab("minutes")}
-            className="px-3 py-1 text-[11px] transition"
-            style={
-              activeTab === "minutes"
+            className="transition"
+            style={{
+              minHeight: 32,
+              padding: "6px 12px",
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: 9,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              ...(activeTab === "minutes"
                 ? { background: "var(--accent-subtle)", color: "var(--accent)" }
-                : { background: "var(--bg-surface)", color: "var(--text-secondary)" }
-            }
+                : { background: "var(--th-bg-surface)", color: "var(--th-text-secondary)" }),
+            }}
           >
             {tr("회의록", "Minutes", "会議録", "会议纪要", "Protokoll")}
           </button>
         </div>
 
-        {/* Status badge */}
-        <span className={`text-[10px] px-1.5 py-0.5 rounded border ${badge.color} flex-shrink-0`}>{badgeLabel}</span>
-
         {/* Follow toggle */}
         <button
           onClick={() => setFollow((f) => !f)}
-          className={`ml-auto px-2 py-1 text-[10px] rounded border transition ${
+          className={`ml-auto rounded border transition ${
             follow ? "bg-green-500/20 text-green-400 border-green-500/40" : ""
           }`}
-          style={
-            !follow
+          style={{
+            minHeight: 32,
+            padding: "6px 10px",
+            fontFamily: "'Press Start 2P', monospace",
+            fontSize: 8,
+            letterSpacing: "0.08em",
+            ...(!follow
               ? {
                   background: "var(--th-bg-surface)",
                   color: "var(--th-text-secondary)",
                   borderColor: "var(--th-border)",
                 }
-              : undefined
-          }
+              : undefined),
+          }}
         >
           {follow
             ? tr("따라가기", "FOLLOW", "追従中", "跟随中", "FOLGEN")
@@ -159,9 +232,10 @@ export function MobileTerminalPanel({
         {/* Scroll to bottom */}
         <button
           onClick={scrollToBottom}
-          className="p-1.5 rounded transition"
-          style={{ color: "var(--th-text-secondary)" }}
+          className="flex items-center justify-center rounded transition flex-shrink-0"
+          style={{ width: 32, height: 32, color: "var(--th-text-secondary)" }}
           title={tr("맨 아래로", "Scroll to bottom", "一番下へ", "滚动到底部", "Nach unten scrollen")}
+          aria-label={tr("맨 아래로", "Scroll to bottom", "一番下へ", "滚动到底部", "Nach unten scrollen")}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14M5 12l7 7 7-7" />
