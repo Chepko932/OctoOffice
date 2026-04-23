@@ -1,4 +1,3 @@
-import type { WorkflowPackKey } from "../types";
 import type { View } from "./types";
 import type { UiLanguage } from "../i18n";
 
@@ -24,9 +23,6 @@ interface MobileHeaderProps {
   labels: MobileHeaderLabels;
   connected: boolean;
   uiLanguage: string;
-  officePackKey: WorkflowPackKey;
-  officePackLabel: string;
-  officePackOptions: Array<{ key: WorkflowPackKey; label: string; slug: string }>;
   languageLabel: string;
   theme: "light" | "dark";
   decisionInboxLoading: boolean;
@@ -34,7 +30,6 @@ interface MobileHeaderProps {
   mobileHeaderMenuOpen: boolean;
   setMobileHeaderMenuOpen: (open: boolean) => void;
   onChangeView: (view: View) => void;
-  onChangeOfficeWorkflowPack: (key: WorkflowPackKey) => void;
   onLanguageChange: (lang: UiLanguage) => void;
   onOpenDecisionInbox: () => void;
   onOpenAnnouncement: () => void;
@@ -49,9 +44,6 @@ export default function MobileHeader({
   labels,
   connected,
   uiLanguage,
-  officePackKey,
-  officePackLabel,
-  officePackOptions,
   languageLabel,
   theme,
   decisionInboxLoading,
@@ -59,7 +51,6 @@ export default function MobileHeader({
   mobileHeaderMenuOpen,
   setMobileHeaderMenuOpen,
   onChangeView,
-  onChangeOfficeWorkflowPack,
   onLanguageChange,
   onOpenDecisionInbox,
   onOpenAnnouncement,
@@ -74,11 +65,25 @@ export default function MobileHeader({
       className="sticky top-0 z-30 flex h-14 items-center justify-between px-3 lg:hidden"
       style={{ background: "var(--th-bg-header)", borderBottom: "1px solid var(--th-border)" }}
     >
-      <div className="flex h-11 w-11 items-center justify-center">
-        <span className="text-sm font-bold" style={{ color: "var(--th-accent)", fontFamily: "'Press Start 2P'" }}>
-          M
-        </span>
-      </div>
+      <button
+        type="button"
+        onClick={() => onChangeView("office")}
+        className="flex h-11 w-11 items-center justify-center rounded"
+        aria-label="OctoOffice home"
+        title="OctoOffice"
+      >
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet="/assets/octooffice-logo-white.svg" />
+          <source media="(prefers-color-scheme: light)" srcSet="/assets/octooffice-logo-black.svg" />
+          <img
+            src="/assets/octooffice-favicon.png"
+            alt="OctoOffice"
+            width={32}
+            height={32}
+            style={{ imageRendering: "pixelated" }}
+          />
+        </picture>
+      </button>
       <div className="min-w-0 flex-1 px-2 text-center">
         <p
           className="truncate"
@@ -213,27 +218,6 @@ export default function MobileHeader({
               >
                 {labels.roomManagerLabel}
               </button>
-              <div className="px-3 py-2" style={{ borderTop: "1px solid var(--th-border)" }}>
-                <label className="mb-1 block text-[10px] font-medium" style={{ color: "var(--th-text-muted)" }}>
-                  {officePackLabel}
-                </label>
-                <select
-                  value={officePackKey}
-                  onChange={(e) => {
-                    onChangeOfficeWorkflowPack(e.target.value as WorkflowPackKey);
-                    setMobileHeaderMenuOpen(false);
-                  }}
-                  className="h-8 w-full rounded border border-[var(--th-border)] px-1.5 text-xs outline-none"
-                  style={{ background: "var(--th-input-bg)", color: "var(--th-text-primary)" }}
-                  aria-label={officePackLabel}
-                >
-                  {officePackOptions.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.slug} · {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <button
                 type="button"
                 onClick={() => {

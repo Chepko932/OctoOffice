@@ -1,11 +1,16 @@
 import { useState } from "react";
 import type { View } from "../../app/types";
+import type { WorkflowPackKey } from "../../types";
 import { MobileBottomSheet } from "./MobileBottomSheet";
 
 interface MobileBottomTabBarProps {
   activeView: View;
   onChangeView: (view: View) => void;
   onOpenChat?: () => void;
+  officePackKey?: WorkflowPackKey;
+  officePackLabel?: string;
+  officePackOptions?: Array<{ key: WorkflowPackKey; label: string; slug: string }>;
+  onChangeOfficeWorkflowPack?: (key: WorkflowPackKey) => void;
 }
 
 const PRIMARY_TABS: Array<{ key: View | "chat" | "more"; label: string; icon: string }> = [
@@ -24,7 +29,15 @@ const MORE_ITEMS: Array<{ key: View; label: string; icon: string }> = [
   { key: "settings", label: "Settings", icon: "⚙️" },
 ];
 
-export function MobileBottomTabBar({ activeView, onChangeView, onOpenChat }: MobileBottomTabBarProps) {
+export function MobileBottomTabBar({
+  activeView,
+  onChangeView,
+  onOpenChat,
+  officePackKey,
+  officePackLabel,
+  officePackOptions,
+  onChangeOfficeWorkflowPack,
+}: MobileBottomTabBarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   const isActive = (key: string) => {
@@ -46,6 +59,9 @@ export function MobileBottomTabBar({ activeView, onChangeView, onOpenChat }: Mob
     setMoreOpen(false);
     onChangeView(key);
   };
+
+  const showPackSelector =
+    !!officePackOptions && officePackOptions.length > 0 && !!onChangeOfficeWorkflowPack && !!officePackKey;
 
   return (
     <>
@@ -83,6 +99,60 @@ export function MobileBottomTabBar({ activeView, onChangeView, onOpenChat }: Mob
 
       <MobileBottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
         <div className="flex flex-col gap-1 pb-4">
+          {showPackSelector && (
+            <div
+              data-testid="more-sheet-pack-selector"
+              className="mb-2 flex flex-col gap-2 rounded-lg px-3 py-3"
+              style={{
+                background: "var(--th-bg-surface)",
+                border: "1px solid var(--th-border)",
+              }}
+            >
+              <label
+                htmlFor="more-sheet-office-pack-select"
+                className="block"
+                style={{
+                  color: "var(--th-accent)",
+                  fontFamily: "'Press Start 2P', monospace",
+                  fontSize: 9,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {officePackLabel || "Workflow Pack"}
+              </label>
+              <select
+                id="more-sheet-office-pack-select"
+                aria-label={officePackLabel || "Workflow Pack"}
+                value={officePackKey}
+                onChange={(e) => {
+                  onChangeOfficeWorkflowPack?.(e.target.value as WorkflowPackKey);
+                  setMoreOpen(false);
+                }}
+                className="w-full rounded border px-3 text-sm outline-none"
+                style={{
+                  minHeight: 44,
+                  background: "var(--th-input-bg)",
+                  color: "var(--th-text-primary)",
+                  borderColor: "var(--th-border)",
+                  fontFamily: "'JetBrains Mono', monospace",
+                }}
+              >
+                {officePackOptions!.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.slug} · {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {showPackSelector && (
+            <div
+              aria-hidden
+              className="mb-1 h-px"
+              style={{ background: "var(--th-border)" }}
+            />
+          )}
           {MORE_ITEMS.map((item) => (
             <button
               key={item.key}
