@@ -85,7 +85,6 @@ OctoOffice/
 ├── tools/
 │   ├── playwright-mcp/                 # Browser automation MCP server
 │   ├── design-workflow/                # Design skills (UI, review, a11y)
-│   ├── ppt_team_agent/                 # PowerPoint generation
 │   └── taste-skill/                    # Frontend skill framework
 │
 ├── tests/                              # Playwright E2E tests
