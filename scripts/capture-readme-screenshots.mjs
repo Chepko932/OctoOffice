@@ -14,7 +14,7 @@ const BASE_URL = "http://127.0.0.1:8800";
 const OUT_DIR = resolve(process.cwd(), "docs/screenshots");
 
 const ONBOARDING_VIEWPORT = { width: 1680, height: 1050 };
-const MAIN_VIEWPORT = { width: 2560, height: 1440 };
+const MAIN_VIEWPORT = { width: 1600, height: 1000 };
 
 async function shoot(page, name) {
   const path = `${OUT_DIR}/${name}.png`;

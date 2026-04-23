@@ -1,6 +1,9 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Chepko932/OctoOffice/main/public/assets/octooffice-logo-white.svg#gh-dark-mode-only" width="200" alt="OctoOffice" />
-  <img src="https://raw.githubusercontent.com/Chepko932/OctoOffice/main/public/assets/octooffice-logo-black.svg#gh-light-mode-only" width="200" alt="OctoOffice" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/assets/octooffice-logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/assets/octooffice-logo-black.svg">
+    <img src="public/assets/octooffice-logo-black.svg" width="200" alt="OctoOffice">
+  </picture>
 </p>
 
 <h1 align="center">OctoOffice</h1>
