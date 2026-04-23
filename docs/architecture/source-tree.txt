@@ -85,14 +85,13 @@ OctoOffice/
 ├── tools/
 │   ├── playwright-mcp/                 # Browser automation MCP server
 │   ├── design-workflow/                # Design skills (UI, review, a11y)
-│   ├── ppt_team_agent/                 # PowerPoint generation
 │   └── taste-skill/                    # Frontend skill framework
 │
 ├── tests/                              # Playwright E2E tests
 ├── scripts/                            # Setup, migration, QA scripts
 ├── public/                             # Static assets (sprites, maps, SVG)
 ├── docs/                               # Documentation
-├── templates/                          # AGENTS-empire.md template
+├── templates/                          # AGENTS-octooffice.md template
 ├── comfy_workflows/                    # Example ComfyUI workflow JSONs
 ├── Sample_Img/                         # README/docs screenshot assets
 ├── CLAUDE.md                           # AI assistant reference

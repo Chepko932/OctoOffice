@@ -10,10 +10,10 @@ import { spawn } from "node:child_process";
 import { createSshConnector } from "../../../modules/workflow/ssh/ssh-connector.ts";
 
 const TEST_CONFIG: SshConfig = {
-  host: "100.64.0.1",
+  host: "100.101.102.103",
   port: 22,
-  user: "adminis",
-  private_key_path: "/home/adminis/.ssh/id_ed25519",
+  user: "user",
+  private_key_path: "/home/user/.ssh/id_ed25519",
   known_hosts_policy: "accept",
 };
 
@@ -69,7 +69,7 @@ describe("SshConnector", () => {
     expect(result).toBe(true);
     expect(spawn).toHaveBeenCalledWith(
       "ssh",
-      expect.arrayContaining(["-o", "ConnectTimeout=5", "adminis@100.64.0.1"]),
+      expect.arrayContaining(["-o", "ConnectTimeout=5", "user@100.101.102.103"]),
       expect.any(Object),
     );
   });
@@ -97,18 +97,18 @@ describe("SshConnector", () => {
   it("createDirectory runs mkdir -p via ssh", async () => {
     mockSpawnSuccess("");
     const connector = createSshConnector(TEST_CONFIG);
-    await connector.createDirectory("/home/adminis/newdir");
-    expect(spawn).toHaveBeenCalledWith("ssh", expect.arrayContaining(["adminis@100.64.0.1"]), expect.any(Object));
+    await connector.createDirectory("/home/user/newdir");
+    expect(spawn).toHaveBeenCalledWith("ssh", expect.arrayContaining(["user@100.101.102.103"]), expect.any(Object));
   });
 
   it("listDirectory parses ls output", async () => {
     const lsOutput = [
-      "drwxr-xr-x 2 adminis adminis 4096 2026-03-18 10:00 src",
-      "-rw-r--r-- 1 adminis adminis 1234 2026-03-18 09:00 file.ts",
+      "drwxr-xr-x 2 user user 4096 2026-03-18 10:00 src",
+      "-rw-r--r-- 1 user user 1234 2026-03-18 09:00 file.ts",
     ].join("\n");
     mockSpawnSuccess(lsOutput);
     const connector = createSshConnector(TEST_CONFIG);
-    const entries = await connector.listDirectory("/home/adminis");
+    const entries = await connector.listDirectory("/home/user");
     expect(entries).toHaveLength(2);
     expect(entries[0].type).toBe("directory");
     expect(entries[0].name).toBe("src");

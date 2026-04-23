@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TEMPLATE_PATH = path.join(__dirname, "..", "templates", "AGENTS-empire.md");
+const TEMPLATE_PATH = path.join(__dirname, "..", "templates", "AGENTS-octooffice.md");
 const START_MARKER = "<!-- BEGIN octooffice orchestration rules -->";
 const END_MARKER = "<!-- END octooffice orchestration rules -->";
 
