@@ -95,10 +95,7 @@ export function MobileTerminalPanel({
   return (
     <MobileBottomSheet open={true} onClose={onClose} title={title} maxHeight="80dvh">
       {/* Header row: status dot + agent + close */}
-      <div
-        className="flex items-center gap-2 pt-1 pb-2 border-b"
-        style={{ borderColor: "var(--th-border)" }}
-      >
+      <div className="flex items-center gap-2 pt-1 pb-2 border-b" style={{ borderColor: "var(--th-border)" }}>
         {task?.status === "in_progress" && (
           <span
             className="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0"

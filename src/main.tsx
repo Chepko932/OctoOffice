@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ThemeProvider } from "./ThemeContext";
+import { bootstrapSession } from "./api/core";
 import "./index.css";
+
+void bootstrapSession({ promptOnUnauthorized: false });
 
 if (typeof document !== "undefined") {
   let viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');

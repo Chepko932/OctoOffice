@@ -402,10 +402,8 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
       const current = lines.find((l: string) => l.startsWith("* "))?.replace("* ", "") ?? null;
       const branches = lines.map((l: string) => l.replace(/^\*\s+/, ""));
       res.json({ branches, current_branch: current });
-    } catch (err) {
-      res
-        .status(500)
-        .json({ ok: false, error: "git_branch_failed", message: err instanceof Error ? err.message : String(err) });
+    } catch {
+      res.json({ branches: [], current_branch: null });
     }
   });
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { post, request } from "../api/core";
 
 interface TokenTotals {
   input_tokens: number;
@@ -37,8 +38,7 @@ export function useAgentTokenUsage(agentId: string | null) {
       setData(null);
       return;
     }
-    fetch(`/api/ops/token-usage/by-agent/${agentId}`)
-      .then((res) => (res.ok ? res.json() : null))
+    request<AgentTokenData>(`/api/ops/token-usage/by-agent/${agentId}`)
       .then(setData)
       .catch(() => setData(null));
   }, [agentId]);
@@ -56,8 +56,7 @@ export function useProviderTokenUsage() {
   const [data, setData] = useState<ProviderTokenData | null>(null);
 
   const refresh = useCallback(() => {
-    fetch("/api/ops/token-usage/by-provider")
-      .then((res) => (res.ok ? res.json() : null))
+    request<ProviderTokenData>("/api/ops/token-usage/by-provider")
       .then(setData)
       .catch(() => setData(null));
   }, []);
@@ -83,14 +82,8 @@ export function useBulkAgentTokenUsage(agentIds: string[]) {
     const ids = stableKey.split(",");
 
     const fetchBulk = () => {
-      fetch("/api/ops/token-usage/bulk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agent_ids: ids }),
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { usage: Record<string, TokenTotals> } | null) => {
-          if (!data) return;
+      post<{ usage: Record<string, TokenTotals> }>("/api/ops/token-usage/bulk", { agent_ids: ids })
+        .then((data) => {
           const map = new Map<string, TokenTotals>();
           for (const [id, totals] of Object.entries(data.usage)) {
             map.set(id, totals);
