@@ -62,4 +62,32 @@ describe("MobileBottomTabBar", () => {
       expect(btn.className).toContain("min-h-[56px]");
     });
   });
+
+  it("renders a pack selector in the More sheet when pack props are supplied", () => {
+    const onChangeOfficeWorkflowPack = vi.fn();
+    render(
+      <MobileBottomTabBar
+        {...defaultProps}
+        officePackKey={"development" as never}
+        officePackLabel="Workflow Pack"
+        officePackOptions={[
+          { key: "development" as never, label: "Development", slug: "DEV" },
+          { key: "report" as never, label: "Report", slug: "REP" },
+        ]}
+        onChangeOfficeWorkflowPack={onChangeOfficeWorkflowPack}
+      />,
+    );
+    fireEvent.click(screen.getByText("More"));
+    const select = screen.getByLabelText("Workflow Pack") as HTMLSelectElement;
+    expect(select).toBeInTheDocument();
+    expect(select.value).toBe("development");
+    fireEvent.change(select, { target: { value: "report" } });
+    expect(onChangeOfficeWorkflowPack).toHaveBeenCalledWith("report");
+  });
+
+  it("omits the pack selector when pack props are not supplied", () => {
+    render(<MobileBottomTabBar {...defaultProps} />);
+    fireEvent.click(screen.getByText("More"));
+    expect(screen.queryByLabelText("Workflow Pack")).not.toBeInTheDocument();
+  });
 });
