@@ -60,6 +60,7 @@ describe("api client", () => {
   });
 
   it("createDepartment가 JSON body로 POST 요청을 보낸다", async () => {
+    window.sessionStorage.setItem("claw_api_csrf_token", "csrf-existing");
     const fetchMock = vi.fn();
     fetchMock.mockResolvedValueOnce(
       jsonResponse(

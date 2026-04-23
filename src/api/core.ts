@@ -173,7 +173,7 @@ export async function postWithIdempotency<T>(
         signal: controller.signal,
         credentials: "same-origin",
       });
-      if (r.status === 401 && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
+      if ((r.status === 401 || r.status === 403) && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
         await bootstrapSession({ force: true });
         return postWithIdempotency<T>(url, body, idempotencyKey, false);
       }
@@ -288,6 +288,13 @@ export async function bootstrapSession(options?: {
 }
 
 export async function request<T>(url: string, init?: RequestInit, canRetryAuth = true): Promise<T> {
+  // For mutations, ensure a CSRF token is in place before firing. This avoids
+  // a 403 race on the first save right after a hard reload, when the session
+  // bootstrap may still be in flight.
+  if (canRetryAuth && url !== SESSION_BOOTSTRAP_PATH && isMutationMethod(init?.method) && !readStoredCsrfToken()) {
+    await bootstrapSession({ promptOnUnauthorized: false });
+  }
+
   const headers = withAuthHeaders(init?.headers, init?.method);
   const requestUrl = `${base}${url}`;
 
@@ -300,7 +307,7 @@ export async function request<T>(url: string, init?: RequestInit, canRetryAuth =
     headers,
     signal,
   });
-  if (r.status === 401 && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
+  if ((r.status === 401 || r.status === 403) && canRetryAuth && url !== SESSION_BOOTSTRAP_PATH) {
     await bootstrapSession({ force: true });
     return request<T>(url, init, false);
   }
