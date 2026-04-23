@@ -125,12 +125,12 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
                 [
                   recentLines.length > 0
                     ? `기존 프로젝트를 선택해주세요. 최근 프로젝트 ${RECENT_EXISTING_PROJECT_LIMIT}개입니다.\n${recentLines.join("\n")}\n번호(1-${recentLines.length}) 또는 프로젝트 이름/절대경로를 보내주세요.`
-                    : "기존 프로젝트 목록이 비어 있습니다. 프로젝트 절대경로(예: /Users/classys/Projects/octooffice) 또는 기존 프로젝트 이름을 보내주세요.",
+                    : "기존 프로젝트 목록이 비어 있습니다. 프로젝트 절대경로(예: /Users/you/Projects/octooffice) 또는 기존 프로젝트 이름을 보내주세요.",
                 ],
                 [
                   recentLines.length > 0
                     ? `Choose an existing project. Recent ${RECENT_EXISTING_PROJECT_LIMIT} projects:\n${recentLines.join("\n")}\nSend a number (1-${recentLines.length}) or project name/absolute path.`
-                    : "No recent existing projects found. Send an absolute project path (e.g. /Users/classys/Projects/octooffice) or an existing project name.",
+                    : "No recent existing projects found. Send an absolute project path (e.g. /Users/you/Projects/octooffice) or an existing project name.",
                 ],
                 [
                   recentLines.length > 0

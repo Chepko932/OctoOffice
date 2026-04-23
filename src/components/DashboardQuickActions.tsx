@@ -114,7 +114,7 @@ export function DashboardQuickActions({ servers }: Props) {
                   }}
                   value={path}
                   onChange={(e) => setPath(e.target.value)}
-                  placeholder={target === "local" ? "/home/adminis/Projects/new-project" : "/home/adminis/new-dir"}
+                  placeholder={target === "local" ? "/home/user/Projects/new-project" : "/home/user/new-dir"}
                   onKeyDown={(e) => e.key === "Enter" && handleCreate()}
                 />
               </label>

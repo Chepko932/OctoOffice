@@ -485,7 +485,7 @@ export default function ServerConfigPanel({
                       }}
                       value={sshHost}
                       onChange={(e) => setSshHost(e.target.value)}
-                      placeholder="100.64.0.1"
+                      placeholder="100.101.102.103"
                     />
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -502,7 +502,7 @@ export default function ServerConfigPanel({
                         }}
                         value={sshUser}
                         onChange={(e) => setSshUser(e.target.value)}
-                        placeholder="adminis"
+                        placeholder="user"
                       />
                     </label>
                     <label className="block">
@@ -535,7 +535,7 @@ export default function ServerConfigPanel({
                       }}
                       value={sshKeyPath}
                       onChange={(e) => setSshKeyPath(e.target.value)}
-                      placeholder="/home/adminis/.ssh/id_ed25519"
+                      placeholder="/home/user/.ssh/id_ed25519"
                     />
                   </label>
                   <label className="block">
