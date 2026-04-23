@@ -655,7 +655,7 @@ All tokens encrypted at rest (AES-256-GCM).
 | **Workflow Editor**  |           React Flow (@xyflow/react)            |
 |      **Icons**       |                  Lucide React                   |
 |     **Routing**      |                 React Router 7                  |
-|      **Export**      |               PptxGenJS, Remotion               |
+|      **Testing**     |          Vitest 3, Playwright E2E, MSW          |
 
 </div>
 
@@ -681,7 +681,7 @@ OctoOffice/
 │   ├── components/             #   25+ feature-based components
 │   ├── hooks/                  #   WebSocket, polling, mobile hooks
 │   └── styles/                 #   Tailwind, theme variables
-├── tools/                      # Playwright MCP, design tools, PPT generation
+├── tools/                      # Playwright MCP and design workflow tooling
 ├── tests/                      # Playwright E2E tests
 ├── docs/                       # Architecture, release notes, specs
 ├── scripts/                    # Setup & automation
