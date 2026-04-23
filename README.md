@@ -394,10 +394,6 @@ Assign skills to agents to specialize their capabilities.
 
 Register external servers with health checks, resource allocation, and queue processing.
 
-### PowerPoint Export
-
-Generate presentation slides from reports and meeting minutes using PptxGenJS and Remotion.
-
 ### In-App Updates
 
 Auto-detect new GitHub releases with guided update instructions — never miss a version.
