@@ -106,19 +106,29 @@ export function MobileMissionControl({
       {/* Collapse/expand toggle */}
       <button
         onClick={() => setCanvasCollapsed((prev) => !prev)}
+        aria-label={canvasCollapsed ? "Show Office" : "Hide Office"}
         style={{
           flexShrink: 0,
           width: "100%",
-          padding: "6px 0",
+          minHeight: 28,
+          padding: "8px 12px",
           border: "none",
-          borderBottom: "1px solid var(--border)",
-          background: "var(--bg-surface-solid)",
+          borderBottom: "1px solid var(--th-border)",
+          background: "var(--th-bg-primary)",
           cursor: "pointer",
           fontFamily: "'Press Start 2P', monospace",
           fontSize: 8,
-          color: "var(--text-muted)",
-          letterSpacing: "0.05em",
+          color: "var(--th-text-secondary)",
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
           textAlign: "center",
+          transition: "color 0.15s, background 0.15s",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = "var(--accent)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = "var(--th-text-secondary)";
         }}
       >
         {canvasCollapsed ? "\u25B2 Show Office" : "\u25BC Hide Office"}
@@ -126,10 +136,11 @@ export function MobileMissionControl({
 
       {/* Segment tabs */}
       <div
+        role="tablist"
         style={{
           display: "flex",
-          borderBottom: "1px solid var(--border)",
-          background: "var(--bg-surface-solid)",
+          borderBottom: "1px solid var(--th-border)",
+          background: "var(--th-bg-primary)",
           flexShrink: 0,
         }}
       >
@@ -138,19 +149,23 @@ export function MobileMissionControl({
           return (
             <button
               key={tab.key}
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTab(tab.key)}
               style={{
                 flex: 1,
-                padding: "10px 0",
+                minHeight: 44,
+                padding: "12px 0",
                 border: "none",
                 borderBottom: isActive ? "2px solid var(--accent)" : "2px solid transparent",
-                background: "none",
+                background: isActive ? "var(--accent-subtle, rgba(52, 211, 153, 0.08))" : "transparent",
                 cursor: "pointer",
                 fontFamily: "'Press Start 2P', monospace",
                 fontSize: 9,
-                color: isActive ? "var(--accent)" : "var(--text-muted)",
-                letterSpacing: "0.05em",
-                transition: "color 0.15s, border-color 0.15s",
+                color: isActive ? "var(--accent)" : "var(--th-text-secondary)",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                transition: "color 0.15s, border-color 0.15s, background 0.15s",
               }}
             >
               {tab.label}
