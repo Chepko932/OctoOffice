@@ -146,13 +146,7 @@ export function MobileBottomTabBar({
               </select>
             </div>
           )}
-          {showPackSelector && (
-            <div
-              aria-hidden
-              className="mb-1 h-px"
-              style={{ background: "var(--th-border)" }}
-            />
-          )}
+          {showPackSelector && <div aria-hidden className="mb-1 h-px" style={{ background: "var(--th-border)" }} />}
           {MORE_ITEMS.map((item) => (
             <button
               key={item.key}
