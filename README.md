@@ -156,6 +156,10 @@ Requires a session mapping (messenger channel → agent). The agent responds in 
 
 </div>
 
+<p align="center">
+  <em>Typical setup time: 3–8 minutes on Linux/macOS with Node 22+ and pnpm already installed; 5–15 minutes via Docker.</em>
+</p>
+
 <div align="center">
 
 ### One-Command Install
@@ -201,8 +205,8 @@ pnpm dev:local    # Same, but loopback only (127.0.0.1)
 corepack enable
 pnpm install
 cp .env.example .env
-# Generate encryption secret
-node -e "const fs=require('fs'),c=require('crypto');const p='.env',t=fs.readFileSync(p,'utf8');fs.writeFileSync(p,t.replace('__CHANGE_ME__',c.randomBytes(32).toString('hex')))"
+# Generate OAUTH_ENCRYPTION_SECRET and INBOX_WEBHOOK_SECRET (32-byte hex each)
+node -e "const fs=require('fs'),c=require('crypto'),g=()=>c.randomBytes(32).toString('hex');let e=fs.readFileSync('.env','utf8').replace(/^OAUTH_ENCRYPTION_SECRET=.*$/m,\`OAUTH_ENCRYPTION_SECRET=\${g()}\`).replace(/^INBOX_WEBHOOK_SECRET=.*$/m,\`INBOX_WEBHOOK_SECRET=\${g()}\`);fs.writeFileSync('.env',e)"
 pnpm setup -- --port 8790
 pnpm dev
 ```
@@ -231,7 +235,10 @@ No local Node.js required — just Docker:
 
 ```bash
 git clone https://github.com/Chepko932/OctoOffice.git && cd OctoOffice
-cp .env.example .env   # fill in OAUTH_ENCRYPTION_SECRET + INBOX_WEBHOOK_SECRET
+cp .env.example .env
+
+# Generate OAUTH_ENCRYPTION_SECRET and INBOX_WEBHOOK_SECRET in one shot
+node -e "const fs=require('fs'),c=require('crypto'),g=()=>c.randomBytes(32).toString('hex');let e=fs.readFileSync('.env.example','utf8').replace(/^OAUTH_ENCRYPTION_SECRET=.*$/m,\`OAUTH_ENCRYPTION_SECRET=\${g()}\`).replace(/^INBOX_WEBHOOK_SECRET=.*$/m,\`INBOX_WEBHOOK_SECRET=\${g()}\`);fs.writeFileSync('.env',e)"
 
 docker compose --profile prod up --build    # Production (all on :8790)
 docker compose --profile dev up --build     # Development (Vite :8800, API :8790)
@@ -373,11 +380,6 @@ Works in the Web UI and all connected messenger channels. Multi-language respons
 Every agent works in its own isolated git worktree and branch.
 No conflicts between parallel agents. Merges happen only on CEO approval.
 
-### Agent Ranking & XP
-
-Agents earn XP for completed tasks and review approvals.
-A ranking board tracks top performers across departments.
-
 ### Obsidian Knowledge Base
 
 Bidirectional sync with local Obsidian vaults. Before task execution, vault files
@@ -385,7 +387,7 @@ are copied into the agent's worktree. After execution, changes sync back.
 
 ### Skills Library
 
-600+ categorized skills with custom skill upload and classroom-style training.
+Categorized skills library with custom skill upload and classroom-style training.
 Assign skills to agents to specialize their capabilities.
 
 ### Server Management
@@ -493,7 +495,7 @@ See the full [Community Pack Creation Guide](docs/creating-community-packs.md) f
 </tr>
 <tr>
 <td width="50%">
-<p align="center"><strong>Agent Roster</strong><br><em>All agents with department filter, provider badge, and XP ranking</em></p>
+<p align="center"><strong>Agent Roster</strong><br><em>All agents with department filter, provider badge, and status indicators</em></p>
 <img src="docs/screenshots/screenshot-roster.png" alt="Agent Roster" width="100%" />
 </td>
 <td width="50%">
@@ -514,9 +516,8 @@ First launch walks you through a 5-step wizard — company/CEO identity, default
 <td width="33%"><img src="docs/screenshots/onboarding-03-extras.png" alt="Onboarding — Extras" width="100%" /></td>
 </tr>
 <tr>
-<td width="33%"><img src="docs/screenshots/onboarding-04-knowledge.png" alt="Onboarding — Obsidian knowledge base" width="100%" /></td>
-<td width="33%"><img src="docs/screenshots/onboarding-05-ready.png" alt="Onboarding — Ready to launch" width="100%" /></td>
-<td width="33%"></td>
+<td width="50%"><img src="docs/screenshots/onboarding-04-knowledge.png" alt="Onboarding — Obsidian knowledge base" width="100%" /></td>
+<td width="50%"><img src="docs/screenshots/onboarding-05-ready.png" alt="Onboarding — Ready to launch" width="100%" /></td>
 </tr>
 </table>
 
@@ -766,6 +767,22 @@ pnpm format:check && pnpm lint && pnpm build && pnpm test:ci
 Security policy: [`SECURITY.md`](SECURITY.md) · API docs: [`docs/api.md`](docs/api.md) · OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
 
 </div>
+
+---
+
+<div align="center">
+
+## Troubleshooting
+
+</div>
+
+- **`EADDRINUSE` / port in use** — Free the port with `lsof -iTCP:8800 -sTCP:LISTEN` (then `kill <pid>`), or override via env: `PORT=8801 pnpm dev`. Web and API ports can also be set in `.env`.
+- **Node version error** — Requires Node **>= 22**. Install via [nvm](https://github.com/nvm-sh/nvm): `nvm install 22 && nvm use 22`.
+- **`OAUTH_ENCRYPTION_SECRET must be set` at startup** — Run the secret-generation snippet from the [Manual setup](#manual-setup) section, or the interactive wizard (`bash install.sh`).
+- **`pnpm setup` did not create `.env`** — `pnpm setup` only injects AGENTS.md orchestration rules. Use `bash install.sh` (macOS/Linux) or `install.ps1` (Windows) for interactive first-time setup, or run the manual snippet above.
+- **CI badge is red** — Temporary GitHub Actions budget issue being addressed; code on `main` is green. Verify locally with `pnpm format:check && pnpm lint && pnpm build && pnpm test`.
+
+More: [`docs/`](docs/) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ---
 
