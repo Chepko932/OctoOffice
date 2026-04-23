@@ -11,10 +11,12 @@ Thanks for contributing.
 
 ## PR Target Rules
 
-- External contributors: open PRs to `dev`
-- Maintainer normal work: open PRs to `dev`
-- Maintainer emergency hotfix: PR to `main` allowed only for production incidents
-- After any hotfix to `main`, back-merge `main -> dev` immediately
+- **External contributors:** open PRs to `dev` for feature/chore work; documentation-only PRs may target `main`.
+- **Maintainer normal work:** open PRs to `dev`, then promote to `main` via a release PR.
+- **Maintainer hotfix / release polish:** direct PRs to `main` are allowed at maintainer discretion (e.g. docs fixes, release-readiness polish, production incidents). After any direct-to-`main` merge, back-merge `main -> dev` to keep branches in sync.
+- **When in doubt, target `dev`.** A maintainer will retarget if `main` is more appropriate.
+
+> Note: The recent commit history on `main` shows some direct merges; these are maintainer-initiated hotfix/release polish PRs, not a change to the general model. Contributor PRs still default to `dev`.
 
 ## Review and Merge Rules
 

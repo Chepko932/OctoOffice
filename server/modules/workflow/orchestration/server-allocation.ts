@@ -53,7 +53,7 @@ export function listServerTypePresets(): Array<{
       type: "ssh_remote",
       label: "SSH Remote",
       description: "General-purpose remote server (SSH/Tailscale)",
-      examples: ["100.64.0.1", "myserver.tailnet"],
+      examples: ["100.101.102.103", "myserver.tailnet"],
     },
   ];
 }

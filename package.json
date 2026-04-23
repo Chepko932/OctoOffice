@@ -1,8 +1,29 @@
 {
   "name": "octooffice",
   "version": "2.5.0",
-  "description": "OctoOffice - AI Agent Company Simulation. Command your CLI agent octooffice from the CEO desk.",
+  "description": "Local-first orchestrator that turns CLI coding agents into a simulated virtual software company with departments, workflows, and a pixel-art office.",
   "license": "Apache-2.0",
+  "author": "Joshua Dormann <joshua.dormann@googlemail.com>",
+  "homepage": "https://github.com/Chepko932/OctoOffice#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chepko932/OctoOffice.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Chepko932/OctoOffice/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex-cli",
+    "gemini-cli",
+    "agent-orchestration",
+    "pixi-js",
+    "mission-control",
+    "workflow-packs",
+    "mcp",
+    "local-first"
+  ],
   "type": "module",
   "scripts": {
     "migrate:v1.0.5": "node scripts/auto-apply-v1.0.5.mjs",

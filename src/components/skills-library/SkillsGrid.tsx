@@ -124,7 +124,7 @@ export default function SkillsGrid({
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-xs" style={{ color: "var(--th-text-secondary)" }}>
-                    <span className="text-octooffice-green font-medium">{skill.installsDisplay}</span>{" "}
+                    <span className="text-emerald-400 font-medium">{skill.installsDisplay}</span>{" "}
                     {t({ ko: "설치", en: "installs", ja: "インストール", zh: "installs", de: "Installationen" })}
                   </span>
                   <div className="flex flex-col gap-1">
@@ -232,7 +232,7 @@ export default function SkillsGrid({
                       <div className="flex flex-wrap gap-3 text-[11px]">
                         {detail.weeklyInstalls && (
                           <span style={{ color: "var(--th-text-secondary)" }}>
-                            <span className="text-octooffice-green font-medium">{detail.weeklyInstalls}</span>{" "}
+                            <span className="text-emerald-400 font-medium">{detail.weeklyInstalls}</span>{" "}
                             {t({ ko: "주간 설치", en: "weekly", ja: "週間", zh: "weekly", de: "wöchentlich" })}
                           </span>
                         )}
@@ -275,7 +275,7 @@ export default function SkillsGrid({
                                   color: "var(--th-text-secondary)",
                                 }}
                               >
-                                {platform.name} <span className="text-octooffice-green">{platform.installs}</span>
+                                {platform.name} <span className="text-emerald-400">{platform.installs}</span>
                               </span>
                             ))}
                           </div>

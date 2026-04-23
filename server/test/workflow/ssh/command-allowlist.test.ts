@@ -5,10 +5,10 @@ import { SshConfigSchema, FileEntrySchema } from "../../../modules/workflow/ssh/
 describe("SshConfigSchema", () => {
   it("parses valid config", () => {
     const result = SshConfigSchema.safeParse({
-      host: "100.64.0.1",
+      host: "100.101.102.103",
       port: 22,
-      user: "adminis",
-      private_key_path: "/home/adminis/.ssh/id_ed25519",
+      user: "user",
+      private_key_path: "/home/user/.ssh/id_ed25519",
     });
     expect(result.success).toBe(true);
     if (result.success) {
@@ -46,7 +46,7 @@ describe("FileEntrySchema", () => {
   it("parses valid entry", () => {
     const result = FileEntrySchema.safeParse({
       name: "src",
-      path: "/home/adminis/src",
+      path: "/home/user/src",
       type: "directory",
       size: 4096,
       modified: "2026-03-18T10:00:00Z",
@@ -86,12 +86,12 @@ describe("parseCommandArgv", () => {
 
 describe("validateCommand", () => {
   it("allows simple ls", () => {
-    const result = validateCommand("ls -la /home/adminis");
+    const result = validateCommand("ls -la /home/user");
     expect(result.allowed).toBe(true);
   });
 
   it("allows mkdir", () => {
-    const result = validateCommand("mkdir -p /home/adminis/projects/new");
+    const result = validateCommand("mkdir -p /home/user/projects/new");
     expect(result.allowed).toBe(true);
   });
 
@@ -191,18 +191,18 @@ describe("validateCommand", () => {
   });
 
   it("allows rm on specific files", () => {
-    const result = validateCommand("rm /home/adminis/projects/temp/file.txt");
+    const result = validateCommand("rm /home/user/projects/temp/file.txt");
     expect(result.allowed).toBe(true);
   });
 });
 
 describe("sanitizePath", () => {
   it("returns single-quoted path for safe input", () => {
-    expect(sanitizePath("/home/adminis/file.txt")).toBe("'/home/adminis/file.txt'");
+    expect(sanitizePath("/home/user/file.txt")).toBe("'/home/user/file.txt'");
   });
 
   it("escapes embedded single quotes", () => {
-    expect(sanitizePath("/home/adminis/it's a file")).toBe("'/home/adminis/it'\\''s a file'");
+    expect(sanitizePath("/home/user/it's a file")).toBe("'/home/user/it'\\''s a file'");
   });
 
   it("rejects semicolons", () => {
@@ -238,7 +238,7 @@ describe("sanitizePath", () => {
   });
 
   it("allows paths with spaces", () => {
-    expect(sanitizePath("/home/adminis/my project")).toBe("'/home/adminis/my project'");
+    expect(sanitizePath("/home/user/my project")).toBe("'/home/user/my project'");
   });
 
   it("allows tilde paths", () => {

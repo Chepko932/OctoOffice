@@ -68,7 +68,7 @@ export default function SkillsHeader({
             })}
           </button>
           <div className="text-right">
-            <div className="text-2xl font-bold text-octooffice-gold">{skillsCount}</div>
+            <div className="text-2xl font-bold text-amber-400">{skillsCount}</div>
             <div className="text-xs" style={{ color: "var(--th-text-muted)" }}>
               {t({
                 ko: "등록된 스킬",

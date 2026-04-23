@@ -575,7 +575,7 @@ export interface ReviewContext {
 export interface ProjectContext {
   // Functions
   detectProjectPath: (message: string) => string | null;
-  detectReportOutputFormat: (requestText: string) => "ppt" | "md";
+  detectReportOutputFormat: (requestText: string) => "md";
   detectTechStack: (projectPath: string) => string[];
   extractLatestProjectMemoBlock: (description: string, maxChars?: number) => string;
   getDefaultProjectRoot: () => string;

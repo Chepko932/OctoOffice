@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to OctoOffice will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.5.0] - 2026-04-21
+
+Full rebrand release with a new visual identity, redesigned home layout, unified
+navigation, live activity panel, and safer autonomous scheduling. See the
+[detailed release notes](docs/releases/v2.5.0.md) for the complete write-up.
+
+### Added
+
+- `MissionControl` 3-column Office home layout: `AgentSidebarPanel` (left),
+  embedded `RetroOfficeView` + `MiniKanban` + `MetricsStrip` (center), and
+  collapsible `ChatPanel` (right).
+- `LiveTaskView` panel streaming agent activity, CLI output, and phase state
+  via existing `cli_output` / `subtask_update` WebSocket events.
+- Phase selection UI in task creation: pick a starting phase for pack-based
+  tasks (`POST /api/core/tasks` now accepts optional `startPhaseId`).
+- `OctoOfficeTopBar` — unified 46px top-bar navigation (Office, Tasks, Ops,
+  Roster, Library, Projects, Settings) with theme toggle, clock, and action
+  buttons.
+- New pixel-art logo at `public/assets/octooffice-logo.svg`.
+
+### Changed
+
+- Rebranded the application to OctoOffice with a new dark palette
+  (`#0d0d0f` base + `#34D399` emerald accent) and light palette
+  (`#fafafa` base + `#10B981` emerald accent).
+- Typography standardised on `Press Start 2P` for pixel headers and
+  `JetBrains Mono` for body and data readouts.
+- CSS custom properties (`--bg-base`, `--accent`, `--border`) are now the
+  canonical colour tokens across all components.
+- `RetroSidebar` and `RetroHeader` replaced by the unified `OctoOfficeTopBar`.
+- `TerminalPanel` restyled with the new palette and pinned below the top
+  bar via `--topbar-height`.
+- Pack-to-department mapping is now owned by each pack's `departments:`
+  YAML section; runtime department sync reads from there at hydration.
+- Web research pack: removed the unused analysis department.
+- Graph editor: more reliable drag-to-connect ports, improved node layout
+  and label rendering, refined Editor/Builder modes, and a more accurate
+  YAML preview panel.
+- Autonomous CEO scheduler now skips tasks with subtasks in
+  `awaiting_approval` state to prevent automation past approval gates
+  (manual execution is unaffected).
+- Seed agents renamed to German names for German-locale deployments.
+
+### Fixed
+
+- Pipeline subtasks reset on hard failure, enabling clean retry without
+  manual intervention.
+- Build errors and workflow view layout issues (#23).
+- Security and UX issues surfaced during code review (#24).
+
+### Removed
+
+- Design mockup images and legacy pre-rebrand branding assets.
+
+[Unreleased]: https://github.com/Chepko932/OctoOffice/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/Chepko932/OctoOffice/releases/tag/v2.5.0
