@@ -62,12 +62,19 @@ export function MobileBottomTabBar({ activeView, onChangeView, onOpenChat }: Mob
             <button
               key={tab.key}
               onClick={() => handleTabPress(tab.key)}
-              className={`min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold tracking-wide ${
+              className={`min-h-[56px] flex flex-col items-center justify-center gap-1 ${
                 isActive(tab.key) ? "bg-retro-green/15 text-retro-green" : ""
               }`}
-              style={!isActive(tab.key) ? { color: "var(--th-text-secondary)" } : undefined}
+              style={{
+                ...(!isActive(tab.key) ? { color: "var(--th-text-secondary)" } : undefined),
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 8,
+                letterSpacing: "0.06em",
+              }}
             >
-              <span className="text-base leading-none">{tab.icon}</span>
+              <span className="text-base leading-none" style={{ fontFamily: "system-ui, sans-serif" }}>
+                {tab.icon}
+              </span>
               <span>{tab.label}</span>
             </button>
           ))}
@@ -80,12 +87,18 @@ export function MobileBottomTabBar({ activeView, onChangeView, onOpenChat }: Mob
             <button
               key={item.key}
               onClick={() => handleMoreItemPress(item.key)}
-              className={`flex min-h-[48px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+              className={`flex min-h-[48px] items-center gap-3 rounded-lg px-3 ${
                 activeView === item.key ? "bg-retro-green/15 text-retro-green" : ""
               }`}
-              style={activeView !== item.key ? { color: "var(--th-text-primary)" } : undefined}
+              style={{
+                ...(activeView !== item.key ? { color: "var(--th-text-primary)" } : undefined),
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 13,
+              }}
             >
-              <span className="text-lg">{item.icon}</span>
+              <span className="text-lg" style={{ fontFamily: "system-ui, sans-serif" }}>
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </button>
           ))}

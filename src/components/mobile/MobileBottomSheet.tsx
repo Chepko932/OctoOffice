@@ -34,7 +34,16 @@ export function MobileBottomSheet({ open, onClose, children, title, maxHeight = 
             style={{ background: "var(--th-text-secondary)", opacity: 0.4 }}
           />
           {title && (
-            <h3 className="mt-2 text-sm font-bold" style={{ color: "var(--th-text-primary)" }}>
+            <h3
+              className="mt-2"
+              style={{
+                color: "var(--th-text-primary)",
+                fontFamily: "'Press Start 2P', monospace",
+                fontSize: 11,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+              }}
+            >
               {title}
             </h3>
           )}
