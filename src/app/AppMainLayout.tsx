@@ -174,6 +174,7 @@ interface AppMainLayoutProps {
     projectMeta?: { project_id?: string; project_path?: string; project_context?: string },
   ) => void;
   onClearMessages?: (agentId?: string) => void;
+  onSelectChatAgent?: (agent: Agent | null) => void;
   onOpenChat: (agent?: Agent) => void;
   onCloseChat: () => void;
   children?: ReactNode;
@@ -255,6 +256,7 @@ export default function AppMainLayout({
   onSendAnnouncement,
   onSendDirective,
   onClearMessages,
+  onSelectChatAgent,
   onOpenChat,
   onCloseChat,
   children,
@@ -459,6 +461,7 @@ export default function AppMainLayout({
                     onSendAnnouncement={onSendAnnouncement}
                     onSendDirective={onSendDirective}
                     onClearMessages={onClearMessages}
+                    onSelectAgent={onSelectChatAgent}
                     onClose={onCloseChat}
                   />
                 </div>

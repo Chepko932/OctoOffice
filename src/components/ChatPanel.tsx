@@ -48,6 +48,7 @@ interface ChatPanelProps {
     },
   ) => void;
   onClearMessages?: (agentId?: string) => void;
+  onSelectAgent?: (agent: Agent | null) => void;
   onClose: () => void;
 }
 

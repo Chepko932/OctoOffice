@@ -78,4 +78,14 @@ describe("MobileChatPanel", () => {
     render(<MobileChatPanel {...defaultProps} />);
     expect(screen.getByTestId("chat-composer")).toBeInTheDocument();
   });
+
+  it("hides the agent-picker button when onSelectAgent is not provided", () => {
+    render(<MobileChatPanel {...defaultProps} />);
+    expect(screen.queryByRole("button", { name: /select agent/i })).not.toBeInTheDocument();
+  });
+
+  it("shows the agent-picker button when onSelectAgent is provided", () => {
+    render(<MobileChatPanel {...defaultProps} onSelectAgent={vi.fn()} />);
+    expect(screen.getByRole("button", { name: /select agent/i })).toBeInTheDocument();
+  });
 });
