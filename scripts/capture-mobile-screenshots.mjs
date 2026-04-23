@@ -59,9 +59,9 @@ async function main() {
   await wait(page, 900);
   await shoot(page, "mobile-04-more-sheet");
 
-  // Chat (last — full-screen overlay, we don't need to navigate away)
-  await clickByText(page, "Office");
-  await wait(page, 800);
+  // Close the more-sheet by tapping its backdrop, then open Chat
+  await page.getByTestId("bottom-sheet-backdrop").click();
+  await wait(page, 500);
   await clickByText(page, "Chat");
   await wait(page, 1200);
   await shoot(page, "mobile-05-chat");
