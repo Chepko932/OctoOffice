@@ -520,6 +520,20 @@ First launch walks you through a 5-step wizard — company/CEO identity, default
 </tr>
 </table>
 
+### Mobile
+
+Full responsive layout for phones — 5-tab bottom navigation (Office, Tasks, Chat, Ops, More), slide-up bottom sheets, pinch-to-zoom office canvas, and 44px minimum touch targets throughout.
+
+<table>
+<tr>
+<td width="20%"><img src="docs/screenshots/mobile/mobile-01-office.png" alt="Mobile — Office / MissionControl" width="100%" /></td>
+<td width="20%"><img src="docs/screenshots/mobile/mobile-02-tasks.png" alt="Mobile — Tasks" width="100%" /></td>
+<td width="20%"><img src="docs/screenshots/mobile/mobile-03-ops.png" alt="Mobile — Ops" width="100%" /></td>
+<td width="20%"><img src="docs/screenshots/mobile/mobile-04-more-sheet.png" alt="Mobile — More sheet with pack selector" width="100%" /></td>
+<td width="20%"><img src="docs/screenshots/mobile/mobile-05-chat.png" alt="Mobile — Chat with agent picker" width="100%" /></td>
+</tr>
+</table>
+
 ---
 
 <a id="provider-setup"></a>

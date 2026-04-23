@@ -54,13 +54,14 @@ async function main() {
   await wait(page, 1200);
   await shoot(page, "mobile-03-ops");
 
-  // More bottom sheet
+  // More bottom sheet — wait longer so the pack registry is loaded before opening the sheet
+  await wait(page, 1500);
   await clickByText(page, "More");
-  await wait(page, 900);
+  await wait(page, 1500);
   await shoot(page, "mobile-04-more-sheet");
 
-  // Close the more-sheet by tapping its backdrop, then open Chat
-  await page.getByTestId("bottom-sheet-backdrop").click();
+  // Close the more-sheet by tapping the backdrop near the top (avoid the select in the panel)
+  await page.mouse.click(50, 60);
   await wait(page, 500);
   await clickByText(page, "Chat");
   await wait(page, 1200);
