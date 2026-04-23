@@ -2,6 +2,14 @@ import type { WorkflowPackKey } from "../types";
 import type { View } from "./types";
 import type { UiLanguage } from "../i18n";
 
+// viewTitle labels arrive with an emoji prefix for the desktop top bar
+// (e.g. "⚡ Operations"). On the narrow mobile header those prefixes make the
+// title truncate to "OPERAT..." — strip them so truncation only happens when
+// genuinely needed.
+function stripEmojiPrefix(s: string): string {
+  return s.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+}
+
 interface MobileHeaderLabels {
   viewTitle: string;
   announcementLabel: string;
@@ -71,7 +79,7 @@ export default function MobileHeader({
           M
         </span>
       </div>
-      <div className="min-w-0 px-2 text-center">
+      <div className="min-w-0 flex-1 px-2 text-center">
         <p
           className="truncate"
           style={{
@@ -82,7 +90,7 @@ export default function MobileHeader({
             textTransform: "uppercase",
           }}
         >
-          {labels.viewTitle}
+          {stripEmojiPrefix(labels.viewTitle)}
         </p>
       </div>
       <div
