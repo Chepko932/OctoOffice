@@ -370,9 +370,6 @@ export default function AppMainLayout({
             labels={labels}
             connected={connected}
             uiLanguage={uiLanguage}
-            officePackKey={pack.officePackKey}
-            officePackLabel={pack.officePackLabel}
-            officePackOptions={pack.officePackOptions}
             languageLabel={pack.languageLabel}
             theme={theme}
             decisionInboxLoading={decisionInboxLoading}
@@ -380,7 +377,6 @@ export default function AppMainLayout({
             mobileHeaderMenuOpen={mobileHeaderMenuOpen}
             setMobileHeaderMenuOpen={setMobileHeaderMenuOpen}
             onChangeView={handleChangeView}
-            onChangeOfficeWorkflowPack={onChangeOfficeWorkflowPack}
             onLanguageChange={handleLanguageChange}
             onOpenDecisionInbox={onOpenDecisionInbox}
             onOpenAnnouncement={onOpenAnnouncement}
@@ -649,6 +645,10 @@ export default function AppMainLayout({
             onOpenChat={() => {
               onOpenChat();
             }}
+            officePackKey={pack.officePackKey}
+            officePackLabel={pack.officePackLabel}
+            officePackOptions={pack.officePackOptions}
+            onChangeOfficeWorkflowPack={onChangeOfficeWorkflowPack}
           />
         )}
 
