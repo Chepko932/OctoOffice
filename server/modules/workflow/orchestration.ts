@@ -46,7 +46,6 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
   const mergeWorktree = __ctx.mergeWorktree;
   const mergeToDevAndCreatePR = __ctx.mergeToDevAndCreatePR;
   const randomDelay = __ctx.randomDelay;
-  const recordTaskCreationAudit = __ctx.recordTaskCreationAudit;
   const setTaskCreationAuditCompletion = __ctx.setTaskCreationAuditCompletion;
   const runAgentOneShot = __ctx.runAgentOneShot;
   const spawnCliAgent = __ctx.spawnCliAgent;
