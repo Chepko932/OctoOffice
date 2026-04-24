@@ -74,6 +74,15 @@ export default function SchedulesView({ departments }: SchedulesViewProps) {
       .catch(() => {});
   }, [load]);
 
+  // Live-refresh when the server broadcasts a schedule change (create/update/delete/toggle).
+  useEffect(() => {
+    const handler = () => {
+      void load();
+    };
+    window.addEventListener("octooffice:schedules-changed", handler);
+    return () => window.removeEventListener("octooffice:schedules-changed", handler);
+  }, [load]);
+
   const handleCreate = useCallback(
     async (input: ScheduledTaskInput) => {
       await createScheduledTask(input);
