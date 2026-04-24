@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  REPORT_DESIGN_TASK_PREFIX,
   REPORT_FLOW_PREFIX,
-  extractReportDesignParentTaskId,
   extractReportPathByLabel,
-  isPresentationReportTask,
-  isReportDesignCheckpointTask,
   isReportRequestTask,
   readReportFlowValue,
   upsertReportFlowValue,
@@ -22,15 +18,11 @@ describe("core report flow utilities", () => {
     expect(readReportFlowValue(replaced, "report_task_id")).toBe("task-456");
   });
 
-  it("detects report request and design checkpoint tasks", () => {
-    expect(isReportRequestTask({ task_type: "presentation", description: "[REPORT REQUEST] Q1 summary" })).toBe(true);
-    expect(isPresentationReportTask({ task_type: "presentation", description: "[REPORT REQUEST] deck" })).toBe(true);
-    expect(isPresentationReportTask({ task_type: "documentation", description: "[REPORT REQUEST] spec" })).toBe(false);
-
-    const desc = `${REPORT_DESIGN_TASK_PREFIX} parent_task_id=abcdef12`;
-    expect(isReportDesignCheckpointTask({ description: desc })).toBe(true);
-    expect(extractReportDesignParentTaskId({ description: desc, source_task_id: "fallback-id" })).toBe("abcdef12");
-    expect(extractReportDesignParentTaskId({ description: "none", source_task_id: "fallback-id" })).toBe("fallback-id");
+  it("detects documentation report request tasks", () => {
+    expect(isReportRequestTask({ task_type: "documentation", description: "[REPORT REQUEST] spec" })).toBe(true);
+    expect(isReportRequestTask({ task_type: "presentation", description: "[REPORT REQUEST] deck" })).toBe(false);
+    expect(isReportRequestTask({ task_type: "documentation", description: "no marker" })).toBe(false);
+    expect(isReportRequestTask(null)).toBe(false);
   });
 
   it("extracts report file paths by label", () => {
