@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type APIResponse } from "@playwright/test";
 import { WebSocket } from "ws";
 import path from "node:path";
+import { wsUrl, wsOrigin } from "./helpers/api-client";
 
 type Department = {
   id: string;
@@ -135,10 +136,11 @@ async function reorderDepartmentsWithRetry(
   maxRetries = 5,
 ): Promise<void> {
   // Ensure cookie session is established right before mutation calls.
-  await establishApiSession(request);
+  let session = await establishApiSession(request);
   for (let attempt = 0; attempt < maxRetries; attempt += 1) {
     const baseOrder = 500_000 + Math.floor(Math.random() * 300_000) + attempt * 1000;
     const response = await request.patch("/api/departments/reorder", {
+      headers: { "x-csrf-token": session.csrfToken },
       data: {
         orders: [
           { id: deptA, sort_order: baseOrder + 2 },
@@ -151,8 +153,8 @@ async function reorderDepartmentsWithRetry(
       return;
     }
     const text = await response.text();
-    if (response.status() === 401) {
-      await establishApiSession(request);
+    if (response.status() === 401 || response.status() === 403) {
+      session = await establishApiSession(request);
       await sleep(250);
       continue;
     }
@@ -166,12 +168,10 @@ async function reorderDepartmentsWithRetry(
 }
 
 async function connectWsWithSessionCookie(cookieHeader: string): Promise<WebSocket> {
-  const baseUrl = new URL(process.env.PW_BASE_URL ?? "http://127.0.0.1:8810");
-  const wsProtocol = baseUrl.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(`${wsProtocol}//${baseUrl.host}/ws`, {
+  const ws = new WebSocket(wsUrl("/ws"), {
     headers: {
       Cookie: cookieHeader,
-      Origin: `${baseUrl.protocol}//${baseUrl.host}`,
+      Origin: wsOrigin(),
     },
   });
 
@@ -206,8 +206,10 @@ test.describe("CI coverage gap expansion", () => {
     const directiveTitle = `ci-directive-${seed} @${deptA}`;
 
     const { csrfToken } = await establishApiSession(request);
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     const createDeptARes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: {
         id: deptA,
         name: `Coverage Dept A ${seed}`,
@@ -220,6 +222,7 @@ test.describe("CI coverage gap expansion", () => {
     expect(createDeptA.department.id).toBe(deptA);
 
     const createDeptBRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: {
         id: deptB,
         name: `Coverage Dept B ${seed}`,
@@ -231,6 +234,7 @@ test.describe("CI coverage gap expansion", () => {
     await expectOkJson<{ department: Department }>(createDeptBRes, "POST /api/departments(B)");
 
     const patchDeptARes = await request.patch(`/api/departments/${deptA}`, {
+      headers: csrfHeaders,
       data: {
         name: `Coverage Dept A Renamed ${seed}`,
         color: "#2563eb",
@@ -242,6 +246,7 @@ test.describe("CI coverage gap expansion", () => {
     await reorderDepartmentsWithRetry(request, deptA, deptB);
 
     const createLeaderRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: leaderName,
         name_ko: `리더-${seed}`,
@@ -256,6 +261,7 @@ test.describe("CI coverage gap expansion", () => {
     const leaderId = leaderJson.agent.id;
 
     const createMemberRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: memberName,
         name_ko: `멤버-${seed}`,
@@ -270,6 +276,7 @@ test.describe("CI coverage gap expansion", () => {
     const memberId = memberJson.agent.id;
 
     const patchMemberRes = await request.patch(`/api/agents/${memberId}`, {
+      headers: csrfHeaders,
       data: {
         role: "junior",
       },
@@ -363,6 +370,7 @@ test.describe("CI coverage gap expansion", () => {
     expect(typeof terminal.exists).toBe("boolean");
 
     const sendMessageRes = await request.post("/api/messages", {
+      headers: csrfHeaders,
       data: {
         sender_type: "ceo",
         receiver_type: "all",
@@ -378,6 +386,7 @@ test.describe("CI coverage gap expansion", () => {
     expect(messagesJson.messages.some((message) => message.content.includes(`ci-cov-chat-${seed}`))).toBe(true);
 
     const directiveRes = await request.post("/api/directives", {
+      headers: csrfHeaders,
       data: {
         content: directiveTitle,
         skipPlannedMeeting: true,
@@ -414,6 +423,7 @@ test.describe("CI coverage gap expansion", () => {
   }) => {
     const seed = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
     const { cookie: cookieHeader, csrfToken } = await establishApiSession(request);
+    const csrfHeaders = { "x-csrf-token": csrfToken };
     const ws = await connectWsWithSessionCookie(cookieHeader);
 
     const receivedTypes = new Set<string>();
@@ -430,6 +440,7 @@ test.describe("CI coverage gap expansion", () => {
     });
 
     const settingsPutRes = await request.put("/api/settings", {
+      headers: csrfHeaders,
       data: {
         language: "ja",
         uiDensity: "compact",
@@ -450,6 +461,7 @@ test.describe("CI coverage gap expansion", () => {
     expect(settingsGet2.settings.language).toBe("ja");
 
     const badDeptRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: {},
     });
     expect(badDeptRes.status()).toBe(400);
@@ -478,6 +490,7 @@ test.describe("CI coverage gap expansion", () => {
     const taskId = createTask.id;
 
     const sendMessageRes = await request.post("/api/messages", {
+      headers: csrfHeaders,
       data: {
         sender_type: "ceo",
         receiver_type: "all",
@@ -505,6 +518,7 @@ test.describe("CI coverage gap expansion", () => {
     expect(Array.isArray(decisionInbox.items)).toBe(true);
 
     const badDecisionReplyRes = await request.post("/api/decision-inbox/not-exists/reply", {
+      headers: csrfHeaders,
       data: {
         option_number: 1,
       },

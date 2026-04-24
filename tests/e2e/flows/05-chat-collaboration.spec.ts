@@ -2,8 +2,9 @@ import { test, expect } from "../fixtures/company-setup";
 
 // TODO: Add UI interactions — currently API-only integration tests
 test.describe("Chat Collaboration Flow", () => {
-  test("send direct message and verify via API", async ({ request, teamLeader }) => {
+  test("send direct message and verify via API", async ({ request, csrfToken, teamLeader }) => {
     const msgRes = await request.post("/api/messages", {
+      headers: { "x-csrf-token": csrfToken },
       data: {
         content: "E2E direct test message",
         receiver_type: "agent",
@@ -21,8 +22,9 @@ test.describe("Chat Collaboration Flow", () => {
     expect(found).toBeTruthy();
   });
 
-  test("send directive via API", async ({ request }) => {
+  test("send directive via API", async ({ request, csrfToken }) => {
     const directiveRes = await request.post("/api/directives", {
+      headers: { "x-csrf-token": csrfToken },
       data: { content: "E2E directive test task" },
     });
     // Directive may create a task asynchronously — check response
