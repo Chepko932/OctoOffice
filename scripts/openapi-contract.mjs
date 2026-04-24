@@ -7,7 +7,9 @@ import SwaggerParser from "@apidevtools/swagger-parser";
 import prettier from "prettier";
 
 const OPENAPI_PATH = path.resolve(process.cwd(), "docs", "openapi.json");
+const ROUTES_DIR = path.resolve(process.cwd(), "server", "modules", "routes");
 const MODE = process.argv.includes("--write") ? "write" : "check";
+const STRICT = process.argv.includes("--strict");
 
 const METHODS = ["get", "post", "put", "patch", "delete"];
 const PUBLIC_API_PATHS = new Set(["/api/health", "/api/auth/session", "/api/openapi.json"]);
@@ -483,6 +485,140 @@ async function validateOpenApi(doc) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Bidirectional contract drift check
+// ---------------------------------------------------------------------------
+// Statically scans the route files for `.get("/x") / .post("/x") / …` calls
+// and compares the (method, path) set against the paths declared in
+// docs/openapi.json. This is a static regex scan — it will miss routes that
+// are registered via variables or templates. Acceptable tradeoff for a
+// check script.
+//
+// Path normalisation: Express `:id` → OpenAPI `{id}`.
+// Both sets are prefix-stripped to their tail segments because route files
+// use relative paths (e.g. `.get("/tasks")`) while OpenAPI declares absolute
+// paths (e.g. `/api/core/tasks`). This produces occasional false-positives
+// that are documented in the drift report header.
+
+const ROUTE_CALL_RE = /\.(get|post|put|patch|delete)\(\s*"([^"]+)"/g;
+
+function listRouteFilesSync(dir) {
+  const out = [];
+  const stack = [dir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (!entry.name.endsWith(".ts")) continue;
+      if (entry.name.endsWith(".test.ts")) continue;
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function expressToOpenApiPath(p) {
+  return p.replace(/:([A-Za-z0-9_]+)/g, "{$1}");
+}
+
+function tailSegment(p) {
+  // Strip leading slashes and "api" prefix tokens so that
+  // `/api/core/tasks/{id}` and `/tasks/{id}` both match.
+  const cleaned = p.replace(/^\/+/, "");
+  const parts = cleaned.split("/").filter(Boolean);
+  while (
+    parts.length > 0 &&
+    (parts[0] === "api" || parts[0] === "core" || parts[0] === "ops" || parts[0] === "collab" || parts[0] === "docs")
+  ) {
+    parts.shift();
+  }
+  return "/" + parts.join("/");
+}
+
+function scanCodeRoutes() {
+  const files = listRouteFilesSync(ROUTES_DIR);
+  const pairs = new Set();
+  const byPair = new Map();
+  for (const file of files) {
+    let content;
+    try {
+      content = fs.readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    ROUTE_CALL_RE.lastIndex = 0;
+    let match;
+    while ((match = ROUTE_CALL_RE.exec(content)) !== null) {
+      const method = match[1].toUpperCase();
+      const rawPath = match[2];
+      // Skip non-route strings (e.g. `.get("content-type")` on a header object)
+      if (!rawPath.startsWith("/")) continue;
+      const normalised = expressToOpenApiPath(rawPath);
+      const key = `${method} ${tailSegment(normalised)}`;
+      pairs.add(key);
+      if (!byPair.has(key)) byPair.set(key, []);
+      byPair.get(key).push({ file: path.relative(process.cwd(), file), rawPath });
+    }
+  }
+  return { pairs, byPair };
+}
+
+function openApiRoutePairs(doc) {
+  const pairs = new Set();
+  for (const [pathname, pathItem] of Object.entries(doc.paths ?? {})) {
+    if (!pathItem || typeof pathItem !== "object") continue;
+    for (const method of METHODS) {
+      if (!pathItem[method]) continue;
+      const key = `${method.toUpperCase()} ${tailSegment(pathname)}`;
+      pairs.add(key);
+    }
+  }
+  return pairs;
+}
+
+function reportContractDrift(doc) {
+  const { pairs: codePairs } = scanCodeRoutes();
+  const specPairs = openApiRoutePairs(doc);
+
+  const missingInSpec = [...codePairs].filter((p) => !specPairs.has(p)).sort();
+  const missingInCode = [...specPairs].filter((p) => !codePairs.has(p)).sort();
+
+  const hasDrift = missingInSpec.length > 0 || missingInCode.length > 0;
+  if (!hasDrift) {
+    console.log("[openapi] bidirectional drift check: no drift (code ↔ spec in sync)");
+    return { hasDrift: false, missingInSpec, missingInCode };
+  }
+
+  console.log(
+    `[openapi] bidirectional drift check: ${missingInSpec.length} in code but missing from spec, ` +
+      `${missingInCode.length} in spec but missing from code`,
+  );
+  console.log(
+    "[openapi]   (paths compared after stripping /api /core /ops /collab /docs prefixes; some false positives expected from static scan)",
+  );
+  if (missingInSpec.length > 0) {
+    console.log("[openapi] Missing from OpenAPI (in code, not spec):");
+    for (const p of missingInSpec.slice(0, 50)) console.log(`  - ${p}`);
+    if (missingInSpec.length > 50) console.log(`  … and ${missingInSpec.length - 50} more`);
+  }
+  if (missingInCode.length > 0) {
+    console.log("[openapi] Missing from code (in spec, not code):");
+    for (const p of missingInCode) console.log(`  - ${p}`);
+  }
+  return { hasDrift: true, missingInSpec, missingInCode };
+}
+
 function reportSummary(doc) {
   let operationCount = 0;
   for (const pathItem of Object.values(doc.paths ?? {})) {
@@ -503,6 +639,7 @@ async function main() {
   if (MODE === "write") {
     fs.writeFileSync(OPENAPI_PATH, next, "utf8");
     reportSummary(doc);
+    reportContractDrift(doc);
     console.log(`[openapi] synced ${path.relative(process.cwd(), OPENAPI_PATH)}`);
     return;
   }
@@ -512,6 +649,14 @@ async function main() {
     exitWithError("OpenAPI contract is out of sync. Run `pnpm run openapi:sync` and commit the updated spec.");
   }
   reportSummary(doc);
+
+  const drift = reportContractDrift(doc);
+  if (drift.hasDrift && STRICT) {
+    exitWithError(
+      "Bidirectional drift detected between code and OpenAPI spec. Rerun without --strict or sync the spec.",
+    );
+  }
+
   console.log("[openapi] check passed");
 }
 
