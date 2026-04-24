@@ -108,7 +108,7 @@ docs/superpowers/specs/
 # Removed/unused assets (kept locally, not for repo)
 office_map.json
 comfy_workflows/
-workflows/
+/workflows/
 public/agentsoffice.svg
 public/agentsoffice-alt.svg
 public/agentsoffice.png

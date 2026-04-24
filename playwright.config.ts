@@ -28,6 +28,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 240_000,
   },
-  reporter: process.env.CI ? [["github"]] : [["list"]],
+  reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   retries: process.env.CI ? 1 : 0,
 });
