@@ -101,7 +101,6 @@ CREATE TABLE IF NOT EXISTS tasks (
     'development',
     'design',
     'analysis',
-    'presentation',
     'documentation',
     'website_audit',
     'e2e_test',

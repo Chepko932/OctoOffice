@@ -681,7 +681,9 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       activeProcesses.delete(id);
     }
 
-    // Wrap all DB mutations in a transaction
+    // Wrap all DB mutations in a transaction. ROLLBACK is best-effort so a
+    // failing rollback (e.g. DB already closed / no active tx) does not mask
+    // the original error.
     db.exec("BEGIN");
     try {
       if (existing.assigned_agent_id) {
@@ -702,7 +704,11 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       db.prepare("DELETE FROM tasks WHERE id = ?").run(id);
       db.exec("COMMIT");
     } catch (e) {
-      db.exec("ROLLBACK");
+      try {
+        db.exec("ROLLBACK");
+      } catch {
+        // best-effort rollback
+      }
       throw e;
     }
 
