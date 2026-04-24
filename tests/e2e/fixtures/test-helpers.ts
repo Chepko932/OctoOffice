@@ -2,17 +2,27 @@ import { type Page, type APIRequestContext, expect } from "@playwright/test";
 
 // ── Navigation ──────────────────────────────────────────────
 
-export type ViewName = "office" | "operations" | "dashboard" | "tasks" | "agents" | "skills" | "projects" | "settings";
+export type ViewName =
+  | "office"
+  | "tasks"
+  | "workflows"
+  | "operations"
+  | "agents"
+  | "skills"
+  | "projects"
+  | "schedules"
+  | "settings";
 
 const VIEW_LABELS: Record<ViewName, string> = {
   office: "OFFICE",
-  operations: "OPS",
-  dashboard: "STATS",
   tasks: "TASKS",
+  workflows: "WORKFLOWS",
+  operations: "OPS",
   agents: "ROSTER",
   skills: "LIBRARY",
   projects: "PROJECTS",
-  settings: "CONFIG",
+  schedules: "SCHEDULES",
+  settings: "SETTINGS",
 };
 
 export async function navigateTo(page: Page, view: ViewName): Promise<void> {

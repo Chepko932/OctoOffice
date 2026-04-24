@@ -1,7 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { navigateTo, establishSession } from "../fixtures/test-helpers";
 
-test.describe("Dashboard Flow", () => {
+// The standalone Dashboard view was folded into the Office Mission Control
+// layout in v2.5.0. Metrics and quick actions now live on the home Office
+// tab rather than a dedicated "STATS" tab. These specs are skipped until
+// they are rewritten against the new layout.
+test.describe.skip("Dashboard Flow", () => {
   test.beforeEach(async ({ page, request }) => {
     await establishSession(request);
     await page.goto("/");
