@@ -220,7 +220,7 @@ describe("password change invalidates all remote sessions", () => {
     await request(app)
       .put("/api/auth/password")
       .set("Cookie", `${SESSION_COOKIE_NAME}=${sessionToken}`)
-      .send({ current_password: "original", new_password: "changed123" })
+      .send({ current_password: "original", new_password: "changed123abc" })
       .expect(200);
 
     // The old session should now be invalid
