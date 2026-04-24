@@ -17,8 +17,8 @@ test.describe("Reports Flow", () => {
   });
 
   test("report history overlay opens", async ({ page }) => {
-    // Navigate to dashboard/stats where report buttons typically live
-    await navigateTo(page, "dashboard");
+    // Dashboard view was removed; report-history buttons now live on the Tasks board.
+    await navigateTo(page, "tasks");
 
     const reportBtn = page.getByRole("button", { name: /bericht|report|history|verlauf/i }).first();
     const btnVisible = await reportBtn.isVisible({ timeout: 5000 }).catch(() => false);
