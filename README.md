@@ -776,7 +776,7 @@ Security policy: [`SECURITY.md`](SECURITY.md) · API docs: [`docs/api.md`](docs/
 - **Node version error** — Requires Node **>= 22**. Install via [nvm](https://github.com/nvm-sh/nvm): `nvm install 22 && nvm use 22`.
 - **`OAUTH_ENCRYPTION_SECRET must be set` at startup** — Run the secret-generation snippet from the [Manual setup](#manual-setup) section, or the interactive wizard (`bash install.sh`).
 - **`pnpm setup` did not create `.env`** — `pnpm setup` only injects AGENTS.md orchestration rules. Use `bash install.sh` (macOS/Linux) or `install.ps1` (Windows) for interactive first-time setup, or run the manual snippet above.
-- **CI badge is red** — Temporary GitHub Actions budget issue being addressed; code on `main` is green. Verify locally with `pnpm format:check && pnpm lint && pnpm build && pnpm test`.
+- **Local verification** — you can reproduce the CI pipeline locally with `pnpm format:check && pnpm lint && pnpm build && pnpm test`.
 
 More: [`docs/`](docs/) · [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
 

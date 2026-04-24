@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Release polish: community health files (`CODE_OF_CONDUCT.md`, `CHANGELOG.md`),
+  `package.json` metadata (`description`, `repository`, `homepage`, `bugs`,
+  `keywords`, `author`), README troubleshooting section, CONTRIBUTING branch
+  model sync.
+- Reports now always produce a markdown deliverable; the presentation output
+  format, its design-checkpoint workflow, and the upstream `tools/ppt_team_agent`
+  submodule have been removed.
+- `templates/AGENTS-octooffice.md` restored so `pnpm setup` works on a fresh
+  clone (was missing from the shipped tree).
+- Personal identifiers in UI placeholders and test fixtures replaced with
+  neutral RFC 5737 documentation values.
+
+### Fixed
+
+- `pnpm build` regression from the dormant-code cleanup (unused binding in
+  `server/modules/workflow/orchestration.ts`).
+
 ## [2.5.0] - 2026-04-21
 
 Full rebrand release with a new visual identity, redesigned home layout, unified
