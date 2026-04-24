@@ -27,6 +27,7 @@ import { registerTaskBrowseRoutes } from "./ops/task-browse.ts";
 import { registerSetupStatusRoutes } from "./ops/setup-status.ts";
 import { registerScheduledTaskRoutes } from "./ops/scheduled-tasks.ts";
 import { registerDocsRoutes } from "./docs/index.ts";
+import { httpError } from "./http-errors.ts";
 
 export function registerRoutesPartC(ctx: RuntimeContext, oauthCtx: OAuthContext): RouteOpsExports {
   const __ctx: RuntimeContext = ctx;
@@ -59,7 +60,7 @@ export function registerRoutesPartC(ctx: RuntimeContext, oauthCtx: OAuthContext)
       res.json({ providers: data });
     } catch (err) {
       console.error("[ops] cli_detection_failed:", err);
-      res.status(500).json({ error: "cli_detection_failed" });
+      httpError(res, 500, "cli_detection_failed", "Failed to detect CLI providers");
     }
   });
 

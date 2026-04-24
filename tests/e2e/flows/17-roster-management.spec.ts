@@ -6,20 +6,22 @@ test.describe("Roster / Agent Management Flow", () => {
 
   let createdAgentIds: string[] = [];
   let createdDeptIds: string[] = [];
+  let savedCsrfToken: string | null = null;
 
   test.afterEach(async ({ request }) => {
     for (const id of createdAgentIds) {
-      await deleteViaApi(request, `/api/agents/${id}`);
+      await deleteViaApi(request, `/api/agents/${id}`, savedCsrfToken ?? undefined);
     }
     for (const id of createdDeptIds) {
-      await deleteViaApi(request, `/api/departments/${id}`);
+      await deleteViaApi(request, `/api/departments/${id}`, savedCsrfToken ?? undefined);
     }
     createdAgentIds = [];
     createdDeptIds = [];
+    savedCsrfToken = null;
   });
 
   test("roster view loads and displays agents", async ({ page, request }) => {
-    await establishSession(request);
+    savedCsrfToken = await establishSession(request);
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
     await navigateTo(page, "agents");
@@ -31,11 +33,14 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("create agent with all fields via API and verify in roster", async ({ page, request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create a department for the agent
     const deptName = `E2E-RosterDept-${Date.now()}`;
     const deptRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: { name: deptName, icon: "T", color: "#10B981" },
     });
     expect(deptRes.ok(), `Failed to create department (status=${deptRes.status()})`).toBeTruthy();
@@ -46,6 +51,7 @@ test.describe("Roster / Agent Management Flow", () => {
     // Create a team leader agent with all fields populated
     const leaderName = `E2E-FullLeader-${Date.now()}`;
     const leaderRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: leaderName,
         department_id: dept.id,
@@ -82,7 +88,9 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("create multiple agents with different roles", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     const roles = ["team_leader", "senior", "junior"];
     const agents: Array<{ id: string; name: string; role: string }> = [];
@@ -90,6 +98,7 @@ test.describe("Roster / Agent Management Flow", () => {
     for (const role of roles) {
       const name = `E2E-${role}-${Date.now()}`;
       const res = await request.post("/api/agents", {
+        headers: csrfHeaders,
         data: { name, role },
       });
       expect(res.ok(), `Failed to create ${role} agent (status=${res.status()})`).toBeTruthy();
@@ -114,11 +123,14 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("edit agent properties via API", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create an agent
     const originalName = `E2E-Edit-${Date.now()}`;
     const createRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: { name: originalName, role: "senior" },
     });
     expect(createRes.ok()).toBeTruthy();
@@ -129,6 +141,7 @@ test.describe("Roster / Agent Management Flow", () => {
     // Update the agent's name and role
     const updatedName = `${originalName}-Updated`;
     const patchRes = await request.patch(`/api/agents/${agent.id}`, {
+      headers: csrfHeaders,
       data: { name: updatedName, role: "team_leader" },
     });
     expect(patchRes.ok(), `Failed to update agent (status=${patchRes.status()})`).toBeTruthy();
@@ -147,13 +160,15 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("change agent department assignment", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create two departments
     const deptAName = `E2E-DeptA-${Date.now()}`;
     const deptBName = `E2E-DeptB-${Date.now()}`;
 
-    const deptARes = await request.post("/api/departments", { data: { name: deptAName } });
+    const deptARes = await request.post("/api/departments", { headers: csrfHeaders, data: { name: deptAName } });
     expect(deptARes.ok()).toBeTruthy();
     const deptABody = await deptARes.json();
     const deptA = deptABody.department ?? deptABody;
@@ -163,7 +178,7 @@ test.describe("Roster / Agent Management Flow", () => {
     const allDepts = await deptListRes.json();
     const deptAObj = (allDepts.departments ?? allDepts).find((d: { name: string }) => d.name === deptAName);
 
-    const deptBRes = await request.post("/api/departments", { data: { name: deptBName } });
+    const deptBRes = await request.post("/api/departments", { headers: csrfHeaders, data: { name: deptBName } });
     expect(deptBRes.ok()).toBeTruthy();
     const deptBFullBody = await deptBRes.json();
     const deptBObj = deptBFullBody.department ?? deptBFullBody;
@@ -172,6 +187,7 @@ test.describe("Roster / Agent Management Flow", () => {
     // Create an agent in deptA
     const agentName = `E2E-DeptSwitch-${Date.now()}`;
     const agentRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: { name: agentName, department_id: deptAObj?.id ?? deptA.id, role: "senior" },
     });
     expect(agentRes.ok()).toBeTruthy();
@@ -181,6 +197,7 @@ test.describe("Roster / Agent Management Flow", () => {
 
     // Move agent to deptB
     const moveRes = await request.patch(`/api/agents/${agent.id}`, {
+      headers: csrfHeaders,
       data: { department_id: deptBObj.id },
     });
     expect(moveRes.ok()).toBeTruthy();
@@ -194,11 +211,14 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("delete agent via API", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create an agent to delete
     const agentName = `E2E-Delete-${Date.now()}`;
     const createRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: { name: agentName, role: "junior" },
     });
     expect(createRes.ok()).toBeTruthy();
@@ -211,7 +231,7 @@ test.describe("Roster / Agent Management Flow", () => {
     expect(getRes.ok()).toBeTruthy();
 
     // Delete the agent
-    const deleteRes = await request.delete(`/api/agents/${agentId}`);
+    const deleteRes = await request.delete(`/api/agents/${agentId}`, { headers: csrfHeaders });
     expect(deleteRes.ok(), `Failed to delete agent (status=${deleteRes.status()})`).toBeTruthy();
 
     // Verify it no longer appears in the list
@@ -226,13 +246,16 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("agent CLI provider is persisted", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     const providers = ["claude", "codex", "gemini"];
 
     for (const provider of providers) {
       const name = `E2E-Provider-${provider}-${Date.now()}`;
       const createRes = await request.post("/api/agents", {
+        headers: csrfHeaders,
         data: { name, role: "senior", cli_provider: provider },
       });
       expect(createRes.ok()).toBeTruthy();
@@ -250,11 +273,14 @@ test.describe("Roster / Agent Management Flow", () => {
   });
 
   test("department CRUD and agent assignment integrity", async ({ request }) => {
-    await establishSession(request);
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create a department
     const deptName = `E2E-IntegrityDept-${Date.now()}`;
     const deptRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: { name: deptName, icon: "I", color: "#3B82F6" },
     });
     expect(deptRes.ok()).toBeTruthy();
@@ -266,6 +292,7 @@ test.describe("Roster / Agent Management Flow", () => {
     const agentNames = [`E2E-Integrity-A-${Date.now()}`, `E2E-Integrity-B-${Date.now()}`];
     for (const name of agentNames) {
       const res = await request.post("/api/agents", {
+        headers: csrfHeaders,
         data: { name, department_id: dept.id, role: "senior" },
       });
       expect(res.ok()).toBeTruthy();
@@ -275,6 +302,7 @@ test.describe("Roster / Agent Management Flow", () => {
 
     // Rename the department
     const renameRes = await request.patch(`/api/departments/${dept.id}`, {
+      headers: csrfHeaders,
       data: { name: `${deptName}-Renamed` },
     });
     expect(renameRes.ok()).toBeTruthy();

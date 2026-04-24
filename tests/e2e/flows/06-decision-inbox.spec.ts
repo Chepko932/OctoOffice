@@ -7,19 +7,29 @@ test.describe("Decision Inbox Flow", () => {
   let deptId: string | null = null;
   let agentId: string | null = null;
   let taskId: string | null = null;
+  let savedCsrfToken: string | null = null;
 
   test.afterEach(async ({ request }) => {
-    if (taskId) await deleteViaApi(request, `/api/tasks/${taskId}`);
-    if (agentId) await deleteViaApi(request, `/api/agents/${agentId}`);
-    if (deptId) await deleteViaApi(request, `/api/departments/${deptId}`);
+    if (taskId) await deleteViaApi(request, `/api/tasks/${taskId}`, savedCsrfToken ?? undefined);
+    if (agentId) await deleteViaApi(request, `/api/agents/${agentId}`, savedCsrfToken ?? undefined);
+    if (deptId) await deleteViaApi(request, `/api/departments/${deptId}`, savedCsrfToken ?? undefined);
+    savedCsrfToken = null;
   });
 
   test("seed task, open decision inbox, approve decision", async ({ page, request }) => {
-    await establishSession(request);
-    const dept = await (await request.post("/api/departments", { data: { name: `E2E-DecDept-${Date.now()}` } })).json();
+    const csrfToken = await establishSession(request);
+    savedCsrfToken = csrfToken;
+    const csrfHeaders = { "x-csrf-token": csrfToken };
+    const dept = await (
+      await request.post("/api/departments", {
+        headers: csrfHeaders,
+        data: { name: `E2E-DecDept-${Date.now()}` },
+      })
+    ).json();
     deptId = dept.id;
     const agent = await (
       await request.post("/api/agents", {
+        headers: csrfHeaders,
         data: {
           name: `E2E-DecAgent-${Date.now()}`,
           department_id: dept.id,

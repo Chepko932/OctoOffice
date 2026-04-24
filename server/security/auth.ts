@@ -135,7 +135,11 @@ export function isAuthenticated(req: Request): boolean {
   if (bearer && safeSecretEquals(bearer, SESSION_AUTH_TOKEN)) return true;
   const token = cookieToken(req);
   if (safeSecretEquals(token ?? "", SESSION_AUTH_TOKEN)) return true;
-  if (_db && token && validateRemoteSession(_db, token)) return true;
+  if (_db && token) {
+    const ip = req.ip ?? req.socket?.remoteAddress ?? undefined;
+    const ua = req.get("user-agent") ?? undefined;
+    if (validateRemoteSession(_db, token, ip, ua)) return true;
+  }
   return false;
 }
 
@@ -205,7 +209,12 @@ export function isIncomingMessageAuthenticated(req: IncomingMessage): boolean {
   if (bearer && safeSecretEquals(bearer, SESSION_AUTH_TOKEN)) return true;
   const cookie = incomingMessageCookieToken(req);
   if (safeSecretEquals(cookie ?? "", SESSION_AUTH_TOKEN)) return true;
-  if (_db && cookie && validateRemoteSession(_db, cookie)) return true;
+  if (_db && cookie) {
+    const ip = req.socket?.remoteAddress ?? undefined;
+    const uaHeader = req.headers["user-agent"];
+    const ua = typeof uaHeader === "string" ? uaHeader : undefined;
+    if (validateRemoteSession(_db, cookie, ip, ua)) return true;
+  }
   return false;
 }
 
@@ -290,8 +299,12 @@ export function installSecurityMiddleware(app: Express, db?: DatabaseSync): void
     // Remote: check for valid remote session cookie
     if (_db) {
       const token = cookieToken(req);
-      if (token && validateRemoteSession(_db, token)) {
-        return res.json({ ok: true, csrf_token: CSRF_TOKEN });
+      if (token) {
+        const ip = req.ip ?? req.socket?.remoteAddress ?? undefined;
+        const ua = req.get("user-agent") ?? undefined;
+        if (validateRemoteSession(_db, token, ip, ua)) {
+          return res.json({ ok: true, csrf_token: CSRF_TOKEN });
+        }
       }
     }
 
@@ -358,7 +371,10 @@ export function installSecurityMiddleware(app: Express, db?: DatabaseSync): void
       if (!current_password || typeof current_password !== "string") {
         return res.status(400).json({ error: "current_password_required" });
       }
-      if (!new_password || typeof new_password !== "string" || new_password.length < 4) {
+      if (!new_password || typeof new_password !== "string" || new_password.length < 12) {
+        // Minimum 12 chars aligns with NIST SP 800-63B / OWASP guidance for
+        // human-chosen passwords. Keeping the same error `code` so clients
+        // can continue matching on it; UI should surface the new minimum.
         return res.status(400).json({ error: "new_password_required" });
       }
       const valid = await verifyPassword(current_password, existingHash);
@@ -370,7 +386,8 @@ export function installSecurityMiddleware(app: Express, db?: DatabaseSync): void
     }
 
     const pw = password ?? new_password;
-    if (!pw || typeof pw !== "string" || pw.length < 4) {
+    if (!pw || typeof pw !== "string" || pw.length < 12) {
+      // Minimum 12 chars aligns with NIST SP 800-63B / OWASP guidance.
       return res.status(400).json({ error: "password_required" });
     }
     const hash = await hashPassword(pw);
