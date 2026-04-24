@@ -17,6 +17,13 @@ export type PasswordDb = {
 // scrypt parameters
 // ---------------------------------------------------------------------------
 
+// scrypt parameters chosen per OWASP 2024 Password Storage Cheat Sheet for
+// interactive login (N=2^14, r=8, p=1). Empirically ~50 ms per hash on modern
+// x86 hardware — acceptable latency on login, still expensive to brute-force.
+// If hardware gets significantly faster (or under attack pressure), bump
+// SCRYPT_N to the next power of two (32768, 65536, …). Do NOT change
+// SCRYPT_R or SCRYPT_KEYLEN without a migration plan: every stored hash
+// encodes these implicitly via its byte layout and would become unverifiable.
 const SCRYPT_N = 16384;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
@@ -102,16 +109,40 @@ export function createRemoteSession(db: PasswordDb, ip: string, userAgent: strin
 
 /**
  * Validate that a remote session token exists and has not expired (7-day TTL).
+ *
+ * When `currentIp` and/or `currentUa` are provided, this performs *soft*
+ * binding validation against the IP/UA captured at session creation:
+ *   - On mismatch we emit a `console.warn` with a session-id prefix and the
+ *     old/new values so incident response can correlate after the fact.
+ *   - We deliberately do NOT invalidate the session. Mobile clients roam
+ *     across networks (cell ↔ wifi ↔ VPN) and browser user-agents rotate on
+ *     every minor update; hard-binding would force re-login constantly and
+ *     erode trust in the product without meaningfully raising the bar for
+ *     an attacker who already has the cookie.
  */
-export function validateRemoteSession(db: PasswordDb, token: string): boolean {
+export function validateRemoteSession(db: PasswordDb, token: string, currentIp?: string, currentUa?: string): boolean {
   const key = `${SESSION_PREFIX}${token}`;
   const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
   if (!row) return false;
 
   try {
-    const data = JSON.parse(row.value) as { created_at: string };
+    const data = JSON.parse(row.value) as { created_at: string; ip?: string; user_agent?: string };
     const created = new Date(data.created_at).getTime();
-    return Date.now() - created < SESSION_TTL_MS;
+    if (Date.now() - created >= SESSION_TTL_MS) return false;
+
+    // Soft binding: log drift, don't block.
+    const sessionIdPrefix = token.slice(0, 8);
+    if (currentIp && data.ip && currentIp !== data.ip) {
+      console.warn(
+        `[security] remote session IP changed: session_id_prefix=${sessionIdPrefix} old_ip=${data.ip} new_ip=${currentIp}`,
+      );
+    }
+    if (currentUa && data.user_agent && currentUa !== data.user_agent) {
+      console.warn(
+        `[security] remote session user-agent changed: session_id_prefix=${sessionIdPrefix} old_ua=${JSON.stringify(data.user_agent)} new_ua=${JSON.stringify(currentUa)}`,
+      );
+    }
+    return true;
   } catch {
     return false;
   }

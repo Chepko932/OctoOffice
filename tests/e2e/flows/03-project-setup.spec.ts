@@ -10,12 +10,17 @@ test.describe("Project Setup Flow", () => {
 
   test.beforeEach(async ({ request }) => {
     csrfToken = await establishSession(request);
+    const csrfHeaders = { "x-csrf-token": csrfToken };
     const dept = await (
-      await request.post("/api/departments", { data: { name: `E2E-ProjDept-${Date.now()}` } })
+      await request.post("/api/departments", {
+        headers: csrfHeaders,
+        data: { name: `E2E-ProjDept-${Date.now()}` },
+      })
     ).json();
     deptId = dept.id;
     const agent = await (
       await request.post("/api/agents", {
+        headers: csrfHeaders,
         data: { name: `E2E-ProjAgent-${Date.now()}`, department_id: dept.id, role: "team_leader" },
       })
     ).json();
@@ -24,8 +29,8 @@ test.describe("Project Setup Flow", () => {
 
   test.afterEach(async ({ request }) => {
     if (projectId) await deleteViaApi(request, `/api/projects/${projectId}`, csrfToken);
-    if (agentId) await deleteViaApi(request, `/api/agents/${agentId}`);
-    if (deptId) await deleteViaApi(request, `/api/departments/${deptId}`);
+    if (agentId) await deleteViaApi(request, `/api/agents/${agentId}`, csrfToken);
+    if (deptId) await deleteViaApi(request, `/api/departments/${deptId}`, csrfToken);
   });
 
   test("create project, update, verify via API", async ({ request }) => {

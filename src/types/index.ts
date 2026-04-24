@@ -486,7 +486,14 @@ export type WSEventType =
   | "task_report"
   | "server_update"
   | "autonomous_action"
-  | "connected";
+  | "connected"
+  | "clone_progress"
+  | "cli_auth_warning"
+  | "messages_cleared"
+  | "scheduled_task_updated"
+  | "task_interrupt"
+  | "tasks_changed"
+  | "token_budget_warning";
 
 export interface WSEvent {
   type: WSEventType;

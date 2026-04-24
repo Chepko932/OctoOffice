@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import { logger } from "../../../../observability/logger.ts";
+import { httpError } from "../../http-errors.ts";
 
 const log = logger.child({ module: "core" });
 
@@ -217,7 +218,7 @@ export function registerAgentProcessInspectorRoutes(ctx: RuntimeContext): void {
       res.json({ ok: true, agents: result });
     } catch (err) {
       log.error({ err }, "active-agents error");
-      res.status(500).json({ ok: false, error: "Failed to fetch active agents" });
+      httpError(res, 500, "active_agents_fetch_failed", "Failed to fetch active agents");
     }
   });
 
@@ -347,17 +348,17 @@ export function registerAgentProcessInspectorRoutes(ctx: RuntimeContext): void {
       res.json({ ok: true, processes: result });
     } catch (err) {
       log.error({ err }, "cli-processes error");
-      res.status(500).json({ ok: false, error: "Failed to inspect CLI processes" });
+      httpError(res, 500, "cli_processes_inspect_failed", "Failed to inspect CLI processes");
     }
   });
 
   app.delete("/api/agents/cli-processes/:pid", (req, res) => {
     const pid = Number.parseInt(String(req.params.pid), 10);
     if (!Number.isFinite(pid) || pid <= 0) {
-      return res.status(400).json({ ok: false, error: "invalid_pid" });
+      return httpError(res, 400, "invalid_pid");
     }
     if (pid === process.pid) {
-      return res.status(400).json({ ok: false, error: "cannot_kill_server_process" });
+      return httpError(res, 400, "cannot_kill_server_process");
     }
 
     let trackedTaskId: string | null = null;

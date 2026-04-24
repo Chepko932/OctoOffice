@@ -3,6 +3,7 @@ import type { SQLInputValue } from "node:sqlite";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { AgentRow } from "../../shared/types.ts";
 import { parseBody } from "../../validation.ts";
+import { httpError } from "../../http-errors.ts";
 import { AssignTaskSchema, CreateSubtaskSchema, UpdateSubtaskSchema } from "./schemas.ts";
 
 export type TaskSubtaskRouteDeps = Pick<
@@ -64,11 +65,11 @@ export function registerTaskSubtaskRoutes(deps: TaskSubtaskRouteDeps): void {
   app.post("/api/tasks/:id/subtasks", (req, res) => {
     const taskId = String(req.params.id);
     const task = db.prepare("SELECT id FROM tasks WHERE id = ?").get(taskId);
-    if (!task) return res.status(404).json({ error: "task_not_found" });
+    if (!task) return httpError(res, 404, "task_not_found");
 
     const parsed = parseBody(CreateSubtaskSchema, req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: "title_required", detail: parsed.error });
+      return httpError(res, 400, "title_required", undefined, parsed.error);
     }
     const body = parsed.data;
 

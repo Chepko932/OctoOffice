@@ -8,10 +8,12 @@ interface Toast {
   message: string;
   type: "info" | "success" | "warning" | "error";
   timestamp: number;
+  durationMs: number;
 }
 
 const MAX_TOASTS = 5;
 const TOAST_DURATION_MS = 6_000;
+const TOAST_DURATION_LONG_MS = 20_000;
 
 const TYPE_STYLES: Record<Toast["type"], { bg: string; border: string; icon: string }> = {
   info: { bg: "var(--bg-surface-solid)", border: "var(--accent)", icon: "i" },
@@ -28,9 +30,9 @@ export function NotificationToast({ socketOn }: NotificationToastProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const counterRef = useRef(0);
 
-  const push = useCallback((message: string, type: Toast["type"] = "info") => {
+  const push = useCallback((message: string, type: Toast["type"] = "info", durationMs: number = TOAST_DURATION_MS) => {
     const id = `toast-${++counterRef.current}`;
-    setToasts((prev) => [...prev.slice(-(MAX_TOASTS - 1)), { id, message, type, timestamp: Date.now() }]);
+    setToasts((prev) => [...prev.slice(-(MAX_TOASTS - 1)), { id, message, type, timestamp: Date.now(), durationMs }]);
   }, []);
 
   const dismiss = useCallback((id: string) => {
@@ -42,7 +44,7 @@ export function NotificationToast({ socketOn }: NotificationToastProps) {
     if (toasts.length === 0) return;
     const timer = setInterval(() => {
       const now = Date.now();
-      setToasts((prev) => prev.filter((t) => now - t.timestamp < TOAST_DURATION_MS));
+      setToasts((prev) => prev.filter((t) => now - t.timestamp < t.durationMs));
     }, 1_000);
     return () => clearInterval(timer);
   }, [toasts.length]);
@@ -77,6 +79,24 @@ export function NotificationToast({ socketOn }: NotificationToastProps) {
           const phaseId = title.replace("[pipeline:", "").replace("]", "");
           push(`Phase "${phaseId}" needs approval`, "warning");
         }
+      }),
+    );
+
+    unsubs.push(
+      socketOn("cli_auth_warning", (payload) => {
+        const rec = (payload as Record<string, unknown>) || {};
+        const provider = typeof rec.provider === "string" ? rec.provider : "CLI";
+        const reason = typeof rec.reason === "string" ? rec.reason : "auth_issue";
+        const readable = reason === "token_expired" ? "token expired" : reason.replace(/_/g, " ");
+        push(`${provider}: ${readable}. Re-authenticate in Settings.`, "warning");
+      }),
+    );
+
+    unsubs.push(
+      socketOn("token_budget_warning", (payload) => {
+        const rec = (payload as Record<string, unknown>) || {};
+        const message = typeof rec.message === "string" ? rec.message : "Token budget running low";
+        push(truncate(message, 180), "warning", TOAST_DURATION_LONG_MS);
       }),
     );
 

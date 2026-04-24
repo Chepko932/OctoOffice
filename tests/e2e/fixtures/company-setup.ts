@@ -16,11 +16,13 @@ export const test = base.extend<CompanyFixture>({
   },
 
   // Depend on csrfToken to ensure session is established before API calls
-  department: async ({ request, csrfToken: _csrfToken }, use) => {
+  department: async ({ request, csrfToken }, use) => {
+    const csrfHeaders = { "x-csrf-token": csrfToken };
     const suffix = Date.now();
     const deptId = `e2e-dept-${suffix}`;
     const deptName = `E2E-Dept-${suffix}`;
     const createRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: { id: deptId, name: deptName },
     });
     expect(createRes.ok(), `Failed to create department (status=${createRes.status()})`).toBeTruthy();
@@ -30,12 +32,14 @@ export const test = base.extend<CompanyFixture>({
 
     await use({ id: dept.id, name: deptName });
 
-    await request.delete(`/api/departments/${dept.id}`);
+    await request.delete(`/api/departments/${dept.id}`, { headers: csrfHeaders });
   },
 
-  teamLeader: async ({ request, department }, use) => {
+  teamLeader: async ({ request, csrfToken, department }, use) => {
+    const csrfHeaders = { "x-csrf-token": csrfToken };
     const agentName = `E2E-Leader-${Date.now()}`;
     const createRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: agentName,
         department_id: department.id,
@@ -49,12 +53,14 @@ export const test = base.extend<CompanyFixture>({
 
     await use({ id: agent.id, name: agentName });
 
-    await request.delete(`/api/agents/${agent.id}`);
+    await request.delete(`/api/agents/${agent.id}`, { headers: csrfHeaders });
   },
 
-  seniorAgent: async ({ request, department }, use) => {
+  seniorAgent: async ({ request, csrfToken, department }, use) => {
+    const csrfHeaders = { "x-csrf-token": csrfToken };
     const agentName = `E2E-Senior-${Date.now()}`;
     const createRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: agentName,
         department_id: department.id,
@@ -68,7 +74,7 @@ export const test = base.extend<CompanyFixture>({
 
     await use({ id: agent.id, name: agentName });
 
-    await request.delete(`/api/agents/${agent.id}`);
+    await request.delete(`/api/agents/${agent.id}`, { headers: csrfHeaders });
   },
 
   project: async ({ request, csrfToken }, use) => {

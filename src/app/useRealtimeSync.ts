@@ -437,6 +437,41 @@ export function useRealtimeSync({
           }
         }
       }),
+      on("clone_progress", (payload: unknown) => {
+        const rec = asRecord(payload);
+        if (!rec) return;
+        const status = typeof rec.status === "string" ? rec.status : "";
+        if (status === "error") {
+          const err = typeof rec.error === "string" ? rec.error : "unknown error";
+          console.warn("[github] clone failed:", err);
+        } else if (status === "done") {
+          console.info("[github] clone complete:", rec.clone_id);
+        }
+        // GitHubImportPanel also polls HTTP; no additional state sync needed here.
+      }),
+      on("messages_cleared", () => {
+        // Re-fetch recent messages so all open chat panels drop cleared entries.
+        api
+          .getMessages({ receiver_type: "all", limit: 50 })
+          .then((msgs) => setMessages(msgs))
+          .catch(() => {
+            // On failure, at least clear local state to avoid stale data
+            setMessages([]);
+          });
+      }),
+      on("scheduled_task_updated", () => {
+        // SchedulesView listens for this custom event and re-fetches.
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("octooffice:schedules-changed"));
+        }
+      }),
+      on("task_interrupt", () => {
+        // Inject/cancel actions change task state indirectly; refresh tasks.
+        scheduleLiveSync(120);
+      }),
+      on("tasks_changed", () => {
+        scheduleLiveSync(80);
+      }),
       on("autonomous_action", (payload: unknown) => {
         if (setAutonomousActions) {
           const raw = asRecord(payload);

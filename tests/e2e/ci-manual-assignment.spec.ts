@@ -158,8 +158,10 @@ test.describe("CI manual assignment coverage", () => {
     const leaderProjectPath = path.resolve("test-results", "ci-e2e", seed, "leader");
 
     const csrfToken = await establishApiSession(request);
+    const csrfHeaders = { "x-csrf-token": csrfToken };
 
     const createDeptRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
       data: {
         id: deptId,
         name: `CI Department ${seed}`,
@@ -173,6 +175,7 @@ test.describe("CI manual assignment coverage", () => {
     expect(createDept.department.id).toBe(deptId);
 
     const createLeaderRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: leaderName,
         name_ko: `팀장-${seed}`,
@@ -189,6 +192,7 @@ test.describe("CI manual assignment coverage", () => {
     const leaderId = createLeader.agent.id;
 
     const createMemberRes = await request.post("/api/agents", {
+      headers: csrfHeaders,
       data: {
         name: memberName,
         name_ko: `팀원-${seed}`,
@@ -230,6 +234,7 @@ test.describe("CI manual assignment coverage", () => {
 
     const subordinateTaskTitle = `ci-sub-${seed} @${deptId} 작업`;
     const subordinateDirectiveRes = await request.post("/api/directives", {
+      headers: csrfHeaders,
       data: {
         content: subordinateTaskTitle,
         skipPlannedMeeting: true,
@@ -271,6 +276,7 @@ test.describe("CI manual assignment coverage", () => {
 
     const leaderTaskTitle = `ci-leader-${seed} @${deptId} 작업`;
     const leaderDirectiveRes = await request.post("/api/directives", {
+      headers: csrfHeaders,
       data: {
         content: leaderTaskTitle,
         skipPlannedMeeting: true,

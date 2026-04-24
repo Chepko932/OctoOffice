@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { WebSocket } from "ws";
 import { establishSession, sleep } from "../fixtures/test-helpers";
+import { wsUrl, wsOrigin } from "../helpers/api-client";
 
 type WsEnvelope = {
   type: string;
@@ -40,12 +41,10 @@ async function establishApiSession(request: APIRequestContext): Promise<{ cookie
 
 /** Connect a raw WebSocket using the session cookie. */
 async function connectWs(cookieHeader: string): Promise<WebSocket> {
-  const baseUrl = new URL(process.env.PW_BASE_URL ?? "http://127.0.0.1:8810");
-  const wsProtocol = baseUrl.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(`${wsProtocol}//${baseUrl.host}/ws`, {
+  const ws = new WebSocket(wsUrl("/ws"), {
     headers: {
       Cookie: cookieHeader,
-      Origin: `${baseUrl.protocol}//${baseUrl.host}`,
+      Origin: wsOrigin(),
     },
   });
 
@@ -181,7 +180,7 @@ test.describe("Real-time WebSocket Updates", () => {
   });
 
   test("WebSocket receives new_message on chat message", async ({ request }) => {
-    const { cookie } = await establishApiSession(request);
+    const { cookie, csrfToken } = await establishApiSession(request);
     const ws = await connectWs(cookie);
 
     const receivedTypes = new Set<string>();
@@ -197,6 +196,7 @@ test.describe("Real-time WebSocket Updates", () => {
 
     // Send a chat message via API
     const msgRes = await request.post("/api/messages", {
+      headers: { "x-csrf-token": csrfToken },
       data: {
         sender_type: "ceo",
         receiver_type: "all",
