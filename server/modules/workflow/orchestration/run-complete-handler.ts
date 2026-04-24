@@ -92,23 +92,6 @@ export interface RunCompleteDeps {
     },
     logMessage: string,
   ) => void;
-  isReportDesignCheckpointTask: (task: { description?: string | null }) => boolean;
-  extractReportDesignParentTaskId: (task: {
-    description?: string | null;
-    source_task_id?: string | null;
-  }) => string | null;
-  resumeReportAfterDesignCheckpoint: (parentTaskId: string, checkpointTaskId: string) => void;
-  isPresentationReportTask: (task: { title: string; description: string | null }) => boolean;
-  readReportFlowValue: (description: string | null, key: string) => string | null;
-  startReportDesignCheckpoint: (task: {
-    id: string;
-    title: string;
-    description: string | null;
-    project_id: string | null;
-    project_path: string | null;
-    assigned_agent_id: string | null;
-  }) => boolean;
-  upsertReportFlowValue: (description: string | null, key: string, value: string) => string;
   isReportRequestTask: (task: { task_type?: string | null; description?: string | null }) => boolean;
   notifyTaskStatus: (taskId: string, title: string, status: string, lang: string) => void;
   prettyStreamJson: (raw: string) => string;

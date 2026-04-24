@@ -26,13 +26,6 @@ type Deps = Pick<
   | "finishReview"
   | "reconcileDelegatedSubtasksAfterRun"
   | "completeTaskWithoutReview"
-  | "isReportDesignCheckpointTask"
-  | "extractReportDesignParentTaskId"
-  | "resumeReportAfterDesignCheckpoint"
-  | "isPresentationReportTask"
-  | "readReportFlowValue"
-  | "startReportDesignCheckpoint"
-  | "upsertReportFlowValue"
   | "isReportRequestTask"
   | "notifyTaskStatus"
   | "prettyStreamJson"
@@ -80,13 +73,6 @@ export function handleSuccessPath(
     finishReview,
     reconcileDelegatedSubtasksAfterRun,
     completeTaskWithoutReview,
-    isReportDesignCheckpointTask,
-    extractReportDesignParentTaskId,
-    resumeReportAfterDesignCheckpoint,
-    isPresentationReportTask,
-    readReportFlowValue,
-    startReportDesignCheckpoint,
-    upsertReportFlowValue,
     isReportRequestTask,
     notifyTaskStatus,
     prettyStreamJson,
@@ -96,61 +82,6 @@ export function handleSuccessPath(
   } = deps;
 
   const t = nowMs();
-
-  // Report design checkpoint
-  if (isReportDesignCheckpointTask(task)) {
-    const parentTaskId = extractReportDesignParentTaskId(task);
-    completeTaskWithoutReview(
-      {
-        id: taskId,
-        title: task.title,
-        description: task.description,
-        department_id: task.department_id,
-        source_task_id: task.source_task_id,
-        assigned_agent_id: task.assigned_agent_id,
-      },
-      "Status → done (report design checkpoint completed; review meeting skipped)",
-    );
-    if (parentTaskId) {
-      resumeReportAfterDesignCheckpoint(parentTaskId, taskId);
-    }
-    return;
-  }
-
-  // Presentation report task
-  if (isPresentationReportTask(task)) {
-    const designReview = (readReportFlowValue(task.description, "design_review") ?? "pending").toLowerCase();
-    if (designReview !== "done") {
-      const started = startReportDesignCheckpoint({
-        id: taskId,
-        title: task.title,
-        description: task.description,
-        project_id: task.project_id,
-        project_path: task.project_path,
-        assigned_agent_id: task.assigned_agent_id,
-      });
-      if (started) return;
-      const fallbackDesc = upsertReportFlowValue(
-        upsertReportFlowValue(task.description, "design_review", "skipped"),
-        "final_regen",
-        "ready",
-      );
-      db.prepare("UPDATE tasks SET description = ?, updated_at = ? WHERE id = ?").run(fallbackDesc, nowMs(), taskId);
-    }
-
-    completeTaskWithoutReview(
-      {
-        id: taskId,
-        title: task.title,
-        description: task.description,
-        department_id: task.department_id,
-        source_task_id: task.source_task_id,
-        assigned_agent_id: task.assigned_agent_id,
-      },
-      "Status → done (report workflow: final PPT regenerated; second design confirmation skipped)",
-    );
-    return;
-  }
 
   // Report request task
   if (isReportRequestTask(task)) {

@@ -1,5 +1,4 @@
 export const REPORT_FLOW_PREFIX = "[REPORT FLOW]";
-export const REPORT_DESIGN_TASK_PREFIX = "[REPORT DESIGN TASK]";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -25,39 +24,8 @@ export function isReportRequestTask(
 ): boolean {
   if (!task) return false;
   const taskType = String(task.task_type ?? "");
-  if (taskType !== "presentation" && taskType !== "documentation") return false;
+  if (taskType !== "documentation") return false;
   return /\[REPORT REQUEST\]/i.test(String(task.description ?? ""));
-}
-
-export function isPresentationReportTask(
-  task: { task_type?: string | null; description?: string | null } | null | undefined,
-): boolean {
-  if (!isReportRequestTask(task)) return false;
-  return String(task?.task_type ?? "") === "presentation";
-}
-
-export function isReportDesignCheckpointTask(task: { description?: string | null } | null | undefined): boolean {
-  const re = new RegExp(escapeRegExp(REPORT_DESIGN_TASK_PREFIX), "i");
-  return re.test(String(task?.description ?? ""));
-}
-
-export function extractReportDesignParentTaskId(
-  task:
-    | {
-        description?: string | null;
-        source_task_id?: string | null;
-      }
-    | null
-    | undefined,
-): string | null {
-  if (!task) return null;
-  const desc = String(task.description ?? "");
-  const marker = desc.match(
-    new RegExp(`${escapeRegExp(REPORT_DESIGN_TASK_PREFIX)}\\s*parent_task_id=([A-Za-z0-9-]{8,})`, "i"),
-  );
-  if (marker?.[1]) return marker[1];
-  const fallback = String(task.source_task_id ?? "").trim();
-  return fallback || null;
 }
 
 export function extractReportPathByLabel(description: string | null | undefined, label: string): string | null {

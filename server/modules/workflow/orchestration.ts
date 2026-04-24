@@ -12,17 +12,7 @@ import { createReviewFinalizeTools } from "./orchestration/review-finalize-tools
 import { createRunCompleteHandler } from "./orchestration/run-complete-handler.ts";
 import { createReportWorkflowTools } from "./orchestration/report-workflow-tools.ts";
 import { createSessionReviewTools } from "./orchestration/session-review-tools.ts";
-import {
-  extractReportDesignParentTaskId,
-  extractReportPathByLabel,
-  isPresentationReportTask,
-  isReportDesignCheckpointTask,
-  isReportRequestTask,
-  REPORT_DESIGN_TASK_PREFIX,
-  REPORT_FLOW_PREFIX,
-  readReportFlowValue,
-  upsertReportFlowValue,
-} from "./orchestration/report-flow-helpers.ts";
+import { isReportRequestTask } from "./orchestration/report-flow-helpers.ts";
 import { logger } from "../../observability/logger.ts";
 import { SESSION_AUTH_TOKEN } from "../../config/runtime.ts";
 
@@ -242,21 +232,6 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     reportWorkflowTools.completeTaskWithoutReview(task, note);
   }
 
-  function startReportDesignCheckpoint(task: {
-    id: string;
-    title: string;
-    description: string | null;
-    project_id?: string | null;
-    project_path: string | null;
-    assigned_agent_id: string | null;
-  }): boolean {
-    return reportWorkflowTools.startReportDesignCheckpoint(task);
-  }
-
-  function resumeReportAfterDesignCheckpoint(parentTaskId: string, triggerTaskId: string): void {
-    reportWorkflowTools.resumeReportAfterDesignCheckpoint(parentTaskId, triggerTaskId);
-  }
-
   function startProgressTimer(taskId: string, taskTitle: string, departmentId: string | null): void {
     progressNotifyTools.startProgressTimer(taskId, taskTitle, departmentId);
   }
@@ -420,16 +395,6 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     crossDeptNextCallbacks,
     recoverCrossDeptQueueAfterMissingCallback,
     subtaskDelegationCallbacks,
-    randomUUID,
-    REPORT_DESIGN_TASK_PREFIX,
-    REPORT_FLOW_PREFIX,
-    extractReportPathByLabel,
-    upsertReportFlowValue,
-    readReportFlowValue,
-    recordTaskCreationAudit,
-    startTaskExecutionForAgent,
-    getDeptName,
-    randomDelay,
     notifyCeo,
   });
 
@@ -482,13 +447,6 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     finishReview,
     reconcileDelegatedSubtasksAfterRun,
     completeTaskWithoutReview,
-    isReportDesignCheckpointTask,
-    extractReportDesignParentTaskId,
-    resumeReportAfterDesignCheckpoint,
-    isPresentationReportTask,
-    readReportFlowValue,
-    startReportDesignCheckpoint,
-    upsertReportFlowValue,
     isReportRequestTask,
     notifyTaskStatus,
     prettyStreamJson,
