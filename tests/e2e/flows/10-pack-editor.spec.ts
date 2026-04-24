@@ -11,7 +11,7 @@ test.describe("Pack Editor Flow", () => {
   });
 
   test("visualizer mode renders DAG for built-in pack", async ({ page }) => {
-    await navigateTo(page, "tasks");
+    await navigateTo(page, "workflows");
     const graphBtn = page.getByRole("button", { name: /graph|dag|flow/i }).first();
     await graphBtn.click();
     const reactFlowCanvas = page.locator(".react-flow, [class*=react-flow], [class*=ReactFlow]").first();
@@ -22,7 +22,7 @@ test.describe("Pack Editor Flow", () => {
   });
 
   test("switch between editor modes", async ({ page }) => {
-    await navigateTo(page, "tasks");
+    await navigateTo(page, "workflows");
     const graphBtn = page.getByRole("button", { name: /graph|dag|flow/i }).first();
     await graphBtn.click();
     await expect(page.locator(".react-flow, [class*=react-flow], [class*=ReactFlow]").first()).toBeVisible({
@@ -41,7 +41,7 @@ test.describe("Pack Editor Flow", () => {
   });
 
   test("builder mode: create new pack", async ({ page, request }) => {
-    await navigateTo(page, "tasks");
+    await navigateTo(page, "workflows");
     const graphBtn = page.getByRole("button", { name: /graph|dag|flow/i }).first();
     await graphBtn.click();
     await expect(page.locator(".react-flow, [class*=react-flow], [class*=ReactFlow]").first()).toBeVisible({
@@ -86,7 +86,7 @@ test.describe("Pack Editor Flow", () => {
   test("editor mode: select node and view properties", async ({ page }) => {
     test.fixme(true, "PropertyPanel CSS class locators need data-testid attributes for reliable detection");
 
-    await navigateTo(page, "tasks");
+    await navigateTo(page, "workflows");
     const graphBtn = page.getByRole("button", { name: /graph|dag|flow/i }).first();
     await graphBtn.click();
     await expect(page.locator(".react-flow, [class*=react-flow], [class*=ReactFlow]").first()).toBeVisible({
