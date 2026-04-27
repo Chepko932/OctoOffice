@@ -2,10 +2,25 @@ import { test, expect } from "@playwright/test";
 import { navigateTo, establishSession } from "../fixtures/test-helpers";
 
 test.describe("Office View Flow", () => {
+  let savedCsrfToken: string | null = null;
+
   test.beforeEach(async ({ page, request }) => {
-    await establishSession(request);
+    savedCsrfToken = await establishSession(request);
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
+  });
+
+  test.afterEach(async ({ request }) => {
+    // Reset officeWorkflowPack to default after each test — the pack selector test
+    // writes a non-default value to settings which would corrupt department lookups
+    // in all subsequent tests (departments go to office_pack_departments, not departments).
+    if (savedCsrfToken) {
+      await request.put("/api/settings", {
+        data: { officeWorkflowPack: "development" },
+        headers: { "x-csrf-token": savedCsrfToken },
+      });
+    }
+    savedCsrfToken = null;
   });
 
   test("office canvas renders and is interactive", async ({ page }) => {
