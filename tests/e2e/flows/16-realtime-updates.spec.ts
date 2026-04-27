@@ -286,22 +286,6 @@ test.describe("Real-time WebSocket Updates", () => {
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
 
-    // Wait for the app's WebSocket connection to be established.
-    // The app stores its WS instance on window — poll until readyState is OPEN (1).
-    await page
-      .waitForFunction(
-        () => {
-          const ws = (window as unknown as { __octoWs?: WebSocket }).__octoWs;
-          return ws ? ws.readyState === WebSocket.OPEN : document.querySelector("[data-ws-connected]") !== null;
-        },
-        { timeout: 10_000 },
-      )
-      .catch(() => {
-        // Fallback: if the app doesn't expose WS state in a detectable way,
-        // allow the test to proceed after the timeout — the subsequent assertions
-        // will catch actual failures.
-      });
-
     // Create a task via API (not via UI) to trigger a WS push
     const taskTitle = `E2E Live Update ${Date.now()}`;
 
