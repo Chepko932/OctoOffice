@@ -41,7 +41,7 @@ test.describe("Roster / Agent Management Flow", () => {
     const deptName = `E2E-RosterDept-${Date.now()}`;
     const deptRes = await request.post("/api/departments", {
       headers: csrfHeaders,
-      data: { name: deptName, icon: "T", color: "#10B981" },
+      data: { id: `e2e-rdept-${Date.now()}`, name: deptName, icon: "T", color: "#10B981" },
     });
     expect(deptRes.ok(), `Failed to create department (status=${deptRes.status()})`).toBeTruthy();
     const deptBody = await deptRes.json();
@@ -165,10 +165,14 @@ test.describe("Roster / Agent Management Flow", () => {
     const csrfHeaders = { "x-csrf-token": csrfToken };
 
     // Create two departments
-    const deptAName = `E2E-DeptA-${Date.now()}`;
-    const deptBName = `E2E-DeptB-${Date.now()}`;
+    const ts = Date.now();
+    const deptAName = `E2E-DeptA-${ts}`;
+    const deptBName = `E2E-DeptB-${ts}`;
 
-    const deptARes = await request.post("/api/departments", { headers: csrfHeaders, data: { name: deptAName } });
+    const deptARes = await request.post("/api/departments", {
+      headers: csrfHeaders,
+      data: { id: `e2e-deptA-${ts}`, name: deptAName },
+    });
     expect(deptARes.ok()).toBeTruthy();
     const deptABody = await deptARes.json();
     const deptA = deptABody.department ?? deptABody;
@@ -178,7 +182,10 @@ test.describe("Roster / Agent Management Flow", () => {
     const allDepts = await deptListRes.json();
     const deptAObj = (allDepts.departments ?? allDepts).find((d: { name: string }) => d.name === deptAName);
 
-    const deptBRes = await request.post("/api/departments", { headers: csrfHeaders, data: { name: deptBName } });
+    const deptBRes = await request.post("/api/departments", {
+      headers: csrfHeaders,
+      data: { id: `e2e-deptB-${ts}`, name: deptBName },
+    });
     expect(deptBRes.ok()).toBeTruthy();
     const deptBFullBody = await deptBRes.json();
     const deptBObj = deptBFullBody.department ?? deptBFullBody;
@@ -281,7 +288,7 @@ test.describe("Roster / Agent Management Flow", () => {
     const deptName = `E2E-IntegrityDept-${Date.now()}`;
     const deptRes = await request.post("/api/departments", {
       headers: csrfHeaders,
-      data: { name: deptName, icon: "I", color: "#3B82F6" },
+      data: { id: `e2e-intdept-${Date.now()}`, name: deptName, icon: "I", color: "#3B82F6" },
     });
     expect(deptRes.ok()).toBeTruthy();
     const deptBody = await deptRes.json();

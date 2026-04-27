@@ -46,9 +46,13 @@ export const test = base.extend<CompanyFixture>({
         role: "team_leader",
       },
     });
-    expect(createRes.ok(), `Failed to create team leader (status=${createRes.status()})`).toBeTruthy();
-    const body = await createRes.json();
-    const agent = body.agent ?? body;
+    const createBodyText = await createRes.text();
+    expect(
+      createRes.ok(),
+      `Failed to create team leader (status=${createRes.status()}, body=${createBodyText})`,
+    ).toBeTruthy();
+    const body = JSON.parse(createBodyText) as Record<string, unknown>;
+    const agent = (body.agent ?? body) as { id: string };
     expect(agent.id).toBeTruthy();
 
     await use({ id: agent.id, name: agentName });
@@ -67,9 +71,13 @@ export const test = base.extend<CompanyFixture>({
         role: "senior",
       },
     });
-    expect(createRes.ok(), `Failed to create senior agent (status=${createRes.status()})`).toBeTruthy();
-    const body = await createRes.json();
-    const agent = body.agent ?? body;
+    const createBodyText = await createRes.text();
+    expect(
+      createRes.ok(),
+      `Failed to create senior agent (status=${createRes.status()}, body=${createBodyText})`,
+    ).toBeTruthy();
+    const body = JSON.parse(createBodyText) as Record<string, unknown>;
+    const agent = (body.agent ?? body) as { id: string };
     expect(agent.id).toBeTruthy();
 
     await use({ id: agent.id, name: agentName });
