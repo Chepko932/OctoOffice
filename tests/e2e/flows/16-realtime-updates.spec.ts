@@ -277,7 +277,10 @@ test.describe("Real-time WebSocket Updates", () => {
   });
 
   test("UI receives WebSocket updates without page refresh", async ({ page, request }) => {
-    await establishSession(request);
+    // Save the CSRF token now — after page.goto() the request context may become
+    // invalid (browser closed / context destroyed), so we cannot call request.get
+    // again later to fetch a fresh token.
+    const csrfToken = await establishSession(request);
 
     // Navigate to the app
     await page.goto("/");
@@ -301,11 +304,9 @@ test.describe("Real-time WebSocket Updates", () => {
 
     // Create a task via API (not via UI) to trigger a WS push
     const taskTitle = `E2E Live Update ${Date.now()}`;
-    const sessionRes = await request.get("/api/auth/session");
-    const sessionBody = await sessionRes.json();
 
     const createRes = await request.post("/api/tasks", {
-      headers: { "x-csrf-token": sessionBody.csrf_token },
+      headers: { "x-csrf-token": csrfToken },
       data: {
         title: taskTitle,
         description: "Test real-time UI update",
@@ -326,7 +327,7 @@ test.describe("Real-time WebSocket Updates", () => {
 
     // Cleanup
     await request.delete(`/api/tasks/${taskId}`, {
-      headers: { "x-csrf-token": sessionBody.csrf_token },
+      headers: { "x-csrf-token": csrfToken },
     });
   });
 });

@@ -267,17 +267,22 @@ export function registerPhaseApprovalRoutes(deps: PhaseApprovalRouteDeps): void 
       try {
         const registryPack = packRegistryInst.get(task.workflow_pack_key);
         if (registryPack) {
-          // BFS from phaseId through adjacency map to collect all downstream phases
+          // BFS from phaseId through adjacency map to collect all downstream phases.
+          // Only use graph-based reset when the phase actually exists in the DAG —
+          // ad-hoc subtask phases not declared in the pack would otherwise prevent
+          // the fallback creation-order reset from running.
           const adjacency = registryPack.graph.adjacency;
-          const queue = [basePhaseId];
-          downstreamPhaseIds.add(basePhaseId);
-          while (queue.length > 0) {
-            const current = queue.shift()!;
-            const children = adjacency.get(current) ?? [];
-            for (const child of children) {
-              if (!downstreamPhaseIds.has(child)) {
-                downstreamPhaseIds.add(child);
-                queue.push(child);
+          if (adjacency.has(basePhaseId)) {
+            const queue = [basePhaseId];
+            downstreamPhaseIds.add(basePhaseId);
+            while (queue.length > 0) {
+              const current = queue.shift()!;
+              const children = adjacency.get(current) ?? [];
+              for (const child of children) {
+                if (!downstreamPhaseIds.has(child)) {
+                  downstreamPhaseIds.add(child);
+                  queue.push(child);
+                }
               }
             }
           }
