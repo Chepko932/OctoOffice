@@ -44,7 +44,15 @@ export async function establishSession(request: APIRequestContext): Promise<stri
     const res = await request.get("/api/auth/session");
     if (res.ok()) {
       const body = await res.json();
-      return body.csrf_token as string;
+      const csrfToken = body.csrf_token as string;
+      // On fresh databases the SetupWizard (position:fixed; inset:0) overlays the
+      // entire UI and intercepts all pointer events, causing every nav click to time out.
+      // Mark onboarding complete so the wizard is never rendered during E2E runs.
+      await request.put("/api/settings", {
+        data: { onboarding_completed: true },
+        headers: { "x-csrf-token": csrfToken },
+      });
+      return csrfToken;
     }
     if ([502, 503, 404].includes(res.status())) {
       await sleep(500);
