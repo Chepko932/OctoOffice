@@ -26,8 +26,10 @@ test.describe("Workflow Execution Flow", () => {
     // Verify the development pack is available in the registry
     const registryRes = await request.get("/api/ops/workflow-packs/registry");
     expect(registryRes.ok()).toBeTruthy();
-    const registry = await registryRes.json();
-    const packKeys = Object.keys(registry);
+    const registryBody = await registryRes.json();
+    // Registry returns { packs: Array<{key, ...}> }
+    const registryPacks: Array<{ key: string }> = registryBody.packs ?? [];
+    const packKeys = registryPacks.map((p) => p.key);
     expect(packKeys.length).toBeGreaterThan(0);
 
     // Use "development" pack — it ships built-in
