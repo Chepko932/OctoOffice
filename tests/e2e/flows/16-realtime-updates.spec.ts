@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { WebSocket } from "ws";
-import { establishSession, sleep } from "../fixtures/test-helpers";
+import { navigateTo, establishSession, sleep } from "../fixtures/test-helpers";
 import { wsUrl, wsOrigin } from "../helpers/api-client";
 
 type WsEnvelope = {
@@ -316,10 +316,8 @@ test.describe("Real-time WebSocket Updates", () => {
     const createBody = await createRes.json();
     const taskId = createBody.id;
 
-    // The UI should reflect the new task without a page refresh
     // Navigate to tasks view to verify the task shows up
-    const tasksBtn = page.getByRole("button", { name: /^TASKS$/ });
-    await tasksBtn.click();
+    await navigateTo(page, "tasks");
     await expect(page.locator("main").first()).toBeVisible({ timeout: 5000 });
 
     // The task title should appear on the board

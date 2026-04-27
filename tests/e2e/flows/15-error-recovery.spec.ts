@@ -152,7 +152,10 @@ test.describe("Error Recovery Flow", () => {
   }) => {
     savedCsrfToken = csrfToken;
 
-    // Create a task with a workflow pack
+    // Create a task WITHOUT a workflow pack so the fallback creation-order reset runs.
+    // If a pack key is present, the graph-based reset only resets phases known to the
+    // pack DAG — ad-hoc phase IDs like phase_a/b/c would not appear in the adjacency
+    // map, so downstream phases would not be reset.
     const createRes = await request.post("/api/tasks", {
       headers: { "x-csrf-token": csrfToken },
       data: {
@@ -162,7 +165,6 @@ test.describe("Error Recovery Flow", () => {
         department_id: department.id,
         assigned_agent_id: teamLeader.id,
         status: "review",
-        workflow_pack: "development",
       },
     });
     expect(createRes.ok()).toBeTruthy();
