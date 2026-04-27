@@ -171,9 +171,10 @@ test.describe("Roster / Agent Management Flow", () => {
 
     const deptARes = await request.post("/api/departments", {
       headers: csrfHeaders,
-      data: { id: `e2e-deptA-${ts}`, name: deptAName },
+      // id must match /^[a-z0-9][a-z0-9_-]*$/ — no uppercase
+      data: { id: `e2e-depta-${ts}`, name: deptAName },
     });
-    expect(deptARes.ok()).toBeTruthy();
+    expect(deptARes.ok(), `Failed to create deptA (status=${deptARes.status()})`).toBeTruthy();
     const deptABody = await deptARes.json();
     const deptA = deptABody.department ?? deptABody;
     createdDeptIds.push(deptA.id);
@@ -184,9 +185,9 @@ test.describe("Roster / Agent Management Flow", () => {
 
     const deptBRes = await request.post("/api/departments", {
       headers: csrfHeaders,
-      data: { id: `e2e-deptB-${ts}`, name: deptBName },
+      data: { id: `e2e-deptb-${ts}`, name: deptBName },
     });
-    expect(deptBRes.ok()).toBeTruthy();
+    expect(deptBRes.ok(), `Failed to create deptB (status=${deptBRes.status()})`).toBeTruthy();
     const deptBFullBody = await deptBRes.json();
     const deptBObj = deptBFullBody.department ?? deptBFullBody;
     createdDeptIds.push(deptBObj.id);
