@@ -181,8 +181,9 @@
   <text x="80" y="448" class="layer-label">PACKS &#8212; YAML DAG</text>
   <text x="80" y="466" class="small">phases &#183; inputs/outputs &#183; guidance &#183; UI</text>
 
-  <!-- Mini DAG visualization inside pack card -->
+  <!-- Mini DAG visualization inside pack card (Development pack · example) -->
   <g transform="translate(80,478)">
+    <text x="145" y="-4" class="tiny" text-anchor="middle">Development pack &#183; example DAG</text>
     <circle cx="10" cy="30" r="8" class="dot-soft"/>
     <text x="10" y="54" class="tiny" text-anchor="middle">plan</text>
 
@@ -231,6 +232,7 @@
     <rect x="654" y="512" width="100" height="26" rx="6" class="chip"/>
     <text x="704" y="529" class="small" text-anchor="middle">TTS &#183; custom</text>
   </g>
+  <text x="600" y="548" class="tiny" text-anchor="middle">text2img / img2video are capabilities of the ComfyUI connector</text>
 
   <!-- ADAPTERS -->
   <rect x="796" y="428" width="340" height="124" rx="8" class="card"/>

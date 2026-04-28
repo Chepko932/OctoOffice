@@ -46,10 +46,9 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  App["src/app/AppMainLayout.tsx"] --> Header["RetroHeader.tsx"]
-  App --> Sidebar["RetroSidebar.tsx"]
+  App["src/app/AppMainLayout.tsx"] --> Nav["OctoOfficeTopBar.tsx"]
+  App --> MC["MissionControl.tsx (3-col: AgentSidebar + Office+Kanban + Chat)"]
   App --> Office["RetroOfficeView.tsx (Pixi.js)"]
-  App --> Dashboard["Dashboard.tsx"]
   App --> TaskBoard["taskboard/TaskBoard.tsx"]
   App --> Settings["settings/SettingsPanel.tsx"]
   App --> Chat["ChatPanel.tsx"]
