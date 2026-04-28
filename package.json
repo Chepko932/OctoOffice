@@ -1,6 +1,6 @@
 {
   "name": "octooffice",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Local-first orchestrator that turns CLI coding agents into a simulated virtual software company with departments, workflows, and a pixel-art office.",
   "license": "Apache-2.0",
   "author": "Joshua Dormann <joshua.dormann@googlemail.com>",

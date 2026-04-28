@@ -5,7 +5,7 @@ All notable changes to OctoOffice will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.5.1] - 2026-04-28
 
 ### Changed
 
@@ -80,5 +80,6 @@ navigation, live activity panel, and safer autonomous scheduling. See the
 
 - Design mockup images and legacy pre-rebrand branding assets.
 
-[Unreleased]: https://github.com/Chepko932/OctoOffice/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/Chepko932/OctoOffice/compare/v2.5.1...HEAD
+[2.5.1]: https://github.com/Chepko932/OctoOffice/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/Chepko932/OctoOffice/releases/tag/v2.5.0
