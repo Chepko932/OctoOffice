@@ -16,8 +16,6 @@ Thanks for contributing.
 - **Maintainer hotfix / release polish:** direct PRs to `main` are allowed at maintainer discretion (e.g. docs fixes, release-readiness polish, production incidents). After any direct-to-`main` merge, back-merge `main -> dev` to keep branches in sync.
 - **When in doubt, target `dev`.** A maintainer will retarget if `main` is more appropriate.
 
-> Note: The recent commit history on `main` shows some direct merges; these are maintainer-initiated hotfix/release polish PRs, not a change to the general model. Contributor PRs still default to `dev`.
-
 ## Review and Merge Rules
 
 - Use PR-only merges for both `main` and `dev` (no direct pushes)

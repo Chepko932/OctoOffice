@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.5.1] - 2026-04-28
 
+See the [detailed release notes](docs/releases/v2.5.1.md) for the complete write-up.
+
+### Added
+
+- Mobile agent picker in the Chat Panel — switch the active agent without leaving
+  the conversation view.
+
+### Security
+
+- Dependency security patches via pnpm overrides: `@xmldom/xmldom >=0.8.13`,
+  `hono >=4.12.14`, `@hono/node-server >=1.19.13`, `postcss >=8.5.10`.
+- Auth hardening, data validation, WebSocket safety, and API shape consistency
+  (deep audit follow-up).
+
 ### Changed
 
 - Release polish: community health files (`CODE_OF_CONDUCT.md`, `CHANGELOG.md`),
@@ -25,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `pnpm build` regression from the dormant-code cleanup (unused binding in
   `server/modules/workflow/orchestration.ts`).
+- Auth noise, New Pack dialog race condition, `branches` endpoint, and CSRF
+  token race on realtime-updates session restore.
+- E2E test suite: pack-selector contamination, department ID casing, settings
+  language selector, SetupWizard overlay, and WebSocket UI test flakiness.
+- Mobile UI polish: header, bottom sheet, tab bar typography, Projects view,
+  Mission Control tabs, and Terminal panel header.
 
 ## [2.5.0] - 2026-04-21
 
