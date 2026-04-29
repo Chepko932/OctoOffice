@@ -84,7 +84,7 @@ departments, execute multi-phase workflows, and deliver results — all from a s
 
 ## How It Works
 
-<img src="docs/how-it-works.svg" alt="OctoOffice Architecture — from user input through CEO orchestration, departments, agent execution, and workflow pack phases" width="90%" />
+<img src="docs/how-it-works.svg" alt="OctoOffice flow — five steps from directive to review" width="80%" />
 
 <br><br>
 
