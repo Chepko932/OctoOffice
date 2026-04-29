@@ -1,289 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none" role="img" aria-label="OctoOffice architecture diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" fill="none" role="img" aria-label="OctoOffice flow: directive to review">
   <style>
     :root {
       --fg: #0f172a;
-      --fg2: #475569;
       --muted: #64748b;
       --accent: #10B981;
-      --accent-soft: #d1fae5;
-      --accent-line: #10B981;
       --line: #cbd5e1;
       --card: #ffffff;
       --card-b: #e2e8f0;
-      --panel: #f8fafc;
-      --panel-b: #e2e8f0;
       --chip: #f1f5f9;
-      --chip-b: #e2e8f0;
-      --title: #0f172a;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --fg: #e2e8f0;
-        --fg2: #94a3b8;
         --muted: #94a3b8;
         --accent: #34D399;
-        --accent-soft: #064e3b;
-        --accent-line: #34D399;
         --line: #334155;
         --card: #111827;
         --card-b: #1f2937;
-        --panel: #0f172a;
-        --panel-b: #1e293b;
         --chip: #1e293b;
-        --chip-b: #334155;
-        --title: #f1f5f9;
       }
     }
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .title { font-size: 20px; font-weight: 700; fill: var(--title); letter-spacing: 0.2px; }
-    .subtitle { font-size: 12px; fill: var(--muted); }
-    .step-num { font-size: 10px; font-weight: 700; fill: var(--accent); letter-spacing: 1.5px; }
-    .h1 { font-size: 14px; font-weight: 700; fill: var(--fg); }
-    .h2 { font-size: 12px; font-weight: 600; fill: var(--fg); }
-    .body { font-size: 11px; fill: var(--fg2); }
-    .small { font-size: 10px; fill: var(--fg2); }
-    .tiny { font-size: 9px; fill: var(--muted); }
-    .chip-label { font-size: 10px; font-weight: 600; fill: var(--fg); }
-    .card { fill: var(--card); stroke: var(--card-b); stroke-width: 1; }
-    .panel { fill: var(--panel); stroke: var(--panel-b); stroke-width: 1; }
-    .chip { fill: var(--chip); stroke: var(--chip-b); stroke-width: 1; }
-    .accent-card { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
-    .arrow { stroke: var(--accent-line); stroke-width: 1.8; fill: none; marker-end: url(#ah); }
-    .arrow-dim { stroke: var(--line); stroke-width: 1.4; fill: none; marker-end: url(#ah-dim); }
-    .arrow-loop { stroke: var(--accent-line); stroke-width: 1.4; fill: none; stroke-dasharray: 5,4; marker-end: url(#ah); }
-    .divider { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3,3; }
-    .dot { fill: var(--accent); }
-    .dot-soft { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
-    .layer-label { font-size: 10px; font-weight: 700; fill: var(--accent); letter-spacing: 1px; }
+    .title { font-size: 14px; font-weight: 700; fill: var(--fg); }
+    .sub { font-size: 11px; fill: var(--muted); }
+    .num { font-size: 10px; font-weight: 700; fill: var(--accent); letter-spacing: 1.2px; }
+    .card { fill: var(--card); stroke: var(--card-b); stroke-width: 1.2; }
+    .accent { fill: var(--card); stroke: var(--accent); stroke-width: 1.6; }
+    .arrow { stroke: var(--accent); stroke-width: 1.8; fill: none; marker-end: url(#ah); }
   </style>
   <defs>
     <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="var(--accent-line)"/>
-    </marker>
-    <marker id="ah-dim" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="var(--line)"/>
+      <path d="M0,0 L10,4 L0,8 Z" fill="var(--accent)"/>
     </marker>
   </defs>
 
+  <!-- 5 evenly-spaced cards -->
+  <!-- Card 1: Directive -->
+  <rect x="20" y="60" width="160" height="100" rx="10" class="card"/>
+  <text x="100" y="82" class="num" text-anchor="middle">1 — DIRECTIVE</text>
+  <text x="100" y="108" class="title" text-anchor="middle">You</text>
+  <text x="100" y="130" class="sub" text-anchor="middle">Chat, Telegram,</text>
+  <text x="100" y="146" class="sub" text-anchor="middle">Discord, Slack</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M180,110 L210,110" class="arrow"/>
+
+  <!-- Card 2: CEO (accent) -->
+  <rect x="210" y="60" width="160" height="100" rx="10" class="accent"/>
+  <text x="290" y="82" class="num" text-anchor="middle">2 — ORCHESTRATE</text>
+  <text x="290" y="108" class="title" text-anchor="middle">CEO</text>
+  <text x="290" y="130" class="sub" text-anchor="middle">Picks pack,</text>
+  <text x="290" y="146" class="sub" text-anchor="middle">assigns department</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M370,110 L400,110" class="arrow"/>
+
+  <!-- Card 3: Department -->
+  <rect x="400" y="60" width="160" height="100" rx="10" class="card"/>
+  <text x="480" y="82" class="num" text-anchor="middle">3 — DELEGATE</text>
+  <text x="480" y="108" class="title" text-anchor="middle">Department</text>
+  <text x="480" y="130" class="sub" text-anchor="middle">Team leader picks</text>
+  <text x="480" y="146" class="sub" text-anchor="middle">best-fit agent</text>
+
+  <!-- Arrow 3->4 -->
+  <path d="M560,110 L590,110" class="arrow"/>
+
+  <!-- Card 4: Agent / Worktree -->
+  <rect x="590" y="60" width="160" height="100" rx="10" class="card"/>
+  <text x="670" y="82" class="num" text-anchor="middle">4 — EXECUTE</text>
+  <text x="670" y="108" class="title" text-anchor="middle">Agent</text>
+  <text x="670" y="130" class="sub" text-anchor="middle">Isolated worktree,</text>
+  <text x="670" y="146" class="sub" text-anchor="middle">DAG advances</text>
+
+  <!-- Arrow 4->5 -->
+  <path d="M750,110 L780,110" class="arrow"/>
+
+  <!-- Card 5: Review -->
+  <rect x="780" y="60" width="160" height="100" rx="10" class="card"/>
+  <text x="860" y="82" class="num" text-anchor="middle">5 — REVIEW</text>
+  <text x="860" y="108" class="title" text-anchor="middle">You decide</text>
+  <text x="860" y="130" class="sub" text-anchor="middle">Approve, supplement,</text>
+  <text x="860" y="146" class="sub" text-anchor="middle">reset, or new task</text>
+
   <!-- Header -->
-  <text x="600" y="36" class="title" text-anchor="middle">OctoOffice Architecture</text>
-  <text x="600" y="56" class="subtitle" text-anchor="middle">Directive &#8594; CEO &#8594; Department &#8594; Agent &#8594; Graph Runner &#8594; Review</text>
-
-  <!-- ============ STEP 1: INPUT ============ -->
-  <text x="130" y="100" class="step-num">STEP 1 &#8212; INPUT</text>
-  <rect x="40" y="112" width="200" height="120" rx="8" class="card"/>
-  <text x="140" y="134" class="h2" text-anchor="middle">User Directive</text>
-  <rect x="58" y="148" width="164" height="32" rx="6" class="chip"/>
-  <text x="140" y="168" class="chip-label" text-anchor="middle">Web UI &#183; Chat</text>
-  <rect x="58" y="186" width="164" height="32" rx="6" class="chip"/>
-  <text x="140" y="206" class="chip-label" text-anchor="middle">Telegram &#183; Discord &#183; Slack</text>
-  <text x="140" y="250" class="tiny" text-anchor="middle">$ prefix &#8594; broadcast to CEO</text>
-  <text x="140" y="262" class="tiny" text-anchor="middle"># prefix &#8594; post to task board</text>
-
-  <!-- Arrow 1 -> 2 -->
-  <path d="M242,180 L288,180" class="arrow"/>
-
-  <!-- ============ STEP 2: CEO ORCHESTRATOR ============ -->
-  <text x="380" y="100" class="step-num">STEP 2 &#8212; ORCHESTRATE</text>
-  <rect x="290" y="112" width="220" height="120" rx="8" class="accent-card"/>
-  <text x="400" y="134" class="h2" text-anchor="middle">CEO Orchestrator</text>
-  <line x1="308" y1="144" x2="492" y2="144" class="divider"/>
-  <text x="400" y="162" class="small" text-anchor="middle">Parse directive</text>
-  <text x="400" y="178" class="small" text-anchor="middle">Create task &#183; pick workflow pack</text>
-  <text x="400" y="194" class="small" text-anchor="middle">Assign department</text>
-  <text x="400" y="210" class="small" text-anchor="middle">Route follow-ups (LLM)</text>
-  <text x="400" y="250" class="tiny" text-anchor="middle">Autonomous mode: periodic tick,</text>
-  <text x="400" y="262" class="tiny" text-anchor="middle">max 3 decisions per tick</text>
-
-  <!-- Arrow 2 -> 3 -->
-  <path d="M512,180 L558,180" class="arrow"/>
-
-  <!-- ============ STEP 3: DEPARTMENTS ============ -->
-  <text x="650" y="100" class="step-num">STEP 3 &#8212; DELEGATE</text>
-  <rect x="560" y="112" width="240" height="160" rx="8" class="card"/>
-  <text x="680" y="134" class="h2" text-anchor="middle">Departments</text>
-  <text x="680" y="150" class="tiny" text-anchor="middle">Team leader selects best-fit agent</text>
-
-  <!-- Department chips: 7 seeded -->
-  <g>
-    <rect x="572" y="162" width="102" height="24" rx="12" class="chip"/>
-    <text x="623" y="178" class="small" text-anchor="middle">Research</text>
-    <rect x="686" y="162" width="102" height="24" rx="12" class="chip"/>
-    <text x="737" y="178" class="small" text-anchor="middle">Planning</text>
-
-    <rect x="572" y="192" width="102" height="24" rx="12" class="chip"/>
-    <text x="623" y="208" class="small" text-anchor="middle">Development</text>
-    <rect x="686" y="192" width="102" height="24" rx="12" class="chip"/>
-    <text x="737" y="208" class="small" text-anchor="middle">Testing</text>
-
-    <rect x="572" y="222" width="102" height="24" rx="12" class="chip"/>
-    <text x="623" y="238" class="small" text-anchor="middle">Design</text>
-    <rect x="686" y="222" width="102" height="24" rx="12" class="chip"/>
-    <text x="737" y="238" class="small" text-anchor="middle">Review</text>
-
-    <rect x="629" y="252" width="102" height="14" rx="7" class="chip"/>
-    <text x="680" y="262" class="tiny" text-anchor="middle">QA / QC</text>
-  </g>
-
-  <!-- Arrow 3 -> 4 -->
-  <path d="M802,180 L858,180" class="arrow"/>
-
-  <!-- ============ STEP 4: AGENT IN WORKTREE ============ -->
-  <text x="980" y="100" class="step-num">STEP 4 &#8212; EXECUTE</text>
-  <rect x="860" y="112" width="300" height="160" rx="8" class="card"/>
-  <text x="1010" y="134" class="h2" text-anchor="middle">Agent &#183; isolated git worktree</text>
-  <text x="1010" y="150" class="tiny" text-anchor="middle">.octooffice/worktrees/&lt;agent&gt;</text>
-
-  <!-- CLI provider badges (neutral colors, work on both themes) -->
-  <g>
-    <rect x="874" y="164" width="86" height="26" rx="6" class="chip"/>
-    <text x="917" y="181" class="small" text-anchor="middle">Claude Code</text>
-    <rect x="968" y="164" width="86" height="26" rx="6" class="chip"/>
-    <text x="1011" y="181" class="small" text-anchor="middle">Codex CLI</text>
-    <rect x="1062" y="164" width="86" height="26" rx="6" class="chip"/>
-    <text x="1105" y="181" class="small" text-anchor="middle">Gemini CLI</text>
-
-    <rect x="874" y="196" width="86" height="26" rx="6" class="chip"/>
-    <text x="917" y="213" class="small" text-anchor="middle">OpenCode</text>
-    <rect x="968" y="196" width="86" height="26" rx="6" class="chip"/>
-    <text x="1011" y="213" class="small" text-anchor="middle">OpenClaw</text>
-    <rect x="1062" y="196" width="86" height="26" rx="6" class="chip"/>
-    <text x="1105" y="213" class="small" text-anchor="middle">Copilot</text>
-
-    <rect x="921" y="228" width="86" height="26" rx="6" class="chip"/>
-    <text x="964" y="245" class="small" text-anchor="middle">Antigravity</text>
-    <rect x="1015" y="228" width="86" height="26" rx="6" class="chip"/>
-    <text x="1058" y="245" class="small" text-anchor="middle">HTTP API</text>
-  </g>
-  <text x="1010" y="266" class="tiny" text-anchor="middle">normalized via Provider Adapters</text>
-
-  <!-- Arrow 4 -> 5 (down) -->
-  <path d="M1010,274 L1010,320" class="arrow"/>
-  <!-- Arrow into step 5 from left side as well via pack layer -->
-
-  <!-- ============ STEP 5: PLATFORM CORE (Packs / Connectors / Adapters) ============ -->
-  <text x="600" y="314" class="step-num" text-anchor="middle">STEP 5 &#8212; PLATFORM CORE &#183; PACKS &#183; CONNECTORS &#183; ADAPTERS</text>
-
-  <!-- Big panel containing graph runner + three layers -->
-  <rect x="40" y="328" width="1120" height="240" rx="10" class="panel"/>
-
-  <!-- Graph Runner box (center-top of panel) -->
-  <rect x="480" y="348" width="240" height="60" rx="8" class="accent-card"/>
-  <text x="600" y="372" class="h2" text-anchor="middle">Graph Runner</text>
-  <text x="600" y="390" class="small" text-anchor="middle">advances phase DAG &#183; dispatches nodes</text>
-
-  <!-- Arrow from agent (top right) into graph runner -->
-  <path d="M1010,330 L1010,340 L720,340 L720,376" class="arrow-dim"/>
-
-  <!-- Three layer columns -->
-  <!-- PACKS -->
-  <rect x="64" y="428" width="340" height="124" rx="8" class="card"/>
-  <text x="80" y="448" class="layer-label">PACKS &#8212; YAML DAG</text>
-  <text x="80" y="466" class="small">phases &#183; inputs/outputs &#183; guidance &#183; UI</text>
-
-  <!-- Mini DAG visualization inside pack card (Development pack · example) -->
-  <g transform="translate(80,478)">
-    <text x="145" y="-4" class="tiny" text-anchor="middle">Development pack &#183; example DAG</text>
-    <circle cx="10" cy="30" r="8" class="dot-soft"/>
-    <text x="10" y="54" class="tiny" text-anchor="middle">plan</text>
-
-    <line x1="18" y1="30" x2="66" y2="14" stroke="var(--accent-line)" stroke-width="1.2"/>
-    <line x1="18" y1="30" x2="66" y2="46" stroke="var(--accent-line)" stroke-width="1.2"/>
-
-    <circle cx="74" cy="14" r="8" class="dot-soft"/>
-    <text x="74" y="2" class="tiny" text-anchor="middle">research</text>
-    <circle cx="74" cy="46" r="8" class="dot-soft"/>
-    <text x="74" y="70" class="tiny" text-anchor="middle">design</text>
-
-    <line x1="82" y1="14" x2="138" y2="30" stroke="var(--accent-line)" stroke-width="1.2"/>
-    <line x1="82" y1="46" x2="138" y2="30" stroke="var(--accent-line)" stroke-width="1.2"/>
-
-    <circle cx="146" cy="30" r="8" class="dot-soft"/>
-    <text x="146" y="54" class="tiny" text-anchor="middle">build</text>
-
-    <line x1="154" y1="30" x2="202" y2="30" stroke="var(--accent-line)" stroke-width="1.2"/>
-
-    <circle cx="210" cy="30" r="8" class="dot-soft"/>
-    <text x="210" y="54" class="tiny" text-anchor="middle">review</text>
-
-    <line x1="218" y1="30" x2="266" y2="30" stroke="var(--accent-line)" stroke-width="1.2"/>
-
-    <circle cx="274" cy="30" r="8" class="dot"/>
-    <text x="274" y="54" class="tiny" text-anchor="middle">ship</text>
-  </g>
-
-  <!-- CONNECTORS -->
-  <rect x="430" y="428" width="340" height="124" rx="8" class="card"/>
-  <text x="446" y="448" class="layer-label">CONNECTORS &#8212; CAPABILITY APIs</text>
-  <text x="446" y="466" class="small">server-mode phases, no agent spawn</text>
-
-  <g>
-    <rect x="446" y="478" width="96" height="26" rx="6" class="chip"/>
-    <text x="494" y="495" class="small" text-anchor="middle">ComfyUI</text>
-    <rect x="550" y="478" width="96" height="26" rx="6" class="chip"/>
-    <text x="598" y="495" class="small" text-anchor="middle">Web Search</text>
-    <rect x="654" y="478" width="100" height="26" rx="6" class="chip"/>
-    <text x="704" y="495" class="small" text-anchor="middle">MCP Servers</text>
-
-    <rect x="446" y="512" width="96" height="26" rx="6" class="chip"/>
-    <text x="494" y="529" class="small" text-anchor="middle">text2img</text>
-    <rect x="550" y="512" width="96" height="26" rx="6" class="chip"/>
-    <text x="598" y="529" class="small" text-anchor="middle">img2video</text>
-    <rect x="654" y="512" width="100" height="26" rx="6" class="chip"/>
-    <text x="704" y="529" class="small" text-anchor="middle">TTS &#183; custom</text>
-  </g>
-  <text x="600" y="548" class="tiny" text-anchor="middle">text2img / img2video are capabilities of the ComfyUI connector</text>
-
-  <!-- ADAPTERS -->
-  <rect x="796" y="428" width="340" height="124" rx="8" class="card"/>
-  <text x="812" y="448" class="layer-label">ADAPTERS &#8212; CLI PROVIDERS</text>
-  <text x="812" y="466" class="small">normalize spawn &amp; invocation API</text>
-
-  <g>
-    <rect x="812" y="478" width="92" height="26" rx="6" class="chip"/>
-    <text x="858" y="495" class="small" text-anchor="middle">claude</text>
-    <rect x="912" y="478" width="92" height="26" rx="6" class="chip"/>
-    <text x="958" y="495" class="small" text-anchor="middle">codex</text>
-    <rect x="1012" y="478" width="108" height="26" rx="6" class="chip"/>
-    <text x="1066" y="495" class="small" text-anchor="middle">gemini</text>
-
-    <rect x="812" y="512" width="92" height="26" rx="6" class="chip"/>
-    <text x="858" y="529" class="small" text-anchor="middle">opencode</text>
-    <rect x="912" y="512" width="92" height="26" rx="6" class="chip"/>
-    <text x="958" y="529" class="small" text-anchor="middle">openclaw</text>
-    <rect x="1012" y="512" width="108" height="26" rx="6" class="chip"/>
-    <text x="1066" y="529" class="small" text-anchor="middle">copilot &#183; antigravity</text>
-  </g>
-
-  <!-- Connectors from graph runner down to each layer -->
-  <path d="M540,408 L540,420 L234,420 L234,428" class="arrow-dim"/>
-  <path d="M600,408 L600,428" class="arrow-dim"/>
-  <path d="M660,408 L660,420 L966,420 L966,428" class="arrow-dim"/>
-
-  <!-- ============ STEP 6: REVIEW ============ -->
-  <text x="600" y="600" class="step-num" text-anchor="middle">STEP 6 &#8212; REVIEW &amp; DECIDE</text>
-
-  <rect x="380" y="612" width="440" height="72" rx="8" class="card"/>
-  <text x="600" y="636" class="h2" text-anchor="middle">Artifacts &#8594; User Review</text>
-  <text x="600" y="656" class="small" text-anchor="middle">Approve &#183; Supplement &#183; Pipeline Reset &#183; New Task</text>
-  <text x="600" y="672" class="tiny" text-anchor="middle">Decisions surface in Dashboard &amp; Messenger (Telegram, etc.)</text>
-
-  <!-- Arrow from platform core down to review -->
-  <path d="M600,568 L600,612" class="arrow"/>
-
-  <!-- Follow-up loop back to CEO -->
-  <path d="M380,648 L80,648 L80,232" class="arrow-loop"/>
-  <text x="90" y="440" class="tiny" transform="rotate(-90,90,440)" text-anchor="middle">CEO follow-up routing</text>
-
-  <!-- Footer legend -->
-  <g transform="translate(40,696)">
-    <rect x="0" y="0" width="10" height="10" rx="2" class="accent-card"/>
-    <text x="18" y="9" class="tiny">orchestration core</text>
-    <rect x="150" y="0" width="10" height="10" rx="2" class="card"/>
-    <text x="168" y="9" class="tiny">component</text>
-    <rect x="260" y="0" width="10" height="10" rx="2" class="chip"/>
-    <text x="278" y="9" class="tiny">sub-element</text>
-    <line x1="370" y1="5" x2="400" y2="5" class="arrow-loop"/>
-    <text x="408" y="9" class="tiny">feedback loop</text>
-  </g>
+  <text x="480" y="32" class="title" text-anchor="middle">From directive to review — five steps</text>
 </svg>
