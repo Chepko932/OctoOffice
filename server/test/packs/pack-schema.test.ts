@@ -358,9 +358,9 @@ describe("StaffSchema", () => {
     });
 
     it("accepts a simple subdirectory", () => {
-      expect(
-        StaffSchema.safeParse({ name_pool: namePool, default_workspace: "workspaces/web-research" }).success,
-      ).toBe(true);
+      expect(StaffSchema.safeParse({ name_pool: namePool, default_workspace: "workspaces/web-research" }).success).toBe(
+        true,
+      );
     });
 
     it("accepts a single-segment subdirectory", () => {
@@ -368,9 +368,7 @@ describe("StaffSchema", () => {
     });
 
     it("accepts hyphens, underscores, and digits in segments", () => {
-      expect(
-        StaffSchema.safeParse({ name_pool: namePool, default_workspace: "ws_v2/my-pack-3" }).success,
-      ).toBe(true);
+      expect(StaffSchema.safeParse({ name_pool: namePool, default_workspace: "ws_v2/my-pack-3" }).success).toBe(true);
     });
   });
 });
