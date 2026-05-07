@@ -410,7 +410,14 @@ export function registerTaskRunRoute(deps: TaskRunRouteDeps): void {
           try {
             const loadedPack = deps.packRegistry.get(task.workflow_pack_key);
             const defaultWs = loadedPack?.definition?.staff?.default_workspace;
-            if (defaultWs) baseDir = defaultWs;
+            // A-001 (#88): pack-schema rejects traversal in default_workspace
+            // at load time. Defence-in-depth: also enforce the same shape
+            // here in case a hostile DB write or a schema bypass slips
+            // through. Anything outside the safe shape silently falls back
+            // to "workspaces" rather than escaping process.cwd().
+            if (defaultWs && /^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/.test(defaultWs) && !defaultWs.includes("..")) {
+              baseDir = defaultWs;
+            }
           } catch {
             // pack not found — use default
           }
