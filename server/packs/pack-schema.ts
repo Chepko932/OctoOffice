@@ -107,7 +107,15 @@ export const StaffSchema = z.object({
       accent: z.string(),
     })
     .optional(),
-  default_workspace: z.string().optional(),
+  // A-001 (#88): default_workspace is consumed by execution-run.ts as a
+  // path segment under process.cwd() when auto-creating a workspace dir.
+  // Reject anything that could escape the application root.
+  // Allowed shape: one or more `[a-z0-9_-]` segments separated by `/`.
+  default_workspace: z
+    .string()
+    .regex(/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/, "default_workspace must be a relative path with [a-z0-9_-] segments")
+    .refine((v) => !v.includes(".."), { message: "default_workspace must not contain '..'" })
+    .optional(),
 });
 
 export type Staff = z.infer<typeof StaffSchema>;
