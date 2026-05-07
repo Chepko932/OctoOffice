@@ -120,3 +120,4 @@ scripts/convert-slides.mjs
 scripts/generate-doro-sprites.mjs
 scripts/generate-intro-ppt.mjs
 scripts/tmx-to-json.mjs
+docs/reviews/
