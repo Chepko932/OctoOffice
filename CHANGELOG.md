@@ -5,6 +5,22 @@ All notable changes to OctoOffice will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2] - 2026-05-07
+
+See the [detailed release notes](docs/releases/v2.5.2.md) for the complete write-up.
+
+### Fixed
+
+- Replaced remaining `pnpm setup` references with `pnpm run setup` across
+  CHANGELOG, release notes, AGENTS templates, setup scripts, and runtime
+  routes (`setup-status`, OpenClaw `agent_upgrade_required` payload). The
+  bare `pnpm setup` command is reserved by pnpm itself for installing pnpm
+  and would not run the project setup script.
+
+### Docs
+
+- Simplified `docs/how-it-works.svg` to a single linear pipeline diagram.
+
 ## [2.5.1] - 2026-04-28
 
 See the [detailed release notes](docs/releases/v2.5.1.md) for the complete write-up.
@@ -30,7 +46,7 @@ See the [detailed release notes](docs/releases/v2.5.1.md) for the complete write
 - Reports now always produce a markdown deliverable; the presentation output
   format, its design-checkpoint workflow, and the upstream `tools/ppt_team_agent`
   submodule have been removed.
-- `templates/AGENTS-octooffice.md` restored so `pnpm setup` works on a fresh
+- `templates/AGENTS-octooffice.md` restored so `pnpm run setup` works on a fresh
   clone (was missing from the shipped tree).
 - Personal identifiers in UI placeholders and test fixtures replaced with
   neutral RFC 5737 documentation values.
@@ -100,6 +116,7 @@ navigation, live activity panel, and safer autonomous scheduling. See the
 
 - Design mockup images and legacy pre-rebrand branding assets.
 
-[Unreleased]: https://github.com/Chepko932/OctoOffice/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/Chepko932/OctoOffice/compare/v2.5.2...HEAD
+[2.5.2]: https://github.com/Chepko932/OctoOffice/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/Chepko932/OctoOffice/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/Chepko932/OctoOffice/releases/tag/v2.5.0

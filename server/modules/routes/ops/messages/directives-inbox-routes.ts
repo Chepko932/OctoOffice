@@ -83,12 +83,12 @@ const buildAgentUpgradeRequiredPayload = () => {
   const installCommands = {
     mac_linux: "bash scripts/setup.sh",
     windows_powershell: "powershell -ExecutionPolicy Bypass -File .\\scripts\\setup.ps1",
-    agents_only: "pnpm setup",
+    agents_only: "pnpm run setup",
   };
   const absoluteInstallCommands = {
     mac_linux: `bash "${installerPaths.mac_linux}"`,
     windows_powershell: `powershell -ExecutionPolicy Bypass -File "${installerPaths.windows_powershell}"`,
-    agents_only: `pnpm setup -- --agents-path "${agentsTargetPath}"`,
+    agents_only: `pnpm run setup -- --agents-path "${agentsTargetPath}"`,
   };
   const recommendedInstallCommand =
     process.platform === "win32" ? absoluteInstallCommands.windows_powershell : absoluteInstallCommands.mac_linux;

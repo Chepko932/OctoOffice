@@ -128,9 +128,9 @@ export function registerSetupStatusRoutes(ctx: RuntimeContext): void {
           agentsMdContent.includes("INBOX_SECRET_DISCOVERY_V2");
         checks.agents_md_injected = hasMarker
           ? { ok: true }
-          : { ok: false, detail: "AGENTS.md exists but missing orchestration rules — run pnpm setup" };
+          : { ok: false, detail: "AGENTS.md exists but missing orchestration rules — run pnpm run setup" };
       } catch {
-        checks.agents_md_injected = { ok: false, detail: "AGENTS.md not found — run pnpm setup" };
+        checks.agents_md_injected = { ok: false, detail: "AGENTS.md not found — run pnpm run setup" };
       }
 
       // 9. Onboarding completed flag
