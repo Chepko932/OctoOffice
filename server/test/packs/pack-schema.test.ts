@@ -327,6 +327,52 @@ describe("StaffSchema", () => {
     };
     expect(StaffSchema.safeParse(valid).success).toBe(true);
   });
+
+  // A-001 (#88): default_workspace is used as a path segment by
+  // execution-run.ts when auto-creating a workspace directory. A
+  // pack containing `default_workspace: "../../etc/evil"` would
+  // cause arbitrary directory creation outside the application root.
+  // The schema MUST reject any value that contains traversal segments,
+  // is absolute, expands to home, or contains anything outside the
+  // safe path-segment character class.
+  describe("default_workspace traversal protection (A-001)", () => {
+    const namePool = [{ name: "Scout", role: "agent", department: "dev" }];
+
+    const malicious: Array<[string, string]> = [
+      ["dot-dot traversal", "../../etc/evil"],
+      ["embedded dot-dot", "workspaces/../../etc"],
+      ["leading slash (absolute)", "/etc/evil"],
+      ["leading tilde", "~/Code/evil"],
+      ["leading tilde-slash", "~/evil"],
+      ["null byte", "workspaces/foo bar"],
+      ["whitespace", "workspaces/foo bar"],
+      ["backslash", "workspaces\\foo"],
+      ["dollar variable", "workspaces/$HOME/x"],
+      ["only dot-dot", ".."],
+      ["only dot", "."],
+      ["empty string", ""],
+    ];
+
+    it.each(malicious)("rejects %s", (_label, ws) => {
+      expect(StaffSchema.safeParse({ name_pool: namePool, default_workspace: ws }).success).toBe(false);
+    });
+
+    it("accepts a simple subdirectory", () => {
+      expect(
+        StaffSchema.safeParse({ name_pool: namePool, default_workspace: "workspaces/web-research" }).success,
+      ).toBe(true);
+    });
+
+    it("accepts a single-segment subdirectory", () => {
+      expect(StaffSchema.safeParse({ name_pool: namePool, default_workspace: "workspaces" }).success).toBe(true);
+    });
+
+    it("accepts hyphens, underscores, and digits in segments", () => {
+      expect(
+        StaffSchema.safeParse({ name_pool: namePool, default_workspace: "ws_v2/my-pack-3" }).success,
+      ).toBe(true);
+    });
+  });
 });
 
 describe("PackDefinitionSchema — valid packs", () => {
