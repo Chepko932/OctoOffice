@@ -4,6 +4,7 @@ import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { decryptSecret } from "../../../oauth/helpers.ts";
+import { createGitAskpassScript } from "./git-askpass.ts";
 import type { Express } from "express";
 import type { DatabaseSync } from "node:sqlite";
 import { logger } from "../../../observability/logger.ts";
@@ -245,12 +246,21 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     }
     args.push(cloneUrl, targetPath);
 
-    const askpassScript = path.join(os.tmpdir(), `git-askpass-${Date.now()}.sh`);
-    fs.writeFileSync(askpassScript, `#!/bin/sh\necho "${token}"\n`, { mode: 0o700 });
+    let askpass: ReturnType<typeof createGitAskpassScript>;
+    try {
+      askpass = createGitAskpassScript(token);
+    } catch (err) {
+      activeClones.delete(cloneId);
+      return res.status(400).json({
+        ok: false,
+        error: "invalid_token",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
 
     const child = spawn("git", args, {
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, GIT_ASKPASS: askpassScript, GIT_TERMINAL_PROMPT: "0" },
+      env: { ...process.env, ...askpass.env, GIT_ASKPASS: askpass.scriptPath, GIT_TERMINAL_PROMPT: "0" },
     });
     let stderrBuf = "";
 
@@ -269,11 +279,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     });
 
     child.on("close", (code) => {
-      try {
-        fs.unlinkSync(askpassScript);
-      } catch {
-        /* already removed */
-      }
+      askpass.cleanup();
       const entry = activeClones.get(cloneId);
       if (entry) {
         if (code === 0) {
@@ -294,11 +300,7 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     });
 
     child.on("error", (err) => {
-      try {
-        fs.unlinkSync(askpassScript);
-      } catch {
-        /* already removed */
-      }
+      askpass.cleanup();
       const entry = activeClones.get(cloneId);
       if (entry) {
         entry.status = "error";
