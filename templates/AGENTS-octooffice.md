@@ -1,7 +1,7 @@
 <!-- BEGIN octooffice orchestration rules -->
 # OctoOffice Orchestration Rules
 
-> This section was added by OctoOffice setup (`pnpm setup`).
+> This section was added by OctoOffice setup (`pnpm run setup`).
 > It defines how the AI agent handles CEO directives and task orchestration.
 > Place this at the TOP of your AGENTS.md so it takes priority.
 

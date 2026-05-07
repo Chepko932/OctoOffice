@@ -16,6 +16,11 @@ See the [detailed release notes](docs/releases/v2.5.2.md) for the complete write
   routes (`setup-status`, OpenClaw `agent_upgrade_required` payload). The
   bare `pnpm setup` command is reserved by pnpm itself for installing pnpm
   and would not run the project setup script.
+- `scripts/setup-wizard.mjs` no longer hangs when stdin is non-interactive
+  (piped, redirected, or absent — common in CI, Docker provisioning, and
+  AI-coding-agent driven installs). When `process.stdin.isTTY` is false or
+  the new `--yes` / `-y` flag is passed, the wizard accepts all defaults
+  without prompting. `bash install.sh --yes` is the recommended shorthand.
 
 ### Docs
 
