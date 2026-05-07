@@ -4,11 +4,8 @@ import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { decryptSecret } from "../../../oauth/helpers.ts";
-<<<<<<< HEAD
 import { createGitAskpassScript } from "./git-askpass.ts";
-=======
 import { resolveClonePath } from "./clone-path-validation.ts";
->>>>>>> 6f9aac4 (fix(security): contain /api/github/clone targets to home root (B-003, #54))
 import type { Express } from "express";
 import type { DatabaseSync } from "node:sqlite";
 import { logger } from "../../../observability/logger.ts";
