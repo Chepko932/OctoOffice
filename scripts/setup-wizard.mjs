@@ -12,7 +12,7 @@
  *
  * Usage:
  *   node scripts/setup-wizard.mjs [--port PORT]
- *   pnpm setup:wizard [-- --port PORT]
+ *   pnpm run setup:wizard [-- --port PORT]
  *
  * Zero external dependencies — uses Node.js built-ins only.
  */

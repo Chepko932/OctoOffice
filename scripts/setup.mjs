@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node scripts/setup.mjs [--agents-path /path/to/AGENTS.md] [--port 8790]
- *   pnpm setup [-- --agents-path /path/to/AGENTS.md --port 8790]
+ *   pnpm run setup [-- --agents-path /path/to/AGENTS.md --port 8790]
  */
 
 import fs from "node:fs";
