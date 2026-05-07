@@ -131,11 +131,7 @@ describe("resolveClonePath — error contract", () => {
   });
 
   it("rejects non-string owner / repo", () => {
-    expect(() =>
-      resolveClonePath({ owner: 123 as unknown as string, repo: "Hello-World", homeRoot: HOME }),
-    ).toThrow();
-    expect(() =>
-      resolveClonePath({ owner: "octocat", repo: null as unknown as string, homeRoot: HOME }),
-    ).toThrow();
+    expect(() => resolveClonePath({ owner: 123 as unknown as string, repo: "Hello-World", homeRoot: HOME })).toThrow();
+    expect(() => resolveClonePath({ owner: "octocat", repo: null as unknown as string, homeRoot: HOME })).toThrow();
   });
 });
