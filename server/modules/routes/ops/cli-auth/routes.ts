@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { UtilContext } from "../../../../types/runtime-context-domains.ts";
 import { CliAuthRunner } from "./cli-auth-runner.ts";
+import { validateCliApiKey } from "./api-key-validation.ts";
 
 const VALID_PROVIDERS = ["claude", "codex", "gemini"];
 
@@ -53,9 +54,11 @@ export function registerCliAuthRoutes(ctx: CliAuthRouteDeps) {
 
   // Codex-only: save API key directly
   app.post("/api/ops/cli-auth/codex/api-key", async (req, res) => {
-    const { apiKey } = req.body;
-    if (!apiKey || typeof apiKey !== "string" || !apiKey.startsWith("sk-")) {
-      return res.status(400).json({ error: "Invalid API key format (must start with sk-)" });
+    let apiKey: string;
+    try {
+      apiKey = validateCliApiKey("codex", req.body?.apiKey);
+    } catch (err) {
+      return res.status(400).json({ error: err instanceof Error ? err.message : "invalid API key" });
     }
     try {
       const fs = await import("node:fs");
@@ -84,9 +87,11 @@ export function registerCliAuthRoutes(ctx: CliAuthRouteDeps) {
   // Claude: save Anthropic API key — written to .env and injected into process.env
   // so agents pick it up immediately without a server restart.
   app.post("/api/ops/cli-auth/claude/api-key", async (req, res) => {
-    const { apiKey } = req.body;
-    if (!apiKey || typeof apiKey !== "string" || !apiKey.startsWith("sk-ant-")) {
-      return res.status(400).json({ error: "Invalid API key format (must start with sk-ant-)" });
+    let apiKey: string;
+    try {
+      apiKey = validateCliApiKey("claude", req.body?.apiKey);
+    } catch (err) {
+      return res.status(400).json({ error: err instanceof Error ? err.message : "invalid API key" });
     }
     try {
       const fs = await import("node:fs");
