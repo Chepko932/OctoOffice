@@ -49,12 +49,16 @@ while [[ $# -gt 0 ]]; do
       WIZARD_ARGS+=(--port "$2")
       shift 2
       ;;
+    --yes|-y)
+      WIZARD_ARGS+=(--yes)
+      shift
+      ;;
     --start)
       START_AFTER_SETUP="1"
       shift
       ;;
     -h|--help)
-      echo "Usage: bash scripts/setup.sh [--port PORT] [--start]"
+      echo "Usage: bash scripts/setup.sh [--port PORT] [--yes] [--start]"
       exit 0
       ;;
     *)

@@ -11,8 +11,11 @@
  *   - AGENTS.md orchestration rules injection
  *
  * Usage:
- *   node scripts/setup-wizard.mjs [--port PORT]
- *   pnpm run setup:wizard [-- --port PORT]
+ *   node scripts/setup-wizard.mjs [--port PORT] [--yes]
+ *   pnpm run setup:wizard [-- --port PORT --yes]
+ *
+ * Non-interactive mode: when stdin is not a TTY (piped/redirected), or when
+ * --yes / -y is passed, all defaults are accepted without prompting.
  *
  * Zero external dependencies — uses Node.js built-ins only.
  */
@@ -70,10 +73,12 @@ function header(msg) {
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const result = { port: null };
+  const result = { port: null, yes: false };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--port" && args[i + 1]) {
       result.port = args[++i];
+    } else if (args[i] === "--yes" || args[i] === "-y") {
+      result.yes = true;
     }
   }
   return result;
@@ -294,13 +299,32 @@ async function main() {
 
   await runPreflightChecks();
 
-  const rl = createRL();
+  // Non-interactive mode: piped stdin or explicit --yes flag → use defaults
+  // without prompting. readline.question() does not fire its callback after
+  // stdin EOF, so prompting in a non-TTY context would hang silently.
+  const interactive = Boolean(process.stdin.isTTY) && !cliArgs.yes;
 
   let config;
-  try {
-    config = await askQuestions(rl, cliArgs);
-  } finally {
-    rl.close();
+  if (interactive) {
+    const rl = createRL();
+    try {
+      config = await askQuestions(rl, cliArgs);
+    } finally {
+      rl.close();
+    }
+  } else {
+    header("Configuration");
+    info(cliArgs.yes ? "--yes flag set — accepting defaults" : "Non-interactive stdin — accepting defaults");
+    config = {
+      companyName: "OctoOffice",
+      ceoName: "CEO",
+      defaultProvider: CLI_PROVIDERS[0].value,
+      port: cliArgs.port || "8790",
+    };
+    info(`Company: ${config.companyName}`);
+    info(`CEO: ${config.ceoName}`);
+    info(`Default provider: ${config.defaultProvider}`);
+    info(`Port: ${config.port}`);
   }
 
   const { companyName, ceoName, defaultProvider, port } = config;
