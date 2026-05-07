@@ -5,6 +5,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { decryptSecret } from "../../../oauth/helpers.ts";
 import { createGitAskpassScript } from "./git-askpass.ts";
+import { resolveClonePath } from "./clone-path-validation.ts";
 import type { Express } from "express";
 import type { DatabaseSync } from "node:sqlite";
 import { logger } from "../../../observability/logger.ts";
@@ -224,13 +225,18 @@ export function registerGitHubRoutes(deps: GitHubRouteDeps): void {
     const token = pat || getGitHubAccessToken();
     if (!token) return res.status(401).json({ ok: false, error: "github_not_connected" });
     const { owner, repo, branch, target_path } = req.body ?? {};
-    if (!owner || !repo) return res.status(400).json({ ok: false, error: "owner_and_repo_required" });
-
-    const repoFullName = `${owner}/${repo}`;
-    const defaultTarget = path.join(os.homedir(), "Projects", repo);
-    let targetPath = target_path?.trim() || defaultTarget;
-    if (targetPath === "~") targetPath = os.homedir();
-    else if (targetPath.startsWith("~/")) targetPath = path.join(os.homedir(), targetPath.slice(2));
+    let targetPath: string;
+    let repoFullName: string;
+    try {
+      targetPath = resolveClonePath({ owner, repo, targetPath: target_path, homeRoot: os.homedir() });
+      repoFullName = `${owner}/${repo}`;
+    } catch (err) {
+      return res.status(400).json({
+        ok: false,
+        error: "invalid_clone_target",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
 
     if (fs.existsSync(targetPath) && fs.existsSync(path.join(targetPath, ".git"))) {
       return res.json({ clone_id: null, already_exists: true, target_path: targetPath });
