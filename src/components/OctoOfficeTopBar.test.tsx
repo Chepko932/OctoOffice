@@ -67,24 +67,46 @@ describe("OctoOfficeTopBar — WCAG 2.5.8 target sizes (E-005)", () => {
     expect(parsePx(nav.style.gap)).toBeGreaterThanOrEqual(6);
   });
 
-  it("nav tab buttons have height >= 32px and 2px outer margin", () => {
+  it("nav tab buttons have height >= 36px and 2px outer margin", () => {
     const props = createBaseProps();
     render(<OctoOfficeTopBar {...props} />);
 
     const tabLabels = ["OFFICE", "TASKS", "WORKFLOWS", "OPS", "ROSTER", "LIBRARY", "PROJECTS", "SCHEDULES", "SETTINGS"];
     for (const label of tabLabels) {
       const btn = screen.getByRole("button", { name: new RegExp(`^${label}`) }) as HTMLButtonElement;
-      expect(parsePx(btn.style.height)).toBeGreaterThanOrEqual(32);
+      expect(parsePx(btn.style.height)).toBeGreaterThanOrEqual(36);
       // Each tab has at least 2px outer margin to prevent abutting targets
       expect(parsePx(btn.style.margin)).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it("+ NEW MISSION button has height >= 32px", () => {
+  it("+ NEW MISSION button has height >= 36px", () => {
     const props = createBaseProps();
     render(<OctoOfficeTopBar {...props} />);
 
     const btn = screen.getByRole("button", { name: /new mission/i }) as HTMLButtonElement;
-    expect(parsePx(btn.style.height)).toBeGreaterThanOrEqual(32);
+    expect(parsePx(btn.style.height)).toBeGreaterThanOrEqual(36);
+  });
+
+  it("pack selector (when rendered) has height >= 36px", () => {
+    const props = createBaseProps();
+    props.officePackControl = {
+      label: "Workflow Pack",
+      value: "development",
+      options: [
+        {
+          key: "development",
+          label: "Development",
+          summary: "Standard dev workflow",
+          slug: "DEV",
+          accent: 0x34d399,
+        },
+      ],
+      onChange: vi.fn(),
+    };
+    render(<OctoOfficeTopBar {...props} />);
+
+    const select = screen.getByRole("combobox", { name: /workflow pack/i }) as HTMLSelectElement;
+    expect(parsePx(select.style.height)).toBeGreaterThanOrEqual(36);
   });
 });
