@@ -165,6 +165,10 @@ export function sanitizeOAuthRedirect(raw: string | undefined): string {
   } catch {
     // not absolute URL - treat as path
   }
+  // Reject protocol-relative URLs (e.g. "//evil.example.com/path"). Browsers
+  // resolve "//host/path" against the current scheme and navigate off-site,
+  // so they must not be treated as safe relative redirects.
+  if (raw.startsWith("//")) return "/";
   if (raw.startsWith("/")) return raw;
   return "/";
 }
