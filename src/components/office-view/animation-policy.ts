@@ -9,6 +9,13 @@
 export interface TickerPolicy {
   /** Wander timer for break/idle agents (random target picking + walk-out). */
   wander: boolean;
+  /**
+   * Per-tick path-following movement (incremental sprite.x/y updates along
+   * waypoints). When `false`, sprites freeze at their current position even if
+   * a path is queued — used under reduced-motion to suppress continuous canvas
+   * motion.
+   */
+  move: boolean;
   /** Walk-cycle frame ping-pong (0→1→2→1) — sprite frame swapping while moving. */
   walkCycle: boolean;
   /** Idle/walking head-bob sine offset on the body sprite Y axis. */
@@ -28,6 +35,7 @@ export function tickerStepEnabled(reducedMotion: boolean): TickerPolicy {
   if (reducedMotion) {
     return {
       wander: false,
+      move: false,
       walkCycle: false,
       headBob: false,
       typingJitter: false,
@@ -35,6 +43,7 @@ export function tickerStepEnabled(reducedMotion: boolean): TickerPolicy {
   }
   return {
     wander: true,
+    move: true,
     walkCycle: true,
     headBob: true,
     typingJitter: true,

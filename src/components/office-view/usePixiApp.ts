@@ -465,10 +465,14 @@ export function usePixiApp(
             anim.pathIdx = 0;
           }
 
-          // Follow waypoints
+          // Follow waypoints — gated by `policy.move` so sprites freeze at
+          // their current position under prefers-reduced-motion (no per-tick
+          // canvas movement, no path advancement). When motion resumes, the
+          // existing path/pathIdx state is preserved so the agent continues
+          // from where it left off.
           const waypoint = anim.path[anim.pathIdx];
           let moving = false;
-          if (waypoint) {
+          if (policy.move && waypoint) {
             const dx = waypoint.x - sprite.x;
             const dy = waypoint.y - sprite.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
