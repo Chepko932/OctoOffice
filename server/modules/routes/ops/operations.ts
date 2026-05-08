@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import type { DatabaseSync } from "node:sqlite";
 import type { ChildProcess } from "node:child_process";
 import { requireAuth, shouldRequireCsrf, hasValidCsrfToken } from "../../../security/auth.ts";
@@ -87,7 +87,7 @@ export function registerOperationsRoutes(ctx: OperationsRouteBaseDeps): void {
   const normalizeTextField =
     ctx.normalizeTextField ?? ((value: unknown) => (typeof value === "string" ? value.trim() : ""));
 
-  function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: any): boolean {
+  function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: Response): boolean {
     if (!shouldRequireCsrf(req)) return true;
     if (hasValidCsrfToken(req)) return true;
     res.status(403).json({ ok: false, error: "csrf_token_invalid" });

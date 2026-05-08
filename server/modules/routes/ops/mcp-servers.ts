@@ -21,7 +21,7 @@ export function registerMcpServerRoutes(ctx: RuntimeContext): void {
     return next();
   };
 
-  function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: any): boolean {
+  function requireCsrfGuard(req: Parameters<typeof shouldRequireCsrf>[0], res: Response): boolean {
     if (!shouldRequireCsrf(req)) return true;
     if (hasValidCsrfToken(req)) return true;
     res.status(403).json({ ok: false, error: "csrf_token_invalid" });
