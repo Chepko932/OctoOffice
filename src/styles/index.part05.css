@@ -13,6 +13,21 @@
   }
 }
 
+/*
+ * Class-based fallback for the prefers-reduced-motion preference.
+ * Toggled by usePrefersReducedMotion (consumed in usePixiApp). Mirrors the
+ * media-query rule above so inline `animation: pulse-glow ...` shorthands
+ * (which beat plain animation-duration in the cascade) are also neutralized.
+ */
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* ─── Sidebar nav item active indicator ─── */
 .sidebar-nav-active {
   position: relative;
