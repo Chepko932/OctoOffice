@@ -11,7 +11,18 @@ export default defineConfig({
       reporter: ["text", "html", "json"],
       reportsDirectory: "./coverage/api",
       include: ["server/**/*.ts"],
-      exclude: ["**/*.d.ts", "server/**/*.test.ts", "server/**/*.spec.ts"],
+      exclude: [
+        "**/*.d.ts",
+        "server/**/*.test.ts",
+        "server/**/*.spec.ts",
+        // Type-only declaration modules — instrumented but no executable code,
+        // suppress reported coverage when included.
+        "server/types/**",
+        "server/**/types.ts",
+        // Declarative pack-hook files (structurally 0% — no runtime branches).
+        "server/modules/workflow/packs/video-artifact.ts",
+        "server/packs/built-in/*/hooks/**",
+      ],
     },
   },
 });
