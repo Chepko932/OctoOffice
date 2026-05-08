@@ -1,7 +1,56 @@
 import type { Lang } from "../../../../types/lang.ts";
+import type { RuntimeContext } from "../../../../types/runtime-context.ts";
+import type { AgentRow } from "../../../../types/workflow-types.ts";
 import type { MeetingTranscriptEntry } from "./minutes.ts";
 
-type OutcomeContext = any;
+type ReviewRoundMode = "parallel_remediation" | "merge_synthesis" | "final_decision";
+
+export type OutcomeContext = Pick<
+  RuntimeContext,
+  | "db"
+  | "reviewInFlight"
+  | "reviewRoundState"
+  | "meetingReviewDecisionByAgent"
+  | "findLatestTranscriptContentByAgent"
+  | "isDeferrableReviewHold"
+  | "summarizeForMeetingBubble"
+  | "getDeptName"
+  | "getAgentDisplayName"
+  | "appendTaskLog"
+  | "appendTaskProjectMemo"
+  | "appendTaskReviewFinalMemo"
+  | "collectRevisionMemoItems"
+  | "reserveReviewRevisionMemoItems"
+  | "loadRecentReviewRevisionMemoItems"
+  | "notifyCeo"
+  | "finishMeetingMinutes"
+  | "dismissLeadersFromCeoOffice"
+  | "scheduleNextReviewRound"
+  | "pickL"
+  | "l"
+  | "sleepMs"
+  | "randomDelay"
+> & {
+  taskId: string;
+  taskTitle: string;
+  round: number;
+  roundMode: ReviewRoundMode;
+  isRound1Remediation: boolean;
+  isRound2Merge: boolean;
+  isFinalDecisionRound: boolean;
+  leaders: AgentRow[];
+  transcript: MeetingTranscriptEntry[];
+  lang: Lang;
+  workflowPackKey: string | null;
+  meetingId: string | null;
+  onApproved: () => void;
+  abortIfInactive: () => boolean;
+  REVIEW_MAX_REVISION_SIGNALS_PER_ROUND: number;
+  REVIEW_MAX_REVISION_SIGNALS_PER_DEPT_PER_ROUND: number;
+  REVIEW_MAX_MEMO_ITEMS_PER_ROUND: number;
+  REVIEW_MAX_MEMO_ITEMS_PER_DEPT: number;
+  REVIEW_MAX_REMEDIATION_REQUESTS: number;
+};
 
 const REVIEW_DECISION_PENDING_LOG_PREFIX = "Decision inbox: review decision pending";
 
