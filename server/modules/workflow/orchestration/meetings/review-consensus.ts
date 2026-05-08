@@ -1,8 +1,59 @@
 import type { Lang } from "../../../../types/lang.ts";
+import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import { processReviewConsensusOutcome } from "./review-consensus-outcome.ts";
 import { toErrorMessage } from "../../../routes/validation.ts";
 
-type ReviewConsensusDeps = any;
+export type ReviewConsensusDeps = Pick<
+  RuntimeContext,
+  | "db"
+  | "reviewInFlight"
+  | "reviewRoundState"
+  | "getTaskReviewLeaders"
+  | "getTaskStatusById"
+  | "getReviewRoundMode"
+  | "scheduleNextReviewRound"
+  | "resolveProjectPath"
+  | "resolveLang"
+  | "runAgentOneShot"
+  | "chooseSafeReply"
+  | "appendTaskLog"
+  | "notifyCeo"
+  | "pickL"
+  | "l"
+  | "sendAgentMessage"
+  | "emitMeetingSpeech"
+  | "getAgentDisplayName"
+  | "getDeptName"
+  | "getRoleLabel"
+  | "appendMeetingMinuteEntry"
+  | "beginMeetingMinutes"
+  | "finishMeetingMinutes"
+  | "callLeadersToCeoOffice"
+  | "dismissLeadersFromCeoOffice"
+  | "wantsReviewRevision"
+  | "meetingReviewDecisionByAgent"
+  | "findLatestTranscriptContentByAgent"
+  | "isDeferrableReviewHold"
+  | "summarizeForMeetingBubble"
+  | "appendTaskProjectMemo"
+  | "appendTaskReviewFinalMemo"
+  | "collectRevisionMemoItems"
+  | "reserveReviewRevisionMemoItems"
+  | "loadRecentReviewRevisionMemoItems"
+  | "clearTaskWorkflowState"
+  | "isTaskWorkflowInterrupted"
+  | "randomDelay"
+  | "sleepMs"
+  | "buildMeetingPrompt"
+> & {
+  reviewMeetingOneShotTimeoutMs: number;
+  REVIEW_MAX_ROUNDS: number;
+  REVIEW_MAX_MEMO_ITEMS_PER_ROUND: number;
+  REVIEW_MAX_MEMO_ITEMS_PER_DEPT: number;
+  REVIEW_MAX_REMEDIATION_REQUESTS: number;
+  REVIEW_MAX_REVISION_SIGNALS_PER_DEPT_PER_ROUND: number;
+  REVIEW_MAX_REVISION_SIGNALS_PER_ROUND: number;
+};
 
 export function createReviewConsensusTools(deps: ReviewConsensusDeps) {
   const {

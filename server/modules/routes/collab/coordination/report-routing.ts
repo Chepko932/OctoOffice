@@ -1,9 +1,30 @@
 import { randomUUID } from "node:crypto";
 import { resolveWorkflowPackKeyForTask } from "../../../workflow/packs/task-pack-resolver.ts";
+import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { AgentRow } from "./types.ts";
 
 type ReportOutputFormat = "md";
-type ReportRoutingDeps = any;
+
+export type ReportRoutingDeps = Pick<
+  RuntimeContext,
+  | "db"
+  | "nowMs"
+  | "randomDelay"
+  | "resolveLang"
+  | "normalizeTextField"
+  | "recordTaskCreationAudit"
+  | "appendTaskLog"
+  | "getAgentDisplayName"
+  | "sendAgentMessage"
+  | "notifyCeo"
+  | "l"
+  | "pickL"
+  | "broadcast"
+  | "isTaskWorkflowInterrupted"
+  | "startTaskExecutionForAgent"
+> & {
+  detectProjectPath: (message: string) => string | null;
+};
 
 const REPORT_CLAUDE_PRIORITY_DEPTS = ["planning", "dev", "design", "qa"] as const;
 const REPORT_PLAYWRIGHT_MCP_REPO = "https://github.com/microsoft/playwright-mcp.git";
