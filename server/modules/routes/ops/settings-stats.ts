@@ -12,6 +12,61 @@ const OFFICE_PACK_PROFILES_KEY = "officePackProfiles";
 const OFFICE_PACK_SEED_INIT_KEY = "officePackSeedAgentsInitialized";
 const OFFICE_PACK_HYDRATED_PACKS_KEY = "officePackHydratedPacks";
 
+/**
+ * Allowlist of settings keys that authenticated callers may write through PUT /api/settings.
+ *
+ * SECURITY (T-004, #81): Without this allowlist, any authenticated caller could overwrite
+ * security-relevant rows in the `settings` table (e.g. `access_password_hash`, messenger
+ * tokens stored under internal keys, MCP server lists, OAuth bindings, receiver cursors).
+ *
+ * Categories:
+ *   - CompanySettings shape (src/types/index.ts → interface CompanySettings)
+ *   - Onboarding completion flag (written by SetupWizard)
+ *   - Per-feature configuration written from individual settings panels
+ *
+ * Internal keys explicitly NOT writable here (managed by other routes or server-side only):
+ *   access_password_hash, remote_session:*, mcp_servers, ceo_model,
+ *   telegramReceiverOffset, discordReceiverCursor, connector_capability_bindings,
+ *   officePackSeedAgentsInitialized
+ */
+export const ALLOWED_SETTING_KEYS: ReadonlySet<string> = new Set<string>([
+  // CompanySettings (general)
+  "companyName",
+  "ceoName",
+  "autoAssign",
+  "yoloMode",
+  "autoUpdateEnabled",
+  "autoUpdateNoticePending",
+  "oauthAutoSwap",
+  "theme",
+  "language",
+  "uiDensity",
+  "defaultProvider",
+  "officeWorkflowPack",
+  "defaultProjectPath",
+  "apiRequestTimeoutMs",
+  "taskExecutionTimeoutMs",
+  "autoUpdateCheckIntervalMin",
+  "providerModelConfig",
+  "roomThemes",
+  "messengerChannels",
+  "officePackProfiles",
+  "officePackHydratedPacks",
+  "departmentRoomAssignments",
+  "knowledgeAutoBindDefault",
+  "autonomousMode",
+  "autonomousMaxConcurrent",
+  "ceoOrchestratorEnabled",
+  "ceoOrchestratorIntervalMs",
+  "ceoOrchestratorModel",
+  // Onboarding wizard
+  "onboarding_completed",
+  // Per-feature panels
+  "comfyui_server_url",
+  "observability_config",
+  "github_oauth_client_id",
+]);
+
 function safeJsonParse(raw: string): unknown {
   try {
     return JSON.parse(raw);
@@ -125,6 +180,12 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
     const rows = db.prepare("SELECT key, value FROM settings").all() as { key: string; value: string }[];
     const settings: Record<string, unknown> = {};
     for (const row of rows) {
+      // SECURITY (T-004 review #2): Restrict GET to the same allowlist used by PUT.
+      // Without this filter, internal/sensitive keys (access_password_hash, mcp_servers,
+      // remote_session:*, telegramReceiverOffset, ceo_model, …) leak to authenticated
+      // clients, AND any round-trip GET → save resends them, tripping the PUT allowlist
+      // and breaking persistence (e2e: 01-settings.spec.ts).
+      if (!ALLOWED_SETTING_KEYS.has(row.key)) continue;
       try {
         const parsed = JSON.parse(row.value);
         settings[row.key] = row.key === MESSENGER_SETTINGS_KEY ? decryptMessengerChannelsForClient(parsed) : parsed;
@@ -140,6 +201,15 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
       return res.status(403).json({ ok: false, error: "csrf_token_invalid" });
     }
     const body = req.body ?? {};
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return res.status(400).json({ ok: false, error: "invalid_body" });
+    }
+    // Allowlist gate: reject unknown/internal keys before any DB write (T-004, #81).
+    for (const key of Object.keys(body)) {
+      if (!ALLOWED_SETTING_KEYS.has(key)) {
+        return res.status(400).json({ ok: false, error: "unknown_setting_key", key });
+      }
+    }
     const officePackProfilesInPayload = (body as Record<string, unknown>)[OFFICE_PACK_PROFILES_KEY];
     const selectedOfficePackInPayload = (body as Record<string, unknown>)["officeWorkflowPack"];
 
