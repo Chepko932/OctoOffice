@@ -1,3 +1,4 @@
+import type { Response } from "express";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { AgentRow } from "../../shared/types.ts";
 import { createHash } from "node:crypto";
@@ -79,7 +80,10 @@ export function registerTaskExecutionControlRoutes(deps: TaskExecutionControlRou
     randomDelay,
   } = deps;
 
-  function requireCsrfGuard(req: { method?: string; header(name: string): string | undefined }, res: any): boolean {
+  function requireCsrfGuard(
+    req: { method?: string; header(name: string): string | undefined },
+    res: Response,
+  ): boolean {
     if (!shouldRequireCsrf(req as any)) return true;
     if (hasValidCsrfToken(req as any)) return true;
     res.status(403).json({ error: "csrf_token_invalid" });
