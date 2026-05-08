@@ -141,8 +141,19 @@ export function registerDecisionInboxRoutes(ctx: RuntimeContext): DecisionInboxR
 
     // --- CEO follow-up routing ---
     if (followUpNote) {
-      const decision = await routeFollowUpViaCeo({ db, appendTaskLog }, taskId, followUpNote);
+      const routing = await routeFollowUpViaCeo({ db, appendTaskLog, metrics: __ctx.metrics }, taskId, followUpNote);
 
+      if (routing.decision === null) {
+        // Fall back to legacy direct-supplement path. Record the reason so
+        // operators have a trail for "why did the CEO not route this?".
+        appendTaskLog(
+          taskId,
+          "system",
+          `${logPrefix}: CEO follow-up routing skipped (reason: ${routing.reason}); falling back to direct supplement`,
+        );
+      }
+
+      const decision = routing.decision;
       if (decision) {
         // --- pipeline_reset ---
         if (decision.decision === "pipeline_reset" && decision.reset_from_phase) {
