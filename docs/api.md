@@ -2,7 +2,7 @@
 
 This document defines a contributor-facing API baseline for OctoOffice.
 It is intentionally compact and focused on frequently used endpoints.
-Current baseline target: `v2.5.2` (local snapshot, 2026-05-07).
+Current baseline target: `v2.6.0` (local snapshot, 2026-05-08).
 
 ## Base
 
