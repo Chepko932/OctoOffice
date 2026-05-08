@@ -157,6 +157,14 @@ function buildApp(opts: {
   const appendTaskLog = vi.fn();
   const nowMs = () => Date.now();
 
+  // Approve handler now calls stopActiveRun (C-003, #57). Provide the same
+  // process-management deps the production wiring supplies so the handler
+  // does not crash when no active process exists.
+  const activeProcesses = new Map();
+  const stopRequestedTasks = new Set<string>();
+  const killPidTree = vi.fn();
+  const endTaskExecutionSession = vi.fn();
+
   const deps = {
     app,
     db,
@@ -165,6 +173,10 @@ function buildApp(opts: {
     appendTaskLog,
     packRegistry: opts.packRegistry !== undefined ? opts.packRegistry : null,
     graphRunner: opts.graphRunner !== undefined ? opts.graphRunner : null,
+    activeProcesses,
+    stopRequestedTasks,
+    killPidTree,
+    endTaskExecutionSession,
   };
 
   // Cast to any to satisfy the strict RuntimeContext typing in the route
