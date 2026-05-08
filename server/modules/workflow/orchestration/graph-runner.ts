@@ -12,7 +12,7 @@ import type { NodeTypeRegistry } from "../../../node-types/node-type-registry.ts
 import type { NodeExecuteContext } from "../../../node-types/node-type-interface.ts";
 import { logger } from "../../../observability/logger.ts";
 import { notifyPhaseApprovalNeeded } from "../../../gateway/client.ts";
-import { parseInputRef } from "./graph-builder.ts";
+import { parseInputRef } from "../../../packs/graph-builder.ts";
 import { bridgeArtifactsForPhase, resolveArtifactRef } from "./artifact-bridge.ts";
 import { createTaskPhaseLock } from "./phase-lock.ts";
 

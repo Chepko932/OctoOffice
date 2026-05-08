@@ -8,7 +8,7 @@ import type { PackRegistry } from "../../../packs/pack-registry.ts";
 import type { ConnectorRegistry } from "../../../connectors/registry.ts";
 import type { NodeTypeRegistry } from "../../../node-types/node-type-registry.ts";
 import { PackDefinitionSchema } from "../../../packs/pack-schema.ts";
-import { buildGraph } from "../../workflow/orchestration/graph-builder.ts";
+import { buildGraph } from "../../../packs/graph-builder.ts";
 import { PackLoader, type LoadedPack } from "../../../packs/pack-loader.ts";
 import { resolveSessionWorkflowPackFromDb } from "../../../messenger/session-agent-routing.ts";
 import { shouldRequireCsrf, hasValidCsrfToken } from "../../../security/auth.ts";

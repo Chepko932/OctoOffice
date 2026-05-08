@@ -6,7 +6,7 @@ import {
   assertAcyclic,
   assertReferentialIntegrity,
   PackValidationError,
-} from "../../../modules/workflow/orchestration/graph-builder.ts";
+} from "../../../packs/graph-builder.ts";
 import type { Phase } from "../../../packs/pack-schema.ts";
 
 // ---------------------------------------------------------------------------
