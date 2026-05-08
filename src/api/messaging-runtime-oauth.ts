@@ -379,23 +379,30 @@ export async function pollGitHubDevice(stateId: string): Promise<DevicePollResul
 // CLI Auth (Claude / Codex / Gemini dashboard login)
 // ---------------------------------------------------------------------------
 
-export async function startCliAuth(provider: string): Promise<{
+export type StartCliAuthResult = {
   sessionId: string;
   verificationUrl: string | null;
   deviceCode: string | null;
   needsInput: boolean;
   rawOutput: string;
-}> {
-  return post(`/api/ops/cli-auth/${provider}/start`) as Promise<any>;
+};
+
+export async function startCliAuth(provider: string): Promise<StartCliAuthResult> {
+  return post<StartCliAuthResult>(`/api/ops/cli-auth/${provider}/start`);
 }
 
-export async function pollCliAuthStatus(
-  provider: string,
-  sessionId: string,
-): Promise<{ status: string; authenticated: boolean; error: string | null; needsInput: boolean; rawOutput: string }> {
+export type PollCliAuthStatusResult = {
+  status: string;
+  authenticated: boolean;
+  error: string | null;
+  needsInput: boolean;
+  rawOutput: string;
+};
+
+export async function pollCliAuthStatus(provider: string, sessionId: string): Promise<PollCliAuthStatusResult> {
   const resp = await fetch(`/api/ops/cli-auth/${provider}/status/${sessionId}`);
   if (!resp.ok) throw new Error(`Poll failed: ${resp.status}`);
-  return resp.json() as Promise<any>;
+  return resp.json() as Promise<PollCliAuthStatusResult>;
 }
 
 export async function sendCliAuthInput(
@@ -403,19 +410,19 @@ export async function sendCliAuthInput(
   sessionId: string,
   input: string,
 ): Promise<{ sent: boolean; error?: string }> {
-  return post(`/api/ops/cli-auth/${provider}/input/${sessionId}`, { input }) as Promise<any>;
+  return post<{ sent: boolean; error?: string }>(`/api/ops/cli-auth/${provider}/input/${sessionId}`, { input });
 }
 
 export async function cancelCliAuth(provider: string, sessionId: string): Promise<{ cancelled: boolean }> {
-  return post(`/api/ops/cli-auth/${provider}/cancel/${sessionId}`) as Promise<any>;
+  return post<{ cancelled: boolean }>(`/api/ops/cli-auth/${provider}/cancel/${sessionId}`);
 }
 
 export async function saveCodexApiKey(apiKey: string): Promise<{ authenticated: boolean }> {
-  return post("/api/ops/cli-auth/codex/api-key", { apiKey }) as Promise<any>;
+  return post<{ authenticated: boolean }>("/api/ops/cli-auth/codex/api-key", { apiKey });
 }
 
 export async function saveClaudeApiKey(apiKey: string): Promise<{ authenticated: boolean }> {
-  return post("/api/ops/cli-auth/claude/api-key", { apiKey }) as Promise<any>;
+  return post<{ authenticated: boolean }>("/api/ops/cli-auth/claude/api-key", { apiKey });
 }
 
 // OAuth Models
