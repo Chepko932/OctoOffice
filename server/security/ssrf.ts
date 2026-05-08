@@ -1,3 +1,6 @@
+import dns from "node:dns";
+import net from "node:net";
+
 /**
  * Block SSRF targets.
  *
@@ -14,6 +17,11 @@
  *    where localhost / RFC 1918 addresses are normal and expected.
  *
  * Returns true if the URL should be blocked.
+ *
+ * NOTE: This is a string-based check on the URL hostname only. It does not
+ * resolve DNS, so a hostname that resolves to a blocked IP at fetch time will
+ * pass this check.  For DNS-rebinding-safe validation, also call
+ * {@link assertSsrfSafeUrl}, which resolves the hostname and validates the IP(s).
  */
 export function isBlockedSsrfTarget(urlStr: string, options?: { allowLocal?: boolean }): boolean {
   try {
@@ -73,4 +81,115 @@ function isBlockedIpv4(host: string): boolean {
     if (a === 169 && b === 254) return true;
   }
   return false;
+}
+
+/**
+ * Error thrown by {@link assertSsrfSafeUrl} when the URL or any of its
+ * resolved IP addresses fall inside a blocked range.  Callers can
+ * `instanceof`-check this to convert the error into a 400 response with a
+ * stable shape.
+ */
+export class SsrfBlockedError extends Error {
+  readonly code = "SSRF_BLOCKED";
+  constructor(message: string) {
+    super(message);
+    this.name = "SsrfBlockedError";
+  }
+}
+
+/**
+ * Decide whether a literal IP address (IPv4 or IPv6) is blocked given the
+ * strict/allowLocal mode.  Used both for direct-IP URLs and for IPs returned
+ * by `dns.lookup`.
+ */
+function isBlockedIp(ip: string, options?: { allowLocal?: boolean }): boolean {
+  const family = net.isIP(ip);
+  if (family === 0) {
+    // Not a valid IP literal — treat as blocked to be safe.
+    return true;
+  }
+
+  const lower = ip.toLowerCase();
+
+  // Always block cloud metadata IP regardless of mode.
+  if (lower === "169.254.169.254") return true;
+
+  if (options?.allowLocal) return false;
+
+  if (family === 4) {
+    if (lower === "0.0.0.0") return true;
+    return isBlockedIpv4(lower);
+  }
+
+  // IPv6
+  if (lower === "::1" || lower === "::") return true;
+  if (lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd")) return true;
+  if (lower.startsWith("::ffff:")) {
+    const mapped = lower.slice(7);
+    if (isBlockedIpv4(mapped)) return true;
+    if (isBlockedIpv4FromHexGroups(mapped)) return true;
+  }
+  return false;
+}
+
+/**
+ * DNS-rebinding-safe SSRF validation.
+ *
+ * Resolves the URL hostname via `dns.lookup` and rejects if any returned IP
+ * (A/AAAA) falls inside a blocked range.  Use this BEFORE issuing an outbound
+ * fetch from a strict-mode call site (e.g. external API providers) to close
+ * the window where an attacker controlling DNS can serve a benign IP at check
+ * time and a private/metadata IP at fetch time.
+ *
+ * For literal-IP URLs, no DNS lookup is performed — the IP itself is checked.
+ *
+ * Note: a small TOCTOU window remains between this resolution and the actual
+ * fetch.  This helper is the cheap, broadly-compatible fast-fail; for maximum
+ * safety, additionally pin the resolved IP via a custom HTTP agent.
+ *
+ * @throws {SsrfBlockedError}
+ */
+export async function assertSsrfSafeUrl(urlStr: string, options?: { allowLocal?: boolean }): Promise<void> {
+  let parsed: URL;
+  try {
+    parsed = new URL(urlStr);
+  } catch {
+    throw new SsrfBlockedError(`Invalid URL: ${urlStr}`);
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  const bare = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+
+  // Cheap fast-fail: catch obvious string-based blocks (localhost,
+  // metadata.google.internal, direct private-IP literals, etc.) without a
+  // DNS round-trip.
+  if (isBlockedSsrfTarget(urlStr, options)) {
+    throw new SsrfBlockedError(`URL targets a blocked address range: ${urlStr}`);
+  }
+
+  // If the host is a literal IP, the string check above already validated it.
+  // Skip DNS lookup entirely.
+  if (net.isIP(bare) !== 0) {
+    return;
+  }
+
+  let resolved: dns.LookupAddress[];
+  try {
+    resolved = await dns.promises.lookup(bare, { all: true });
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new SsrfBlockedError(`DNS lookup failed for ${bare}: ${detail}`);
+  }
+
+  if (!Array.isArray(resolved) || resolved.length === 0) {
+    throw new SsrfBlockedError(`No DNS records returned for ${bare}`);
+  }
+
+  for (const entry of resolved) {
+    if (isBlockedIp(entry.address, options)) {
+      throw new SsrfBlockedError(
+        `Hostname ${bare} resolved to blocked address ${entry.address} (DNS rebinding protection)`,
+      );
+    }
+  }
 }

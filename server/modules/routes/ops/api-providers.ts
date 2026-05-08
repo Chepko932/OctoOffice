@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod/v4";
 import { decryptSecret, encryptSecret } from "../../../oauth/helpers.ts";
 import { shouldRequireCsrf, hasValidCsrfToken } from "../../../security/auth.ts";
-import { isBlockedSsrfTarget } from "../../../security/ssrf.ts";
+import { isBlockedSsrfTarget, assertSsrfSafeUrl, SsrfBlockedError } from "../../../security/ssrf.ts";
 
 type ApiProviderPreset = {
   base_url: string;
@@ -293,6 +293,17 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
         .status(400)
         .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
+    // DNS-resolved follow-up to defeat rebinding (A-002).
+    try {
+      await assertSsrfSafeUrl(url, { allowLocal: !!row.allow_local });
+    } catch (err) {
+      if (err instanceof SsrfBlockedError) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      }
+      throw err;
+    }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);
 
@@ -342,6 +353,17 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
       return res
         .status(400)
         .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+    }
+    // DNS-resolved follow-up to defeat rebinding (A-002).
+    try {
+      await assertSsrfSafeUrl(url, { allowLocal: !!row.allow_local });
+    } catch (err) {
+      if (err instanceof SsrfBlockedError) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      }
+      throw err;
     }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);

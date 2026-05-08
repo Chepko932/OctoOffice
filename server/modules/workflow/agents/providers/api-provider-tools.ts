@@ -5,7 +5,7 @@ import { decryptSecret } from "../../../../oauth/helpers.ts";
 import type { ApiProviderRow } from "./types.ts";
 import { toErrorMessage } from "../../../routes/validation.ts";
 import { logger } from "../../../../observability/logger.ts";
-import { isBlockedSsrfTarget } from "../../../../security/ssrf.ts";
+import { isBlockedSsrfTarget, assertSsrfSafeUrl, SsrfBlockedError } from "../../../../security/ssrf.ts";
 
 const log = logger.child({ module: "workflow-agents" });
 
@@ -223,8 +223,18 @@ export function createApiProviderTools(deps: CreateApiProviderToolsDeps) {
 
     // SSRF check: strict by default, but allow local/private targets when the
     // provider has allow_local enabled (e.g. Ollama, LM Studio, local gateways).
+    // Cheap string-based fast-fail first…
     if (isBlockedSsrfTarget(req.url, { allowLocal: !!provider.allow_local })) {
       throw new Error(`API provider '${provider.name}' base_url targets a blocked address range (SSRF protection)`);
+    }
+    // …then resolve DNS to defeat rebinding attacks (A-002).
+    try {
+      await assertSsrfSafeUrl(req.url, { allowLocal: !!provider.allow_local });
+    } catch (err) {
+      if (err instanceof SsrfBlockedError) {
+        throw new Error(`API provider '${provider.name}' base_url targets a blocked address range (SSRF protection)`);
+      }
+      throw err;
     }
 
     const resp = await fetch(req.url, {
