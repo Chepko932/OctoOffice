@@ -27,7 +27,7 @@ export function useAgentLayer(
 
     const generation = ++generationRef.current;
 
-    agents.forEach(async (agent) => {
+    const loadAgentSprite = async (agent: Agent): Promise<void> => {
       if (agentSpritesRef.current.has(agent.id)) return;
 
       const agentCont = new Container();
@@ -125,6 +125,20 @@ export function useAgentLayer(
       const layer = agentLayerRef.current ?? world;
       layer.addChild(agentCont);
       agentSpritesRef.current.set(agent.id, agentCont);
+    };
+
+    // Track per-agent rejections so a single failure doesn't drop the whole batch
+    // unobserved. We isolate failures per agent (so others still load) and log
+    // any errors at the batch level.
+    Promise.all(
+      agents.map((agent) =>
+        loadAgentSprite(agent).catch((err: unknown) => {
+          console.error(`[useAgentLayer] failed to load sprite for agent ${agent.id}:`, err);
+        }),
+      ),
+    ).catch((err: unknown) => {
+      // Defensive: should be unreachable because per-agent catches above swallow rejections.
+      console.error("[useAgentLayer] unexpected sprite-load batch failure:", err);
     });
 
     // Remove departed agents
