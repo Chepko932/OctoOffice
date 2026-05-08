@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
+import type { DbLike } from "../../../types/db-like.ts";
 import type { AdapterRegistry } from "../../../adapters/index.ts";
 import { isCliAdapter } from "../../../adapters/index.ts";
 import type { MetricsCollector } from "../../../observability/metrics.ts";
@@ -11,7 +12,7 @@ import { TokenAccumulator } from "./token-accumulator.ts";
 const log = logger.child({ module: "cli-runtime" });
 
 type CliRuntimeDeps = {
-  db: any;
+  db: DbLike;
   logsDir: string;
   adapterRegistry: AdapterRegistry;
   clearCliOutputDedup: (taskId: string) => void;

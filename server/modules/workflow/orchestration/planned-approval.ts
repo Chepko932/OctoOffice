@@ -1,9 +1,10 @@
+import type { DbLike } from "../../../types/db-like.ts";
 import { toErrorMessage } from "../../routes/validation.ts";
 
 type CreatePlannedApprovalToolsDeps = {
   reviewInFlight: Set<string>;
   reviewRoundState: Map<string, number>;
-  db: any;
+  db: DbLike;
   getTaskReviewLeaders: (...args: any[]) => any[];
   resolveProjectPath: (...args: any[]) => any;
   resolveLang: (...args: any[]) => any;

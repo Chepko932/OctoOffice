@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../types/db-like.ts";
 import { isLang, type Lang } from "../../../types/lang.ts";
 
 export type L10n = Record<Lang, string[]>;
@@ -10,7 +11,7 @@ export type DirectivePolicy = {
 };
 
 interface LanguagePolicyDeps {
-  db: any;
+  db: DbLike;
 }
 
 const ROLE_LABEL: Record<string, string> = {

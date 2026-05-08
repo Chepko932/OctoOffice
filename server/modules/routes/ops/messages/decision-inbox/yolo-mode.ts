@@ -1,4 +1,3 @@
-import type { DatabaseSync } from "node:sqlite";
 import type { DecisionInboxRouteItem } from "./types.ts";
 
 export type DecisionApplyResult = {
@@ -40,7 +39,7 @@ function normalizeBooleanLike(value: unknown): boolean | null {
   return null;
 }
 
-export function readYoloModeEnabled(db: Pick<DatabaseSync, "prepare">): boolean {
+export function readYoloModeEnabled(db: { prepare: (sql: string) => { get: (...args: any[]) => unknown } }): boolean {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'yoloMode' LIMIT 1").get() as
     | { value?: unknown }
     | undefined;

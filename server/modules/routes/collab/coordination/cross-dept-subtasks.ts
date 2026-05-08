@@ -1,5 +1,7 @@
+import type { DbLike } from "../../../../types/db-like.ts";
+
 type CrossDeptSubtaskDeps = {
-  db: any;
+  db: DbLike;
   nowMs: () => number;
   broadcast: (event: string, payload: unknown) => void;
   delegatedTaskToSubtask: Map<string, string>;
