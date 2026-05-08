@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import yaml from "js-yaml";
 import { PackDefinitionSchema, type PackDefinition } from "./pack-schema.ts";
-import { buildGraph, type PackGraph } from "../modules/workflow/orchestration/graph-builder.ts";
+import { buildGraph, type PackGraph } from "./graph-builder.ts";
 
 // ---------------------------------------------------------------------------
 // Types

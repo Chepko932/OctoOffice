@@ -1,6 +1,6 @@
 import { readFile, readdir, realpath } from "node:fs/promises";
 import { join, dirname, basename, extname, resolve as pathResolve, sep } from "node:path";
-import { parseInputRef } from "./graph-builder.ts";
+import { parseInputRef } from "../../../packs/graph-builder.ts";
 import type { PhaseOutput } from "../../../packs/pack-schema.ts";
 
 // ---------------------------------------------------------------------------

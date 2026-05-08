@@ -1,4 +1,4 @@
-import type { Phase } from "../../../packs/pack-schema.ts";
+import type { Phase } from "./pack-schema.ts";
 
 // ---------------------------------------------------------------------------
 // Custom error
