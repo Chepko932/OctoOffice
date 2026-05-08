@@ -382,9 +382,9 @@ function AppAuthenticated() {
     [],
   );
   const handleOpenActiveMeetingMinutes = useCallback((taskId: string) => setTaskPanel({ taskId, tab: "minutes" }), []);
-  const handleSelectServer = useCallback((server: ServerNode) => {
+  const handleSelectServer = useCallback((server: ServerNode | null) => {
     setSelectedServer(server);
-    setShowServerPanel(true);
+    setShowServerPanel(server !== null);
   }, []);
   const handleSelectDepartmentLayout = useCallback((department: Department) => setSelectedDepartment(department), []);
   const handleOpenTerminalPanel = useCallback((taskId: string) => setTaskPanel({ taskId, tab: "terminal" }), []);
@@ -402,7 +402,7 @@ function AppAuthenticated() {
   }, [labels.effectiveUpdateStatus?.latest_version]);
   const handleCloseChat = useCallback(() => setShowChat(false), []);
   const handleOpenChat = useCallback(
-    (agent: Agent | null) => {
+    (agent?: Agent) => {
       if (agent) {
         actions.handleOpenChat(agent);
       } else {
