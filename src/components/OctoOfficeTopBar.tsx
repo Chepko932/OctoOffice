@@ -118,8 +118,8 @@ export default function OctoOfficeTopBar({
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     padding: 0,
     border: "none",
     borderRadius: 6,
@@ -193,7 +193,7 @@ export default function OctoOfficeTopBar({
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 2,
+          gap: 6,
           flexShrink: 0,
         }}
       >
@@ -206,7 +206,8 @@ export default function OctoOfficeTopBar({
               onClick={() => onChangeView(tab.key)}
               style={{
                 position: "relative",
-                height: 30,
+                height: 32,
+                margin: 2,
                 padding: "0 10px",
                 border: "none",
                 borderRadius: 6,
@@ -267,7 +268,7 @@ export default function OctoOfficeTopBar({
           display: "inline-flex",
           alignItems: "center",
           gap: 5,
-          height: 28,
+          height: 32,
           padding: "0 12px",
           border: "1px solid var(--accent)",
           borderRadius: 6,
