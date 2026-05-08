@@ -1,35 +1,14 @@
-export type ComfyUiJobResult = {
-  status: "success" | "error" | "timeout";
-  outputs: Array<{ filename: string; subfolder: string; type: string }>;
-  executionTimeMs: number;
-  error?: string;
-};
+/**
+ * @deprecated The canonical ComfyUI types now live in
+ * `server/connectors/built-in/comfyui/types.ts` (the connectors/ layer).
+ * This module is kept as a thin re-export for backwards compatibility and
+ * will be removed in a follow-up cleanup PR. New code should import directly
+ * from the connectors/ path.
+ */
 
-export type ComfyUiParameterMapping = {
-  paramKey: string;
-  nodeId: string;
-  inputKey: string;
-  description: string;
-  defaultValue?: unknown;
-};
-
-export type ComfyUiWorkflowConfig = {
-  id: string;
-  name: string;
-  workflowType: "text2img" | "img2video" | "text2speech" | "custom";
-  workflowJson: Record<string, unknown>;
-  parameterMappings: ComfyUiParameterMapping[];
-  defaultServerId?: string;
-};
-
-export type ComfyUiWorkflowRow = {
-  id: string;
-  name: string;
-  workflow_type: "text2img" | "img2video" | "text2speech" | "custom";
-  workflow_json: string;
-  parameter_mappings_json: string;
-  default_server_id: string | null;
-  enabled: number;
-  created_at: number;
-  updated_at: number;
-};
+export type {
+  ComfyUiJobResult,
+  ComfyUiParameterMapping,
+  ComfyUiWorkflowConfig,
+  ComfyUiWorkflowRow,
+} from "../../../connectors/built-in/comfyui/types.ts";

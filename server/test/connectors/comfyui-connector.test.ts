@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { ConnectorExecuteResult } from "../../connectors/connector-interface.ts";
 
-// Mock the existing comfyui functions before importing the connector
-vi.mock("../../modules/workflow/comfyui/comfyui-connector.ts", () => ({
+// Mock the comfyui HTTP helpers before importing the connector. The canonical
+// location is now server/connectors/built-in/comfyui/http.ts (the connector
+// imports directly from there). The legacy modules/workflow/comfyui/ path is
+// kept as a deprecated re-export only.
+vi.mock("../../connectors/built-in/comfyui/http.ts", () => ({
   submitWorkflow: vi.fn().mockResolvedValue({ promptId: "test-prompt-id" }),
   pollJobCompletion: vi.fn().mockResolvedValue({
     status: "success",
@@ -18,7 +21,7 @@ const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
 import { comfyuiConnector } from "../../connectors/built-in/comfyui/connector.ts";
-import { submitWorkflow, pollJobCompletion, downloadOutput } from "../../modules/workflow/comfyui/comfyui-connector.ts";
+import { submitWorkflow, pollJobCompletion, downloadOutput } from "../../connectors/built-in/comfyui/http.ts";
 
 describe("comfyuiConnector", () => {
   beforeEach(() => {
