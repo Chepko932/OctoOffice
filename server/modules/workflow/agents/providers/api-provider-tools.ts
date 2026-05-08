@@ -5,7 +5,8 @@ import { decryptSecret } from "../../../../oauth/helpers.ts";
 import type { ApiProviderRow } from "./types.ts";
 import { toErrorMessage } from "../../../routes/validation.ts";
 import { logger } from "../../../../observability/logger.ts";
-import { isBlockedSsrfTarget } from "../../../../security/ssrf.ts";
+import { isBlockedSsrfTarget, SsrfBlockedError } from "../../../../security/ssrf.ts";
+import { safeFetch } from "../../../../security/safe-fetch.ts";
 
 const log = logger.child({ module: "workflow-agents" });
 
@@ -223,16 +224,29 @@ export function createApiProviderTools(deps: CreateApiProviderToolsDeps) {
 
     // SSRF check: strict by default, but allow local/private targets when the
     // provider has allow_local enabled (e.g. Ollama, LM Studio, local gateways).
+    // Cheap string-based fast-fail first…
     if (isBlockedSsrfTarget(req.url, { allowLocal: !!provider.allow_local })) {
       throw new Error(`API provider '${provider.name}' base_url targets a blocked address range (SSRF protection)`);
     }
-
-    const resp = await fetch(req.url, {
-      method: "POST",
-      headers: req.headers,
-      body: req.body,
-      signal,
-    });
+    // …then resolve DNS AND pin the IP through the dispatcher to defeat
+    // rebinding attacks (A-002).  safeFetch() runs assertSsrfSafeUrl() and
+    // then carries the validated IP into undici's connect.lookup so the
+    // underlying TCP connect cannot re-resolve to a private/metadata IP.
+    let resp: Response;
+    try {
+      resp = await safeFetch(req.url, {
+        method: "POST",
+        headers: req.headers,
+        body: req.body,
+        signal,
+        allowLocal: !!provider.allow_local,
+      });
+    } catch (err) {
+      if (err instanceof SsrfBlockedError) {
+        throw new Error(`API provider '${provider.name}' base_url targets a blocked address range (SSRF protection)`);
+      }
+      throw err;
+    }
 
     if (!resp.ok) {
       const text = await resp.text();
