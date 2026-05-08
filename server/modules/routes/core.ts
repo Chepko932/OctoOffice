@@ -336,6 +336,7 @@ export function registerRoutesPartA(ctx: RuntimeContext): Record<string, never> 
     stopRequestedTasks: __ctx.stopRequestedTasks,
     killPidTree: __ctx.killPidTree,
     endTaskExecutionSession: __ctx.endTaskExecutionSession,
+    runTask: __ctx.runTask,
   } as any);
 
   registerGitHubRoutes({

@@ -3,7 +3,6 @@ import type { DatabaseSync } from "node:sqlite";
 import type { ChildProcess } from "node:child_process";
 import type { PackRegistry } from "../../../../packs/pack-registry.ts";
 import type { GraphRunner } from "../../../workflow/orchestration/graph-runner.ts";
-import { PORT, SESSION_AUTH_TOKEN } from "../../../../config/runtime.ts";
 import { requireAuth } from "../../../../security/auth.ts";
 import { wrapDatabaseSync } from "../../../workflow/orchestration/graph-runner.ts";
 
@@ -36,6 +35,11 @@ export interface PhaseApprovalRouteDeps {
   stopRequestedTasks: Set<string>;
   killPidTree(pid: number): void;
   endTaskExecutionSession(taskId: string, reason?: string): void;
+  /**
+   * Programmatic task re-run (replaces the legacy HTTP self-fetch loop).
+   * Wired from the lifecycle composition; mirrors `RunCompleteDeps.runTask`.
+   */
+  runTask(taskId: string): Promise<void>;
 }
 
 export function registerPhaseApprovalRoutes(deps: PhaseApprovalRouteDeps): void {
@@ -179,21 +183,14 @@ export function registerPhaseApprovalRoutes(deps: PhaseApprovalRouteDeps): void 
           const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId);
           broadcast("task_update", updatedTask);
 
-          // Trigger re-run via internal HTTP call (same pattern as run-complete-handler)
+          // Trigger re-run via direct deps.runTask call (mirrors run-complete-handler).
+          // The 2.5s delay matches run-complete-handler's pendingReRun timing so
+          // pre-existing settle/cleanup behavior is preserved.
           setTimeout(() => {
-            try {
-              const port = PORT;
-              fetch(`http://127.0.0.1:${port}/api/tasks/${taskId}/run`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${SESSION_AUTH_TOKEN}` },
-              }).catch((err: unknown) => {
-                const msg = err instanceof Error ? err.message : String(err);
-                appendTaskLog(taskId, "error", `Phase approval re-run trigger failed: ${msg}`);
-              });
-            } catch (err: unknown) {
+            deps.runTask(taskId).catch((err: unknown) => {
               const msg = err instanceof Error ? err.message : String(err);
-              appendTaskLog(taskId, "error", `Phase approval re-run trigger exception: ${msg}`);
-            }
+              appendTaskLog(taskId, "error", `Phase approval re-run trigger failed: ${msg}`);
+            });
           }, 2500);
         }
       }
