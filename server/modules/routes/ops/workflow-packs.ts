@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import yaml from "js-yaml";
+import { z } from "zod/v4";
 import type { Express } from "express";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import type { AdapterRegistry } from "../../../adapters/index.ts";
@@ -50,6 +51,26 @@ const SAFE_PHASE_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
 /** Validate language code — e.g. "en", "de", "pt-br" */
 const SAFE_LANG = /^[a-z]{2}(-[a-z]{2})?$/;
+
+/** Hard cap on number of phase positions persisted in a single PUT (DoS guard). */
+export const MAX_POSITIONS_KEYS = 200;
+
+/**
+ * Schema for `PUT /api/ops/workflow-packs/:key/positions` body.
+ * Shape: `Record<phaseId, { x: number, y: number }>` with finite numbers and
+ * a hard cap on the number of entries to bound disk writes.
+ */
+export const PositionsBodySchema = z
+  .record(
+    z.string().min(1).max(64),
+    z.strictObject({
+      x: z.number().finite(),
+      y: z.number().finite(),
+    }),
+  )
+  .refine((obj) => Object.keys(obj).length <= MAX_POSITIONS_KEYS, {
+    message: `too_many_positions (max ${MAX_POSITIONS_KEYS})`,
+  });
 
 function assertSafePackKey(key: string): void {
   if (!SAFE_PACK_KEY.test(key) || key.length === 0 || key.length > 64) {
@@ -648,11 +669,16 @@ export function registerWorkflowPackRoutes(ctx: WorkflowPackRouteBaseDeps): void
       return res.status(404).json({ error: "Pack not found" });
     }
 
+    const parsed = PositionsBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "invalid_positions_body", details: parsed.error.issues });
+    }
+
     const posDir = safeCommunityPath(key);
     if (!fs.existsSync(posDir)) fs.mkdirSync(posDir, { recursive: true });
 
     const posPath = path.join(posDir, ".positions.json");
-    fs.writeFileSync(posPath, JSON.stringify(req.body, null, 2));
+    fs.writeFileSync(posPath, JSON.stringify(parsed.data, null, 2));
     res.json({ ok: true });
   });
 
