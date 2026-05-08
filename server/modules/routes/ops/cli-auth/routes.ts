@@ -2,6 +2,7 @@ import type { Express } from "express";
 import type { UtilContext } from "../../../../types/runtime-context-domains.ts";
 import { CliAuthRunner } from "./cli-auth-runner.ts";
 import { validateCliApiKey } from "./api-key-validation.ts";
+import { toErrorMessage } from "../../validation.ts";
 
 const VALID_PROVIDERS = ["claude", "codex", "gemini"];
 
@@ -22,11 +23,12 @@ export function registerCliAuthRoutes(ctx: CliAuthRouteDeps) {
     try {
       const result = await runner.startSession(provider);
       res.json(result);
-    } catch (err: any) {
-      if (err.message?.includes("already running")) {
-        return res.status(409).json({ error: err.message });
+    } catch (err: unknown) {
+      const message = toErrorMessage(err);
+      if (message.includes("already running")) {
+        return res.status(409).json({ error: message });
       }
-      res.status(400).json({ error: err.message ?? "Failed to start auth session" });
+      res.status(400).json({ error: message || "Failed to start auth session" });
     }
   });
 
@@ -79,8 +81,8 @@ export function registerCliAuthRoutes(ctx: CliAuthRouteDeps) {
       const cliResult = await detectAllCli();
       const authenticated = cliResult.codex?.authenticated ?? false;
       res.json({ authenticated });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message ?? "Failed to save API key" });
+    } catch (err: unknown) {
+      res.status(500).json({ error: toErrorMessage(err) || "Failed to save API key" });
     }
   });
 
@@ -121,8 +123,8 @@ export function registerCliAuthRoutes(ctx: CliAuthRouteDeps) {
       const cliResult = await detectAllCli();
       const authenticated = cliResult.claude?.authenticated ?? false;
       res.json({ authenticated });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message ?? "Failed to save API key" });
+    } catch (err: unknown) {
+      res.status(500).json({ error: toErrorMessage(err) || "Failed to save API key" });
     }
   });
 }
