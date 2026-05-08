@@ -1,5 +1,4 @@
 import { useState, useRef, useMemo, useCallback, useEffect } from "react";
-import type { DecisionInboxItem } from "./components/chat/decision-inbox";
 import { useWebSocket } from "./hooks/useWebSocket";
 import type {
   Department,
@@ -17,21 +16,14 @@ import type {
   CrossDeptDelivery,
   CeoOfficeCall,
   AutonomousActionEvent,
-  OfficePackProfile,
   RoomTheme,
-  WorkflowPackKey,
 } from "./types";
 import type { TaskReportDetail } from "./api";
 import * as api from "./api";
-import { detectBrowserLanguage, normalizeLanguage } from "./i18n";
+import { detectBrowserLanguage } from "./i18n";
 import { useTheme } from "./ThemeContext";
-import { ROOM_THEMES_STORAGE_KEY, UPDATE_BANNER_DISMISS_STORAGE_KEY } from "./app/constants";
-import {
-  detectRuntimeOs,
-  isForceUpdateBannerEnabled,
-  mergeSettingsWithDefaults,
-  readStoredRoomThemes,
-} from "./app/utils";
+import { UPDATE_BANNER_DISMISS_STORAGE_KEY } from "./app/constants";
+import { detectRuntimeOs, isForceUpdateBannerEnabled, mergeSettingsWithDefaults } from "./app/utils";
 import type { OAuthCallbackResult, RuntimeOs, RoomThemeMap, TaskPanelTab, View } from "./app/types";
 import { useRealtimeSync } from "./app/useRealtimeSync";
 import { useAppLabels } from "./app/useAppLabels";
@@ -47,13 +39,10 @@ import { useAppViewEffects } from "./app/useAppViewEffects";
 import { useAppBootstrapData } from "./app/useAppBootstrapData";
 import { useLiveSyncScheduler } from "./app/useLiveSyncScheduler";
 import { resolvePackAgentViews, resolvePackDepartmentsForDisplay } from "./app/office-pack-display";
-import {
-  buildOfficePackPresentation,
-  buildOfficePackStarterAgents,
-  getOfficePackMeta,
-  normalizeOfficeWorkflowPack,
-  resolveOfficePackSeedProvider,
-} from "./app/office-workflow-pack";
+import { normalizeOfficeWorkflowPack } from "./app/office-workflow-pack";
+import { RoomThemesProvider, useRoomThemes } from "./app/contexts/RoomThemesContext";
+import { DecisionInboxProvider, useDecisionInbox } from "./app/contexts/DecisionInboxContext";
+import { useOfficePackBootstrap } from "./app/hooks/useOfficePackBootstrap";
 import { getSetupStatus, type SetupStatus } from "./api/messaging-runtime-oauth";
 import SetupWizard from "./components/onboarding/SetupWizard";
 import LoginPage from "./pages/LoginPage";
@@ -95,13 +84,36 @@ export default function App() {
     );
   }
 
-  return <AppAuthenticated />;
+  return (
+    <RoomThemesProvider>
+      <DecisionInboxProvider>
+        <AppAuthenticated />
+      </DecisionInboxProvider>
+    </RoomThemesProvider>
+  );
 }
 
 function AppAuthenticated() {
   const { theme, toggleTheme, setTheme } = useTheme();
-  const initialRoomThemes = useMemo(() => readStoredRoomThemes(), []);
-  const hasLocalRoomThemesRef = useRef<boolean>(initialRoomThemes.hasStored);
+  const {
+    customRoomThemes,
+    setCustomRoomThemes,
+    activeRoomThemeTargetId,
+    setActiveRoomThemeTargetId,
+    hasLocalRoomThemesRef,
+    initialRoomThemes,
+    handleRoomThemeChange,
+  } = useRoomThemes();
+  const {
+    showDecisionInbox,
+    setShowDecisionInbox,
+    decisionInboxLoading,
+    setDecisionInboxLoading,
+    decisionInboxItems,
+    setDecisionInboxItems,
+    decisionReplyBusyKey,
+    setDecisionReplyBusyKey,
+  } = useDecisionInbox();
   const [view, setView] = useState<View>("office");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -137,16 +149,9 @@ function AppAuthenticated() {
   const [showReportHistory, setShowReportHistory] = useState(false);
   const [showAgentStatus, setShowAgentStatus] = useState(false);
   const [showRoomManager, setShowRoomManager] = useState(false);
-  const [showDecisionInbox, setShowDecisionInbox] = useState(false);
-  const [decisionInboxLoading, setDecisionInboxLoading] = useState(false);
-  const [decisionInboxItems, setDecisionInboxItems] = useState<DecisionInboxItem[]>([]);
-  const [decisionReplyBusyKey, setDecisionReplyBusyKey] = useState<string | null>(null);
-  const [activeRoomThemeTargetId, setActiveRoomThemeTargetId] = useState<string | null>(null);
-  const [customRoomThemes, setCustomRoomThemes] = useState<RoomThemeMap>(() => initialRoomThemes.themes);
   const [agentSidebarOpen, setAgentSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileHeaderMenuOpen, setMobileHeaderMenuOpen] = useState(false);
-  const [officePackBootstrappingLabel, setOfficePackBootstrappingLabel] = useState<string | null>(null);
   const [runtimeOs] = useState<RuntimeOs>(() => detectRuntimeOs());
   const [forceUpdateBanner] = useState<boolean>(() => isForceUpdateBannerEnabled());
   const [updateStatus, setUpdateStatus] = useState<api.UpdateStatus | null>(null);
@@ -177,150 +182,16 @@ function AppAuthenticated() {
   const subAgentStreamTailRef = useRef<Map<string, string>>(new Map());
   const activeChatRef = useRef<{ showChat: boolean; agentId: string | null }>({ showChat: false, agentId: null });
   activeChatRef.current = { showChat, agentId: chatAgent?.id ?? null };
-  const officePackBootstrapReqRef = useRef(0);
 
-  const readHydratedPackSet = (source: CompanySettings): Set<string> => {
-    const raw = source.officePackHydratedPacks;
-    if (!Array.isArray(raw)) return new Set<string>();
-    return new Set(raw.map((value) => String(value ?? "").trim()).filter((value) => value.length > 0));
-  };
-
-  const getPackLabelByLanguage = (packKey: WorkflowPackKey, language: string): string => {
-    const label = getOfficePackMeta(packKey).label;
-    const lang = normalizeLanguage(language);
-    if (lang === "ko") return label.ko || label.en;
-    if (lang === "ja") return label.ja || label.en;
-    if (lang === "zh") return label.zh || label.en;
-    return label.en;
-  };
-
-  const maybeBuildSeedProfileForPack = (
-    packKey: WorkflowPackKey,
-    sourceSettings: CompanySettings,
-  ): OfficePackProfile | null => {
-    if (packKey === "development") return null;
-
-    const existingProfile = sourceSettings.officePackProfiles?.[packKey];
-    if (existingProfile?.departments?.length && existingProfile?.agents?.length) {
-      return null;
-    }
-
-    const locale = normalizeLanguage(sourceSettings.language) as "ko" | "en" | "ja" | "zh" | "de";
-    const presentation = buildOfficePackPresentation({
-      packKey,
-      locale,
-      departments,
-      agents,
-      customRoomThemes,
-    });
-    if (presentation.departments.length <= 0) return null;
-
-    const starterDrafts = buildOfficePackStarterAgents({
-      packKey,
-      departments: presentation.departments,
-      targetCount: 8,
-      locale,
-    });
-    if (starterDrafts.length <= 0) return null;
-
-    const now = Date.now();
-    const seededAgents: Agent[] = starterDrafts.map((draft, index) => ({
-      id: `${packKey}-seed-${index + 1}`,
-      name: draft.name,
-      name_ko: draft.name_ko,
-      name_ja: draft.name_ja,
-      name_zh: draft.name_zh,
-      department_id: draft.department_id,
-      role: draft.role,
-      acts_as_planning_leader: draft.acts_as_planning_leader,
-      cli_provider: resolveOfficePackSeedProvider({
-        packKey,
-        departmentId: draft.department_id,
-        role: draft.role,
-        seedIndex: index + 1,
-        seedOrderInDepartment: draft.seed_order_in_department,
-      }),
-      avatar_emoji: draft.avatar_emoji,
-      sprite_number: draft.sprite_number,
-      personality: draft.personality,
-      status: "idle",
-      current_task_id: null,
-      created_at: now + index,
-    }));
-
-    return {
-      departments: presentation.departments,
-      agents: seededAgents,
-      updated_at: now,
-    };
-  };
-
-  const handleOfficeWorkflowPackChange = (packKey: WorkflowPackKey) => {
-    const previousPack = settings.officeWorkflowPack ?? "development";
-    const previousProfiles = settings.officePackProfiles;
-    const currentHydratedSet = readHydratedPackSet(settings);
-    const shouldShowBootstrap = packKey !== "development" && !currentHydratedSet.has(packKey);
-    const seedProfile = shouldShowBootstrap ? maybeBuildSeedProfileForPack(packKey, settings) : null;
-    const nextOfficePackProfiles = seedProfile
-      ? {
-          ...(settings.officePackProfiles ?? {}),
-          [packKey]: seedProfile,
-        }
-      : settings.officePackProfiles;
-    const patchPayload: Record<string, unknown> = { officeWorkflowPack: packKey };
-    if (seedProfile) {
-      patchPayload.officePackProfiles = nextOfficePackProfiles;
-    }
-    const reqId = ++officePackBootstrapReqRef.current;
-    if (shouldShowBootstrap) {
-      setOfficePackBootstrappingLabel(getPackLabelByLanguage(packKey, settings.language));
-    } else {
-      setOfficePackBootstrappingLabel(null);
-    }
-    setSettings((prev) => ({
-      ...prev,
-      officeWorkflowPack: packKey,
-      ...(seedProfile ? { officePackProfiles: nextOfficePackProfiles } : {}),
-    }));
-    api
-      .saveSettingsPatch(patchPayload)
-      .then(async () => {
-        const [nextDepartments, nextAgents, nextSettingsRaw] = await Promise.all([
-          api.getDepartments({ workflowPackKey: packKey }),
-          api.getAgents({ includeSeed: packKey !== "development" }),
-          api.getSettings(),
-        ]);
-        // Guard: only apply state if this is still the latest request
-        if (officePackBootstrapReqRef.current !== reqId) return;
-        setDepartments(nextDepartments);
-        setAgents(nextAgents);
-        setSettings(mergeSettingsWithDefaults(nextSettingsRaw));
-        const clearNotice = () => {
-          if (officePackBootstrapReqRef.current !== reqId) return;
-          setOfficePackBootstrappingLabel(null);
-        };
-        if (shouldShowBootstrap) {
-          setTimeout(clearNotice, 650);
-        } else {
-          clearNotice();
-        }
-      })
-      .catch((error) => {
-        console.error("Save office workflow pack failed:", error);
-        if (officePackBootstrapReqRef.current === reqId) {
-          setOfficePackBootstrappingLabel(null);
-        }
-        setSettings((prev) =>
-          prev.officeWorkflowPack === packKey
-            ? {
-                ...prev,
-                officeWorkflowPack: previousPack,
-                ...(seedProfile ? { officePackProfiles: previousProfiles } : {}),
-              }
-            : prev,
-        );
-      });
-  };
+  const { officePackBootstrappingLabel, handleOfficeWorkflowPackChange } = useOfficePackBootstrap({
+    settings,
+    setSettings,
+    departments,
+    setDepartments,
+    agents,
+    setAgents,
+    customRoomThemes,
+  });
 
   const { connected, on } = useWebSocket();
   const shouldIncludeSeedAgents = useCallback(
@@ -500,6 +371,163 @@ function AppAuthenticated() {
     [activePackKey, activePackProfile?.agents, agents],
   );
 
+  // Memoized handlers passed to AppMainLayout / AppOverlays
+  const handleToggleAgentSidebar = useCallback(() => setAgentSidebarOpen((prev) => !prev), []);
+  const handleCrossDeptDeliveryProcessed = useCallback(
+    (id: string) => setCrossDeptDeliveries((prev) => prev.filter((d) => d.id !== id)),
+    [],
+  );
+  const handleCeoOfficeCallProcessed = useCallback(
+    (id: string) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id)),
+    [],
+  );
+  const handleOpenActiveMeetingMinutes = useCallback((taskId: string) => setTaskPanel({ taskId, tab: "minutes" }), []);
+  const handleSelectServer = useCallback((server: ServerNode | null) => {
+    setSelectedServer(server);
+    setShowServerPanel(server !== null);
+  }, []);
+  const handleSelectDepartmentLayout = useCallback((department: Department) => setSelectedDepartment(department), []);
+  const handleOpenTerminalPanel = useCallback((taskId: string) => setTaskPanel({ taskId, tab: "terminal" }), []);
+  const handleOpenMeetingMinutesPanel = useCallback((taskId: string) => setTaskPanel({ taskId, tab: "minutes" }), []);
+  const handleOauthResultClear = useCallback(() => setOauthResult(null), []);
+  const handleOpenAgentStatus = useCallback(() => setShowAgentStatus(true), []);
+  const handleOpenReportHistory = useCallback(() => setShowReportHistory(true), []);
+  const handleOpenRoomManager = useCallback(() => setShowRoomManager(true), []);
+  const handleDismissUpdate = useCallback(() => {
+    const latest = labels.effectiveUpdateStatus?.latest_version ?? "";
+    setDismissedUpdateVersion(latest);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(UPDATE_BANNER_DISMISS_STORAGE_KEY, latest);
+    }
+  }, [labels.effectiveUpdateStatus?.latest_version]);
+  const handleCloseChat = useCallback(() => setShowChat(false), []);
+  const handleOpenChat = useCallback(
+    (agent?: Agent) => {
+      if (agent) {
+        actions.handleOpenChat(agent);
+      } else {
+        setShowChat(true);
+      }
+    },
+    [actions],
+  );
+  const handleSelectChatAgent = useCallback(
+    (agent: Agent | null) => {
+      if (agent) {
+        actions.handleOpenChat(agent);
+      } else {
+        setChatAgent(null);
+      }
+    },
+    [actions],
+  );
+
+  // AppOverlays memoized handlers
+  const handleCloseDecisionInbox = useCallback(() => setShowDecisionInbox(false), [setShowDecisionInbox]);
+  const handleRefreshDecisionInbox = useCallback(() => {
+    void actions.loadDecisionInbox();
+  }, [actions]);
+  const handleOpenDecisionDiff = useCallback((taskId: string) => setDiffTaskId(taskId), []);
+  const handleOpenDecisionTerminal = useCallback((taskId: string) => {
+    setTaskPanel({ taskId, tab: "terminal" });
+  }, []);
+  const handleOpenDecisionTaskReport = useCallback((taskId: string) => {
+    api
+      .getTaskReportDetail(taskId)
+      .then((detail) => setTaskReport(detail))
+      .catch(console.error);
+  }, []);
+  const handleCloseSelectedDepartment = useCallback(() => setSelectedDepartment(null), []);
+  const handleSelectAgentFromDepartment = useCallback((agent: Agent) => {
+    setSelectedDepartment(null);
+    setSelectedAgent(agent);
+  }, []);
+  const handleChatFromDepartment = useCallback(
+    (agent: Agent) => {
+      setSelectedDepartment(null);
+      actions.handleOpenChat(agent);
+    },
+    [actions],
+  );
+  const handleCloseSelectedAgent = useCallback(() => setSelectedAgent(null), []);
+  const handleCloseSelectedServer = useCallback(() => {
+    setSelectedServer(null);
+    setShowServerPanel(false);
+  }, []);
+  const handleChatFromAgentDetail = useCallback(
+    (agent: Agent) => {
+      setSelectedAgent(null);
+      actions.handleOpenChat(agent);
+    },
+    [actions],
+  );
+  const handleAssignTaskFromAgentDetail = useCallback(() => {
+    setSelectedAgent(null);
+    setView("tasks");
+  }, []);
+  const handleOpenTerminalFromAgentDetail = useCallback((taskId: string) => {
+    setSelectedAgent(null);
+    setTaskPanel({ taskId, tab: "terminal" });
+  }, []);
+  const handleAgentUpdated = useCallback(() => {
+    api
+      .getSettings()
+      .then(async (nextSettingsRaw) => {
+        const nextSettings = mergeSettingsWithDefaults(nextSettingsRaw);
+        const activePack = nextSettings.officeWorkflowPack ?? "development";
+        const nextAgents = await api.getAgents({ includeSeed: activePack !== "development" });
+        setAgents(nextAgents);
+        setSettings(nextSettings);
+
+        if (!selectedAgent) return;
+        const fromAgents = nextAgents.find((agent) => agent.id === selectedAgent.id);
+        if (fromAgents) {
+          setSelectedAgent(fromAgents);
+          return;
+        }
+
+        const profilePackKey = nextSettings.officeWorkflowPack ?? "development";
+        const fromPackProfile = nextSettings.officePackProfiles?.[profilePackKey]?.agents?.find(
+          (agent) => agent.id === selectedAgent.id,
+        );
+        if (fromPackProfile) {
+          setSelectedAgent(fromPackProfile);
+        }
+      })
+      .catch(console.error);
+  }, [selectedAgent]);
+  const handleServerUpdated = useCallback(() => {
+    void refreshServers();
+    if (!selectedServer) return;
+    api
+      .getServer(selectedServer.id)
+      .then((payload) => setSelectedServer(payload.server))
+      .catch(() => {
+        setSelectedServer(null);
+      });
+  }, [refreshServers, selectedServer]);
+  const handleCloseTaskPanel = useCallback(() => setTaskPanel(null), []);
+  const handleCloseTaskReport = useCallback(() => setTaskReport(null), []);
+  const handleCloseReportHistory = useCallback(() => setShowReportHistory(false), []);
+  const handleCloseAgentStatus = useCallback(() => setShowAgentStatus(false), []);
+  const handleRoomThemeChangeOverlay = useCallback(
+    (themes: Record<string, RoomTheme>) => {
+      handleRoomThemeChange(themes as RoomThemeMap);
+    },
+    [handleRoomThemeChange],
+  );
+  const handleCloseRoomManager = useCallback(() => {
+    setShowRoomManager(false);
+    setActiveRoomThemeTargetId(null);
+  }, [setActiveRoomThemeTargetId]);
+  const handleCloseDiffModal = useCallback(() => setDiffTaskId(null), []);
+  const handleSetupWizardComplete = useCallback(() => {
+    setShowOnboarding(false);
+    getSetupStatus()
+      .then(setSetupStatus)
+      .catch(() => {});
+  }, []);
+
   if (loading) {
     return (
       <AppLoadingScreen language={labels.uiLanguage} title={labels.loadingTitle} subtitle={labels.loadingSubtitle} />
@@ -509,23 +537,14 @@ function AppAuthenticated() {
   return (
     <>
       {showOnboarding && (
-        <SetupWizard
-          settings={settings}
-          cliStatus={cliStatus}
-          onComplete={() => {
-            setShowOnboarding(false);
-            getSetupStatus()
-              .then(setSetupStatus)
-              .catch(() => {});
-          }}
-        />
+        <SetupWizard settings={settings} cliStatus={cliStatus} onComplete={handleSetupWizardComplete} />
       )}
       <AppMainLayout
         connected={connected}
         socketOn={on}
         view={view}
         agentSidebarOpen={agentSidebarOpen}
-        onToggleAgentSidebar={() => setAgentSidebarOpen((prev) => !prev)}
+        onToggleAgentSidebar={handleToggleAgentSidebar}
         setView={setView}
         departments={departments}
         agents={agents}
@@ -554,15 +573,12 @@ function AppAuthenticated() {
         serverAllocations={serverAllocations}
         customRoomThemes={customRoomThemes}
         activeRoomThemeTargetId={activeRoomThemeTargetId}
-        onCrossDeptDeliveryProcessed={(id) => setCrossDeptDeliveries((prev) => prev.filter((d) => d.id !== id))}
-        onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
-        onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
+        onCrossDeptDeliveryProcessed={handleCrossDeptDeliveryProcessed}
+        onCeoOfficeCallProcessed={handleCeoOfficeCallProcessed}
+        onOpenActiveMeetingMinutes={handleOpenActiveMeetingMinutes}
         onSelectAgent={setSelectedAgent}
-        onSelectServer={(server) => {
-          setSelectedServer(server);
-          setShowServerPanel(true);
-        }}
-        onSelectDepartment={(department) => setSelectedDepartment(department)}
+        onSelectServer={handleSelectServer}
+        onSelectDepartment={handleSelectDepartmentLayout}
         onCreateTask={actions.handleCreateTask}
         onUpdateTask={actions.handleUpdateTask}
         onDeleteTask={actions.handleDeleteTask}
@@ -571,27 +587,21 @@ function AppAuthenticated() {
         onStopTask={actions.handleStopTask}
         onPauseTask={actions.handlePauseTask}
         onResumeTask={actions.handleResumeTask}
-        onOpenTerminal={(taskId) => setTaskPanel({ taskId, tab: "terminal" })}
-        onOpenMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
+        onOpenTerminal={handleOpenTerminalPanel}
+        onOpenMeetingMinutes={handleOpenMeetingMinutesPanel}
         onAgentsChange={actions.handleAgentsChange}
         activeOfficeWorkflowPack={settings.officeWorkflowPack ?? "development"}
         onChangeOfficeWorkflowPack={handleOfficeWorkflowPackChange}
         onSaveSettings={actions.handleSaveSettings}
         onRefreshCli={actions.handleRefreshCli}
-        onOauthResultClear={() => setOauthResult(null)}
+        onOauthResultClear={handleOauthResultClear}
         onOpenDecisionInbox={actions.handleOpenDecisionInbox}
-        onOpenAgentStatus={() => setShowAgentStatus(true)}
-        onOpenReportHistory={() => setShowReportHistory(true)}
+        onOpenAgentStatus={handleOpenAgentStatus}
+        onOpenReportHistory={handleOpenReportHistory}
         onOpenAnnouncement={actions.handleOpenAnnouncement}
-        onOpenRoomManager={() => setShowRoomManager(true)}
+        onOpenRoomManager={handleOpenRoomManager}
         onDismissAutoUpdateNotice={actions.handleDismissAutoUpdateNotice}
-        onDismissUpdate={() => {
-          const latest = labels.effectiveUpdateStatus?.latest_version ?? "";
-          setDismissedUpdateVersion(latest);
-          if (typeof window !== "undefined") {
-            window.localStorage.setItem(UPDATE_BANNER_DISMISS_STORAGE_KEY, latest);
-          }
-        }}
+        onDismissUpdate={handleDismissUpdate}
         setupStatus={setupStatus}
         officePackBootstrappingLabel={officePackBootstrappingLabel}
         autonomousActions={autonomousActions}
@@ -605,21 +615,9 @@ function AppAuthenticated() {
         onSendAnnouncement={actions.handleSendAnnouncement}
         onSendDirective={actions.handleSendDirective}
         onClearMessages={actions.handleClearMessages}
-        onOpenChat={(agent) => {
-          if (agent) {
-            actions.handleOpenChat(agent);
-          } else {
-            setShowChat(true);
-          }
-        }}
-        onCloseChat={() => setShowChat(false)}
-        onSelectChatAgent={(agent) => {
-          if (agent) {
-            actions.handleOpenChat(agent);
-          } else {
-            setChatAgent(null);
-          }
-        }}
+        onOpenChat={handleOpenChat}
+        onCloseChat={handleCloseChat}
+        onSelectChatAgent={handleSelectChatAgent}
       >
         <AppOverlays
           chatEmbedded={view === "office"}
@@ -632,35 +630,20 @@ function AppAuthenticated() {
           onSendAnnouncement={actions.handleSendAnnouncement}
           onSendDirective={actions.handleSendDirective}
           onClearMessages={actions.handleClearMessages}
-          onCloseChat={() => setShowChat(false)}
-          onSelectChatAgent={(agent) => {
-            if (agent) {
-              actions.handleOpenChat(agent);
-            } else {
-              setChatAgent(null);
-            }
-          }}
+          onCloseChat={handleCloseChat}
+          onSelectChatAgent={handleSelectChatAgent}
           showDecisionInbox={showDecisionInbox}
           decisionInboxLoading={decisionInboxLoading}
           decisionInboxItems={decisionInboxItems}
           decisionReplyBusyKey={decisionReplyBusyKey}
           uiLanguage={labels.uiLanguage}
-          onCloseDecisionInbox={() => setShowDecisionInbox(false)}
-          onRefreshDecisionInbox={() => {
-            void actions.loadDecisionInbox();
-          }}
+          onCloseDecisionInbox={handleCloseDecisionInbox}
+          onRefreshDecisionInbox={handleRefreshDecisionInbox}
           onReplyDecisionOption={actions.handleReplyDecisionOption}
           onOpenDecisionChat={actions.handleOpenDecisionChat}
-          onOpenDecisionDiff={(taskId) => setDiffTaskId(taskId)}
-          onOpenDecisionTerminal={(taskId) => {
-            setTaskPanel({ taskId, tab: "terminal" });
-          }}
-          onOpenDecisionTaskReport={(taskId) => {
-            api
-              .getTaskReportDetail(taskId)
-              .then((detail) => setTaskReport(detail))
-              .catch(console.error);
-          }}
+          onOpenDecisionDiff={handleOpenDecisionDiff}
+          onOpenDecisionTerminal={handleOpenDecisionTerminal}
+          onOpenDecisionTaskReport={handleOpenDecisionTaskReport}
           selectedAgent={selectedAgent}
           showServerPanel={showServerPanel}
           selectedServer={selectedServer}
@@ -672,99 +655,32 @@ function AppAuthenticated() {
           subAgents={subAgents}
           subtasks={subtasks}
           selectedDepartment={selectedDepartment}
-          onCloseSelectedDepartment={() => setSelectedDepartment(null)}
-          onSelectAgentFromDepartment={(agent) => {
-            setSelectedDepartment(null);
-            setSelectedAgent(agent);
-          }}
-          onChatFromDepartment={(agent) => {
-            setSelectedDepartment(null);
-            actions.handleOpenChat(agent);
-          }}
-          onCloseSelectedAgent={() => setSelectedAgent(null)}
-          onCloseSelectedServer={() => {
-            setSelectedServer(null);
-            setShowServerPanel(false);
-          }}
-          onChatFromAgentDetail={(agent) => {
-            setSelectedAgent(null);
-            actions.handleOpenChat(agent);
-          }}
-          onAssignTaskFromAgentDetail={() => {
-            setSelectedAgent(null);
-            setView("tasks");
-          }}
-          onOpenTerminalFromAgentDetail={(taskId) => {
-            setSelectedAgent(null);
-            setTaskPanel({ taskId, tab: "terminal" });
-          }}
-          onAgentUpdated={() => {
-            api
-              .getSettings()
-              .then(async (nextSettingsRaw) => {
-                const nextSettings = mergeSettingsWithDefaults(nextSettingsRaw);
-                const activePack = nextSettings.officeWorkflowPack ?? "development";
-                const nextAgents = await api.getAgents({ includeSeed: activePack !== "development" });
-                setAgents(nextAgents);
-                setSettings(nextSettings);
-
-                if (!selectedAgent) return;
-                const fromAgents = nextAgents.find((agent) => agent.id === selectedAgent.id);
-                if (fromAgents) {
-                  setSelectedAgent(fromAgents);
-                  return;
-                }
-
-                const profilePackKey = nextSettings.officeWorkflowPack ?? "development";
-                const fromPackProfile = nextSettings.officePackProfiles?.[profilePackKey]?.agents?.find(
-                  (agent) => agent.id === selectedAgent.id,
-                );
-                if (fromPackProfile) {
-                  setSelectedAgent(fromPackProfile);
-                }
-              })
-              .catch(console.error);
-          }}
-          onServerUpdated={() => {
-            void refreshServers();
-            if (!selectedServer) return;
-            api
-              .getServer(selectedServer.id)
-              .then((payload) => setSelectedServer(payload.server))
-              .catch(() => {
-                setSelectedServer(null);
-              });
-          }}
+          onCloseSelectedDepartment={handleCloseSelectedDepartment}
+          onSelectAgentFromDepartment={handleSelectAgentFromDepartment}
+          onChatFromDepartment={handleChatFromDepartment}
+          onCloseSelectedAgent={handleCloseSelectedAgent}
+          onCloseSelectedServer={handleCloseSelectedServer}
+          onChatFromAgentDetail={handleChatFromAgentDetail}
+          onAssignTaskFromAgentDetail={handleAssignTaskFromAgentDetail}
+          onOpenTerminalFromAgentDetail={handleOpenTerminalFromAgentDetail}
+          onAgentUpdated={handleAgentUpdated}
+          onServerUpdated={handleServerUpdated}
           taskPanel={taskPanel}
-          onCloseTaskPanel={() => setTaskPanel(null)}
+          onCloseTaskPanel={handleCloseTaskPanel}
           taskReport={taskReport}
-          onCloseTaskReport={() => setTaskReport(null)}
+          onCloseTaskReport={handleCloseTaskReport}
           showReportHistory={showReportHistory}
-          onCloseReportHistory={() => setShowReportHistory(false)}
+          onCloseReportHistory={handleCloseReportHistory}
           showAgentStatus={showAgentStatus}
-          onCloseAgentStatus={() => setShowAgentStatus(false)}
+          onCloseAgentStatus={handleCloseAgentStatus}
           showRoomManager={showRoomManager}
           roomManagerDepartments={labels.roomManagerDepartments}
           customRoomThemes={customRoomThemes}
           onActiveRoomThemeTargetIdChange={setActiveRoomThemeTargetId}
-          onRoomThemeChange={(themes) => {
-            setCustomRoomThemes(themes as RoomThemeMap);
-            hasLocalRoomThemesRef.current = true;
-            try {
-              window.localStorage.setItem(ROOM_THEMES_STORAGE_KEY, JSON.stringify(themes));
-            } catch {
-              // ignore quota errors
-            }
-            api.saveRoomThemes(themes as Record<string, RoomTheme>).catch((error) => {
-              console.error("Save room themes failed:", error);
-            });
-          }}
-          onCloseRoomManager={() => {
-            setShowRoomManager(false);
-            setActiveRoomThemeTargetId(null);
-          }}
+          onRoomThemeChange={handleRoomThemeChangeOverlay}
+          onCloseRoomManager={handleCloseRoomManager}
         />
-        {diffTaskId && <DiffModal taskId={diffTaskId} onClose={() => setDiffTaskId(null)} />}
+        {diffTaskId && <DiffModal taskId={diffTaskId} onClose={handleCloseDiffModal} />}
         <NotificationToast socketOn={on} />
       </AppMainLayout>
     </>
