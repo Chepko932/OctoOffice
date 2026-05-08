@@ -32,4 +32,15 @@ describe("pnpm.overrides security pins", () => {
     expect(ipAddressOverride, "pnpm.overrides['ip-address'] must be set").toBeDefined();
     expect(ipAddressOverride).toBe(">=10.1.1");
   });
+
+  it("pins hono to a version that closes GHSA-9vqf-7f2p-gf9v and GHSA-69xw-7hcm-h432 (A-004)", () => {
+    // hono <4.12.16 has bodyLimit() bypass + JSX HTML injection. The MCP SDK
+    // pulls hono in transitively, so we override to >=4.12.16.
+    const manifest = readPackageManifest();
+    const overrides = manifest.pnpm?.overrides ?? {};
+    const honoOverrideKey = Object.keys(overrides).find((k) => k === "hono" || k.startsWith("hono@"));
+    expect(honoOverrideKey, "expected an override key for hono in package.json").toBeDefined();
+    const value = overrides[honoOverrideKey as string];
+    expect(value).toMatch(/^>=4\.12\.(1[6-9]|[2-9]\d)/);
+  });
 });
