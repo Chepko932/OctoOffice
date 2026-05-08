@@ -100,6 +100,7 @@
     "recharts": "^3.8.1",
     "remotion": "^4.0.448",
     "swagger-ui-express": "^5.0.1",
+    "undici": "^7.25.0",
     "ws": "^8.20.0",
     "zod": "^4.3.6"
   },
