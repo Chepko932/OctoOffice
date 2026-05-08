@@ -154,14 +154,16 @@ function createMockDb(opts: {
 
 describe("routeFollowUpViaCeo", () => {
   let appendTaskLog: ReturnType<typeof vi.fn>;
+  let metrics: { incCounter: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     vi.clearAllMocks();
     appendTaskLog = vi.fn();
+    metrics = { incCounter: vi.fn() };
     mockResolveModel.mockReturnValue("gpt-4o-mini");
   });
 
-  it("returns null when no API provider is enabled", async () => {
+  it("returns no_provider reason when no API provider is enabled", async () => {
     mockGetFirstEnabledProvider.mockReturnValue(null);
 
     const db = createMockDb({
@@ -178,13 +180,14 @@ describe("routeFollowUpViaCeo", () => {
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t1", "Fix the bug");
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog, metrics }, "t1", "Fix the bug");
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ decision: null, reason: "no_provider" });
     expect(mockCallLlm).not.toHaveBeenCalled();
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "no_provider" });
   });
 
-  it("returns null when task is not found in DB", async () => {
+  it("returns task_not_found reason when task is not in DB", async () => {
     mockGetFirstEnabledProvider.mockReturnValue({
       id: "p1",
       name: "OpenAI",
@@ -197,10 +200,11 @@ describe("routeFollowUpViaCeo", () => {
 
     const db = createMockDb({ tasks: [] }); // no tasks
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "missing-task", "Fix it");
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog, metrics }, "missing-task", "Fix it");
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ decision: null, reason: "task_not_found" });
     expect(mockCallLlm).not.toHaveBeenCalled();
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "task_not_found" });
   });
 
   it("returns parsed supplement decision from LLM response", async () => {
@@ -236,13 +240,15 @@ describe("routeFollowUpViaCeo", () => {
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t1", "Fix the button color");
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog, metrics }, "t1", "Fix the button color");
 
-    expect(result).not.toBeNull();
-    expect(result!.decision).toBe("supplement");
-    expect(result!.target_agent_id).toBe("agent-dev-1");
-    expect(result!.reasoning).toBe("Minor fix, same agent can handle it");
+    expect(result.decision).not.toBeNull();
+    expect(result.decision!.decision).toBe("supplement");
+    expect(result.decision!.target_agent_id).toBe("agent-dev-1");
+    expect(result.decision!.reasoning).toBe("Minor fix, same agent can handle it");
+    expect((result as { source?: string }).source).toBe("llm");
     expect(appendTaskLog).toHaveBeenCalledWith("t1", "ceo-routing", expect.stringContaining("supplement"));
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "supplement" });
   });
 
   it("returns parsed pipeline_reset decision from LLM response", async () => {
@@ -283,14 +289,16 @@ describe("routeFollowUpViaCeo", () => {
     });
 
     const result = await routeFollowUpViaCeo(
-      { db: db as never, appendTaskLog },
+      { db: db as never, appendTaskLog, metrics },
       "t2",
       "The design is completely wrong",
     );
 
-    expect(result).not.toBeNull();
-    expect(result!.decision).toBe("pipeline_reset");
-    expect(result!.reset_from_phase).toBe("design");
+    expect(result.decision).not.toBeNull();
+    expect(result.decision!.decision).toBe("pipeline_reset");
+    expect(result.decision!.reset_from_phase).toBe("design");
+    expect((result as { source?: string }).source).toBe("llm");
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "pipeline_reset" });
   });
 
   it("returns parsed new_task decision from LLM response", async () => {
@@ -327,15 +335,21 @@ describe("routeFollowUpViaCeo", () => {
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t3", "Build a mobile app instead");
+    const result = await routeFollowUpViaCeo(
+      { db: db as never, appendTaskLog, metrics },
+      "t3",
+      "Build a mobile app instead",
+    );
 
-    expect(result).not.toBeNull();
-    expect(result!.decision).toBe("new_task");
-    expect(result!.new_task_title).toBe("Build mobile app");
-    expect(result!.new_task_description).toBe("Completely new scope: build a React Native app");
+    expect(result.decision).not.toBeNull();
+    expect(result.decision!.decision).toBe("new_task");
+    expect(result.decision!.new_task_title).toBe("Build mobile app");
+    expect(result.decision!.new_task_description).toBe("Completely new scope: build a React Native app");
+    expect((result as { source?: string }).source).toBe("llm");
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "new_task" });
   });
 
-  it("returns null when LLM returns unparseable response", async () => {
+  it("returns parse_error reason when LLM returns unparseable response", async () => {
     const provider = {
       id: "p1",
       name: "OpenAI",
@@ -362,13 +376,14 @@ describe("routeFollowUpViaCeo", () => {
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t4", "Fix it");
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog, metrics }, "t4", "Fix it");
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ decision: null, reason: "parse_error" });
     expect(appendTaskLog).toHaveBeenCalledWith("t4", "ceo-routing", expect.stringContaining("Failed to parse"));
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "parse_error" });
   });
 
-  it("returns null when LLM call throws an error", async () => {
+  it("returns llm_error reason when LLM call throws an error", async () => {
     const provider = {
       id: "p1",
       name: "OpenAI",
@@ -395,10 +410,34 @@ describe("routeFollowUpViaCeo", () => {
       ],
     });
 
-    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t5", "Fix it");
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog, metrics }, "t5", "Fix it");
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ decision: null, reason: "llm_error" });
     expect(appendTaskLog).toHaveBeenCalledWith("t5", "ceo-routing", expect.stringContaining("error"));
+    expect(metrics.incCounter).toHaveBeenCalledWith("ceo.followup.routing", { result: "llm_error" });
+  });
+
+  it("works without metrics dep (optional)", async () => {
+    mockGetFirstEnabledProvider.mockReturnValue(null);
+
+    const db = createMockDb({
+      tasks: [
+        {
+          id: "t6",
+          title: "Task",
+          description: null,
+          department_id: null,
+          assigned_agent_id: null,
+          status: "review",
+          workflow_pack_key: "dev",
+        },
+      ],
+    });
+
+    // No metrics provided
+    const result = await routeFollowUpViaCeo({ db: db as never, appendTaskLog }, "t6", "Fix the bug");
+
+    expect(result).toEqual({ decision: null, reason: "no_provider" });
   });
 });
 
