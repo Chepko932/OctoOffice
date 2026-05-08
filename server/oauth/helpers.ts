@@ -155,13 +155,10 @@ export function sanitizeOAuthRedirect(raw: string | undefined): string {
   if (!raw) return "/";
   try {
     const u = new URL(raw);
-    if (
-      u.hostname === "localhost" ||
-      u.hostname === "127.0.0.1" ||
-      u.hostname === "::1" ||
-      u.hostname.endsWith(".ts.net")
-    )
-      return raw;
+    // WHATWG URL keeps IPv6 hostnames bracketed (e.g. "[::1]"); strip the brackets
+    // so the equality check against "::1" matches.
+    const host = u.hostname.replace(/^\[|\]$/g, "");
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".ts.net")) return raw;
   } catch {
     // not absolute URL - treat as path
   }
