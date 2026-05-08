@@ -68,7 +68,6 @@ describe("useMobile SSR safety", () => {
   beforeEach(() => {
     // Snapshot and remove the window global to simulate an SSR/non-DOM environment.
     originalWindow = globalThis.window;
-    // @ts-expect-error - simulating SSR: window may be undefined.
     delete (globalThis as { window?: unknown }).window;
   });
 
