@@ -228,6 +228,55 @@ describe("PUT /api/settings allowlist (T-004, #81)", () => {
     }
   });
 
+  it("GET /api/settings filters out non-allowlisted (internal/sensitive) keys", () => {
+    // T-004 review #2: GET must not leak internal keys, AND must not return keys
+    // that PUT will reject — otherwise the round-trip GET→save fails the e2e flow.
+    const db = setupDb();
+    try {
+      const { getRoutes } = createHarness(db);
+      const getHandler = getRoutes.get("/api/settings");
+      expect(getHandler).toBeTypeOf("function");
+
+      // Pre-populate a mix of allowed and internal keys.
+      const insert = db.prepare(
+        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      );
+      insert.run("companyName", "Acme");
+      insert.run("theme", "dark");
+      insert.run("access_password_hash", "scrypt$leak-me");
+      insert.run("mcp_servers", "[]");
+      insert.run("remote_session:abc123", "secret-cookie");
+      insert.run("telegramReceiverOffset", "42");
+      insert.run("ceo_model", "internal");
+      insert.run("connector_capability_bindings", "{}");
+
+      const res = createFakeResponse();
+      getHandler?.({}, res);
+
+      expect(res.statusCode).toBe(200);
+      const settings = (res.payload as { settings: Record<string, unknown> }).settings;
+
+      expect(settings.companyName).toBe("Acme");
+      expect(settings.theme).toBe("dark");
+
+      for (const internalKey of [
+        "access_password_hash",
+        "mcp_servers",
+        "remote_session:abc123",
+        "telegramReceiverOffset",
+        "ceo_model",
+        "connector_capability_bindings",
+      ]) {
+        expect(
+          Object.prototype.hasOwnProperty.call(settings, internalKey),
+          `expected GET to omit internal key ${internalKey}`,
+        ).toBe(false);
+      }
+    } finally {
+      db.close();
+    }
+  });
+
   it("rejects non-object bodies with 400 invalid_body", () => {
     const db = setupDb();
     try {
@@ -241,6 +290,48 @@ describe("PUT /api/settings allowlist (T-004, #81)", () => {
       expect(res.payload?.error).toBe("invalid_body");
     } finally {
       db.close();
+    }
+  });
+
+  it("ALLOWED_SETTING_KEYS contains every key produced by mergeSettingsWithDefaults({})", () => {
+    // Regression guard (T-004 review #2): the frontend round-trip is
+    //   GET /api/settings → mergeSettingsWithDefaults(sett) → PUT /api/settings.
+    // mergeSettingsWithDefaults spreads DEFAULT_SETTINGS first, so every default key
+    // ends up on the body. Any DEFAULT_SETTINGS key missing from the allowlist would
+    // make the entire PUT fail with 400 (silently breaking the General tab and others).
+    //
+    // We mirror the DEFAULT_SETTINGS keys from src/types/index.ts here rather than
+    // importing it directly: src/i18n.ts (a transitive dep of src/types) references
+    // `window`, which the server tsconfig (no DOM lib) cannot compile. If you add a
+    // field to DEFAULT_SETTINGS, add it to BOTH this list and ALLOWED_SETTING_KEYS.
+    const defaultSettingsKeys = [
+      "companyName",
+      "ceoName",
+      "autoAssign",
+      "yoloMode",
+      "autoUpdateEnabled",
+      "autoUpdateNoticePending",
+      "oauthAutoSwap",
+      "theme",
+      "language",
+      "defaultProvider",
+      "officeWorkflowPack",
+      "defaultProjectPath",
+      "apiRequestTimeoutMs",
+      "taskExecutionTimeoutMs",
+      "autoUpdateCheckIntervalMin",
+      "providerModelConfig",
+      "messengerChannels",
+      "officePackProfiles",
+      "departmentRoomAssignments",
+      "autonomousMode",
+      "autonomousMaxConcurrent",
+      "ceoOrchestratorEnabled",
+      "ceoOrchestratorIntervalMs",
+      "ceoOrchestratorModel",
+    ];
+    for (const key of defaultSettingsKeys) {
+      expect(ALLOWED_SETTING_KEYS.has(key), `expected allowlist to include DEFAULT_SETTINGS key ${key}`).toBe(true);
     }
   });
 

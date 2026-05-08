@@ -180,6 +180,12 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
     const rows = db.prepare("SELECT key, value FROM settings").all() as { key: string; value: string }[];
     const settings: Record<string, unknown> = {};
     for (const row of rows) {
+      // SECURITY (T-004 review #2): Restrict GET to the same allowlist used by PUT.
+      // Without this filter, internal/sensitive keys (access_password_hash, mcp_servers,
+      // remote_session:*, telegramReceiverOffset, ceo_model, …) leak to authenticated
+      // clients, AND any round-trip GET → save resends them, tripping the PUT allowlist
+      // and breaking persistence (e2e: 01-settings.spec.ts).
+      if (!ALLOWED_SETTING_KEYS.has(row.key)) continue;
       try {
         const parsed = JSON.parse(row.value);
         settings[row.key] = row.key === MESSENGER_SETTINGS_KEY ? decryptMessengerChannelsForClient(parsed) : parsed;
