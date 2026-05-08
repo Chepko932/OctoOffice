@@ -223,9 +223,19 @@ describe("sanitizeOAuthRedirect", () => {
 
   it("rejects host-relative paths that don't start with '/'", () => {
     expect(sanitizeOAuthRedirect("dashboard")).toBe("/");
-    expect(sanitizeOAuthRedirect("//evil.example.com/path")).toBe("//evil.example.com/path");
-    // Note: "//host/path" begins with "/" so it is preserved as-is by the helper.
-    // This is a documented current behavior and not a regression for this PR.
+  });
+
+  it("rejects protocol-relative URLs (//host/path) as external", () => {
+    // Browsers resolve "//host/path" against the current scheme and navigate
+    // off-site, so the helper must NOT treat it as a safe relative redirect.
+    expect(sanitizeOAuthRedirect("//evil.example.com/path")).toBe("/");
+    expect(sanitizeOAuthRedirect("///deeply/nested")).toBe("/");
+    expect(sanitizeOAuthRedirect("// ")).toBe("/");
+  });
+
+  it("still preserves single-slash relative paths after the // guard", () => {
+    expect(sanitizeOAuthRedirect("/path")).toBe("/path");
+    expect(sanitizeOAuthRedirect("/")).toBe("/");
   });
 });
 
