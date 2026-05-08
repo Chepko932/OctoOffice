@@ -110,8 +110,11 @@ export function encryptSecret(plaintext: string): string {
 }
 
 export function decryptSecret(payload: string): string {
-  const [ver, ivB64, tagB64, ctB64] = payload.split(":");
-  if (ver !== "v1" || !ivB64 || !tagB64 || !ctB64) throw new Error("invalid_encrypted_payload");
+  const parts = payload.split(":");
+  if (parts.length !== 4) throw new Error("invalid_encrypted_payload");
+  const [ver, ivB64, tagB64, ctB64] = parts;
+  // Empty ciphertext (parts[3] === "") is legal — encryptSecret("") emits it.
+  if (ver !== "v1" || !ivB64 || !tagB64 || ctB64 === undefined) throw new Error("invalid_encrypted_payload");
   const key = oauthEncryptionKey();
   const iv = Buffer.from(ivB64, "base64");
   const tag = Buffer.from(tagB64, "base64");
