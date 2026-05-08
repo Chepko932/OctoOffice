@@ -21,6 +21,19 @@ function restoreEnv() {
 
 async function loadHelpers(secret: string | null) {
   vi.resetModules();
+  // Stub the runtime config module so its top-level `.env` loader does NOT run
+  // during the dynamic import below. Without this stub, runtime.ts reads the
+  // repository's `.env` from disk and re-populates OAUTH_ENCRYPTION_SECRET
+  // whenever a developer has a local .env, which makes the "missing secret"
+  // tests environment-dependent (X-002 review). helpers.ts only consumes
+  // OAUTH_BASE_HOST and PORT from runtime.ts, so providing inert defaults
+  // is sufficient for these tests.
+  vi.doMock("../../config/runtime.ts", () => ({
+    OAUTH_BASE_HOST: "localhost",
+    PORT: 8790,
+    SERVER_DIRNAME: "",
+    PKG_VERSION: "0.0.0-test",
+  }));
   if (secret === null) {
     delete process.env.OAUTH_ENCRYPTION_SECRET;
   } else {
@@ -41,6 +54,7 @@ describe("encryptSecret / decryptSecret", () => {
 
   afterEach(() => {
     restoreEnv();
+    vi.doUnmock("../../config/runtime.ts");
     vi.resetModules();
   });
 
