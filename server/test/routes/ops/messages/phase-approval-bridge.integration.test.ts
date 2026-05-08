@@ -178,6 +178,7 @@ describe("phase-approval-bridge integration: bridge → approval endpoint", () =
       stopRequestedTasks: new Set(),
       killPidTree: vi.fn(),
       endTaskExecutionSession: vi.fn(),
+      runTask: vi.fn(),
     });
 
     // Intercept the bridge's internal fetch and forward it to a supertest agent
@@ -271,6 +272,7 @@ describe("phase-approval-bridge integration: bridge → approval endpoint", () =
       stopRequestedTasks: new Set(),
       killPidTree: vi.fn(),
       endTaskExecutionSession: vi.fn(),
+      runTask: vi.fn(),
     });
 
     const res = await request(approvalApp)
