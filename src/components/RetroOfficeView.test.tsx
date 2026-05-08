@@ -138,4 +138,22 @@ describe("RetroOfficeView accessibility (E-006)", () => {
     expect(btn.getAttribute("aria-hidden")).not.toBe("true");
     expect(btn.getAttribute("tabindex")).not.toBe("-1");
   });
+
+  it("uses the sr-only-focusable variant so the list reveals itself on focus (E-006 review)", () => {
+    renderView();
+    const list = screen.getByRole("list", { name: /department/i });
+    // Class must be the focusable variant — the plain .sr-only would keep the
+    // panel invisible while its children are tabbable (WCAG 2.4.7 violation).
+    expect(list.className).toMatch(/\bsr-only-focusable\b/);
+    expect(list.className).not.toMatch(/\bsr-only\b(?!-)/);
+
+    // Focus a button and assert the wrapping <ul> matches :focus-within so
+    // the CSS reveal rule applies for sighted keyboard users.
+    const btn = within(list).getByRole("button", { name: /Research/i });
+    btn.focus();
+    expect(document.activeElement).toBe(btn);
+    const wrapper = btn.closest("ul");
+    expect(wrapper).not.toBeNull();
+    expect(wrapper!.matches(":focus-within")).toBe(true);
+  });
 });

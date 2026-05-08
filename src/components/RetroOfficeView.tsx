@@ -156,7 +156,7 @@ export default function RetroOfficeView({
        * Mirrors the canvas's clickable team areas as a visually-hidden DOM
        * twin so screen-reader and keyboard users can select departments.
        */}
-      <ul className="sr-only" aria-label="Departments">
+      <ul className="sr-only-focusable" aria-label="Departments">
         {departments.map((dept) => (
           <li key={dept.id}>
             <button type="button" onClick={() => onSelectDepartment(dept)}>
