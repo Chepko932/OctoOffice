@@ -47,6 +47,7 @@
   --text-muted: #71717a;
   --text-dim: rgba(255, 255, 255, 0.18);
   --accent: #34d399;
+  --accent-text: #34d399;
   --accent-dim: rgba(52, 211, 153, 0.14);
   --accent-glow: rgba(52, 211, 153, 0.22);
   --accent-subtle: rgba(52, 211, 153, 0.08);
@@ -171,9 +172,10 @@ select option:checked {
   --border-strong: rgba(0, 0, 0, 0.14);
   --text-primary: #18181b;
   --text-secondary: #3f3f46;
-  --text-muted: #71717a;
+  --text-muted: #52525b;
   --text-dim: rgba(0, 0, 0, 0.14);
   --accent: #10b981;
+  --accent-text: #047857;
   --accent-dim: rgba(16, 185, 129, 0.1);
   --accent-glow: rgba(16, 185, 129, 0.15);
   --accent-subtle: rgba(16, 185, 129, 0.05);
@@ -221,6 +223,15 @@ select option:checked {
   --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.04);
   --shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.12);
   --shadow-retro: 2px 2px 0px rgba(0, 0, 0, 0.06);
+}
+
+/* Light-theme accent text override (WCAG AA, E-004): the Tailwind
+   `text-retro-green` utility maps to #34d399 which is only ~2.5:1 on a
+   white surface. In light theme, swap the rendered color to the AA-compliant
+   --accent-text token. Background swatches (`bg-retro-green/15` etc.) remain
+   unchanged because they are non-text. */
+[data-theme="light"] .text-retro-green {
+  color: var(--accent-text);
 }
 
 /* Pixel font class — unlayered + !important to override Tailwind preflight
