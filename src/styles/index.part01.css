@@ -243,6 +243,22 @@ select option:checked {
   word-spacing: 0.35em !important;
 }
 
+/* Visually-hidden utility for accessibility (E-006).
+   Hides content from sighted users while keeping it in the accessibility
+   tree and tab order. Standard "clip" pattern used by Bootstrap, Tailwind,
+   and the W3C wai-aria-practices examples. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @layer base {
   body {
     font-family: var(--th-font-body);

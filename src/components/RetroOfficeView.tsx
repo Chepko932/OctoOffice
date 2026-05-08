@@ -144,7 +144,27 @@ export default function RetroOfficeView({
         </div>
       )}
 
-      <div ref={containerRef} className="w-full h-full overflow-hidden flex items-center justify-center" />
+      <div
+        ref={containerRef}
+        role="img"
+        aria-label="Pixel-art office view. Use the agent sidebar or the visually-hidden department list below for keyboard navigation."
+        className="w-full h-full overflow-hidden flex items-center justify-center"
+      />
+
+      {/*
+       * Accessible alternative for the Pixi canvas (E-006, #64).
+       * Mirrors the canvas's clickable team areas as a visually-hidden DOM
+       * twin so screen-reader and keyboard users can select departments.
+       */}
+      <ul className="sr-only" aria-label="Departments">
+        {departments.map((dept) => (
+          <li key={dept.id}>
+            <button type="button" onClick={() => onSelectDepartment(dept)}>
+              {dept.name}
+            </button>
+          </li>
+        ))}
+      </ul>
 
       {/* Floating zoom pill — bottom center, above canvas */}
       <div
