@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { useDialog } from "../../hooks/useDialog";
 
 interface MobileBottomSheetProps {
   open: boolean;
@@ -9,7 +10,12 @@ interface MobileBottomSheetProps {
 }
 
 export function MobileBottomSheet({ open, onClose, children, title, maxHeight = "85dvh" }: MobileBottomSheetProps) {
+  const titleId = useId();
+  const { dialogRef } = useDialog<HTMLDivElement>({ isOpen: open, onClose });
+
   if (!open) return null;
+
+  const ariaProps = title ? { "aria-labelledby": titleId } : { "aria-label": "Dialog" };
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
@@ -19,8 +25,13 @@ export function MobileBottomSheet({ open, onClose, children, title, maxHeight = 
         onClick={onClose}
       />
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        {...ariaProps}
         data-testid="bottom-sheet-panel"
-        className="relative flex flex-col overflow-hidden rounded-t-2xl"
+        className="relative flex flex-col overflow-hidden rounded-t-2xl outline-none"
         style={{
           maxHeight,
           background: "var(--th-bg-primary)",
@@ -35,6 +46,7 @@ export function MobileBottomSheet({ open, onClose, children, title, maxHeight = 
           />
           {title && (
             <h3
+              id={titleId}
               className="mt-2"
               style={{
                 color: "var(--th-text-primary)",
