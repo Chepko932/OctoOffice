@@ -7,11 +7,71 @@
  */
 
 import type { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
 import { decryptSecret } from "../../../oauth/helpers.ts";
 import { isBlockedSsrfTarget } from "../../../security/ssrf.ts";
 import { logger } from "../../../observability/logger.ts";
 
 const log = logger.child({ module: "llm-call" });
+
+// ---------------------------------------------------------------------------
+// Provider response schemas
+//
+// Each schema validates only the fields we actually read. Unknown fields are
+// tolerated so this stays forward-compatible with non-breaking provider
+// additions. On `safeParse` failure we throw a `LlmResponseParseError`, which
+// existing callers already handle via their try/catch around `callLlm`.
+// ---------------------------------------------------------------------------
+
+// Anthropic Messages API: `content` is an array of typed blocks. We only read
+// `text` blocks; non-text blocks (e.g. `tool_use`) are tolerated and ignored.
+const AnthropicTextBlockSchema = z.object({
+  type: z.literal("text"),
+  text: z.string(),
+});
+const AnthropicNonTextBlockSchema = z
+  .object({ type: z.string().refine((t) => t !== "text", { message: "non-text block must not have type='text'" }) })
+  .passthrough();
+const AnthropicBlockSchema = z.union([AnthropicTextBlockSchema, AnthropicNonTextBlockSchema]);
+const AnthropicResponseSchema = z.object({
+  content: z.array(AnthropicBlockSchema),
+});
+type AnthropicBlock = z.infer<typeof AnthropicBlockSchema>;
+
+// Google Gemini generateContent: candidates[0].content.parts[].text
+const GooglePartSchema = z.object({ text: z.string().optional() }).passthrough();
+const GoogleCandidateSchema = z.object({
+  content: z
+    .object({
+      parts: z.array(GooglePartSchema).optional(),
+    })
+    .optional(),
+});
+const GoogleResponseSchema = z.object({
+  candidates: z.array(GoogleCandidateSchema).min(1),
+});
+
+// OpenAI-compatible chat/completions: choices[0].message.content
+const OpenAiChoiceSchema = z.object({
+  message: z.object({
+    content: z.string().nullable().optional(),
+  }),
+});
+const OpenAiResponseSchema = z.object({
+  choices: z.array(OpenAiChoiceSchema).min(1),
+});
+
+export class LlmResponseParseError extends Error {
+  readonly reason = "parse_error" as const;
+  readonly providerType: string;
+  readonly issues: z.ZodIssue[];
+  constructor(providerType: string, issues: z.ZodIssue[]) {
+    super(`LLM response from provider type '${providerType}' failed schema validation`);
+    this.name = "LlmResponseParseError";
+    this.providerType = providerType;
+    this.issues = issues;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Types
@@ -126,35 +186,38 @@ export async function callLlm(
     throw new Error(`LLM call failed: ${resp.status} ${errText.slice(0, 200)}`);
   }
 
-  const data = (await resp.json()) as Record<string, any>;
+  const data: unknown = await resp.json();
 
-  // Parse response based on provider type
+  // Parse response based on provider type. On schema mismatch we throw
+  // `LlmResponseParseError` rather than silently returning "" — callers
+  // already wrap `callLlm` in try/catch and treat thrown errors uniformly.
   if (provider.type === "anthropic") {
-    const content = data.content;
-    if (Array.isArray(content)) {
-      return content
-        .filter((b: any) => b.type === "text")
-        .map((b: any) => b.text)
-        .join("");
+    const result = AnthropicResponseSchema.safeParse(data);
+    if (!result.success) {
+      log.warn({ provider: provider.name, issues: result.error.issues }, "anthropic response failed schema validation");
+      throw new LlmResponseParseError("anthropic", result.error.issues);
     }
-    return String(content ?? "");
+    return result.data.content
+      .filter((b: AnthropicBlock): b is z.infer<typeof AnthropicTextBlockSchema> => b.type === "text")
+      .map((b) => b.text)
+      .join("");
   }
 
   if (provider.type === "google") {
-    const candidates = data.candidates;
-    if (Array.isArray(candidates) && candidates.length > 0) {
-      const parts = candidates[0]?.content?.parts;
-      if (Array.isArray(parts)) {
-        return parts.map((p: any) => p.text ?? "").join("");
-      }
+    const result = GoogleResponseSchema.safeParse(data);
+    if (!result.success) {
+      log.warn({ provider: provider.name, issues: result.error.issues }, "google response failed schema validation");
+      throw new LlmResponseParseError("google", result.error.issues);
     }
-    return "";
+    const parts = result.data.candidates[0]?.content?.parts ?? [];
+    return parts.map((p) => p.text ?? "").join("");
   }
 
   // OpenAI-compatible
-  const choices = data.choices;
-  if (Array.isArray(choices) && choices.length > 0) {
-    return String(choices[0]?.message?.content ?? "");
+  const result = OpenAiResponseSchema.safeParse(data);
+  if (!result.success) {
+    log.warn({ provider: provider.name, issues: result.error.issues }, "openai response failed schema validation");
+    throw new LlmResponseParseError("openai", result.error.issues);
   }
-  return "";
+  return String(result.data.choices[0]?.message?.content ?? "");
 }
