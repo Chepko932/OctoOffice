@@ -40,6 +40,7 @@ export const ALLOWED_SETTING_KEYS: ReadonlySet<string> = new Set<string>([
   "oauthAutoSwap",
   "theme",
   "language",
+  "uiDensity",
   "defaultProvider",
   "officeWorkflowPack",
   "defaultProjectPath",
