@@ -95,6 +95,12 @@ export function registerPhaseApprovalRoutes(deps: PhaseApprovalRouteDeps): void 
       return res.status(404).json({ error: "phase_not_awaiting_approval", phaseId });
     }
 
+    // Stop any active agent run before mutating phase state. Without this, the
+    // previous agent process can race with the re-trigger fired below for the
+    // next phase (double-execution, conflicting cleanupTask, stale agent_status
+    // broadcasts). Mirrors the /reset and /reset-from endpoints. (C-003, #57)
+    stopActiveRun(taskId);
+
     // Mark the subtask as 'done'
     db.prepare("UPDATE subtasks SET status = 'done', completed_at = ? WHERE id = ?").run(nowMs(), subtask.id);
 
