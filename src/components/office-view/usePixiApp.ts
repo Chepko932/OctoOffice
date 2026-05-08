@@ -1,9 +1,11 @@
-import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, type MutableRefObject, type Dispatch, type SetStateAction } from "react";
 import { Application, Container, Graphics, Rectangle, Text, TextureStyle } from "pixi.js";
 import { loadTiledMap, type TiledObject } from "./TiledRenderer";
 import { buildCollisionGrid, findPath, simplifyPath, pixelToTile, tileToCenterPixel } from "./pathfinding";
 import { stableAgentHash } from "../AgentAvatar";
 import { AGENT_SPEED, TILE_W, TILE_H, WALK_FRAME_MS, type AgentAnimState } from "./agentSprites";
+import { tickerStepEnabled, particleOpacityFor } from "./animation-policy";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import type { Agent, Department, ServerAllocation, ServerNode } from "../../types";
 
 /** Map tileset source names from office_map.json to actual image URLs */
@@ -48,6 +50,33 @@ export function usePixiApp(
   particleLayerRef: MutableRefObject<Container | null>,
   updateParticlesRef: MutableRefObject<(dtMs: number) => void>,
 ) {
+  // ── ACCESSIBILITY: prefers-reduced-motion ──
+  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotionRef = useRef(reducedMotion);
+  reducedMotionRef.current = reducedMotion;
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const cls = "reduced-motion";
+    if (reducedMotion) {
+      document.body.classList.add(cls);
+    } else {
+      document.body.classList.remove(cls);
+    }
+    return () => {
+      document.body.classList.remove(cls);
+    };
+  }, [reducedMotion]);
+
+  // Keep particle layer in sync with the preference (idle keyframes already
+  // collapse via animation-policy, but the layer-level alpha is a cheap kill
+  // switch for any in-flight Graphics objects).
+  useEffect(() => {
+    const layer = particleLayerRef.current;
+    if (!layer) return;
+    layer.alpha = particleOpacityFor(reducedMotion, 1);
+  }, [reducedMotion, particleLayerRef]);
+
   // ── PIXI INIT ──
   useEffect(() => {
     let destroyed = false;
@@ -367,6 +396,7 @@ export function usePixiApp(
         const grid = collisionGridRef.current;
         const { w: gw, h: gh } = mapDimsRef.current;
         const dtMs = ticker.deltaMS;
+        const policy = tickerStepEnabled(reducedMotionRef.current);
 
         agentSpritesRef.current.forEach((sprite, id) => {
           const agent = agentsRef.current.find((a) => a.id === id);
@@ -375,7 +405,7 @@ export function usePixiApp(
           if (!anim) return;
 
           // ── Wander timer (break agents only — idle agents stay at their desk) ──
-          if (agent.status === "break" || (agent.status === "idle" && !agent.department_id)) {
+          if (policy.wander && (agent.status === "break" || (agent.status === "idle" && !agent.department_id))) {
             anim.wanderTimer -= dtMs;
             if (anim.wanderTimer <= 0 || anim.wanderTarget === null) {
               if (grid) {
@@ -472,16 +502,25 @@ export function usePixiApp(
           const baseSprite = sprite.getChildByLabel("body") as import("pixi.js").Sprite | null;
           if (baseSprite) {
             if (moving) {
-              // Walk animation: cycle frames 0→1→2→1→0 (ping-pong)
-              anim.walkTime += dtMs;
-              if (anim.walkTime >= WALK_FRAME_MS) {
-                anim.walkTime -= WALK_FRAME_MS;
-                anim.walkFrame = (anim.walkFrame + 1) % 4; // 0,1,2,3 → maps to 0,1,2,1
-              }
-              const frameIdx = anim.walkFrame >= 3 ? 1 : anim.walkFrame; // ping-pong: 0,1,2,1
-              const dirFrames = anim.frames[anim.direction];
-              if (dirFrames[frameIdx]) {
-                baseSprite.texture = dirFrames[frameIdx];
+              // Walk animation: cycle frames 0→1→2→1→0 (ping-pong) — disabled
+              // under prefers-reduced-motion so the sprite freezes on its idle frame.
+              if (policy.walkCycle) {
+                anim.walkTime += dtMs;
+                if (anim.walkTime >= WALK_FRAME_MS) {
+                  anim.walkTime -= WALK_FRAME_MS;
+                  anim.walkFrame = (anim.walkFrame + 1) % 4; // 0,1,2,3 → maps to 0,1,2,1
+                }
+                const frameIdx = anim.walkFrame >= 3 ? 1 : anim.walkFrame; // ping-pong: 0,1,2,1
+                const dirFrames = anim.frames[anim.direction];
+                if (dirFrames[frameIdx]) {
+                  baseSprite.texture = dirFrames[frameIdx];
+                }
+              } else {
+                const idleFrames = anim.frames[anim.direction];
+                const idleFrame = idleFrames[1] ?? idleFrames[0];
+                if (idleFrame) baseSprite.texture = idleFrame;
+                anim.walkFrame = 0;
+                anim.walkTime = 0;
               }
               baseSprite.y = 0;
             } else {
@@ -501,10 +540,13 @@ export function usePixiApp(
               const bobAmplitude = isSeated ? 0.15 : agent.status === "working" ? 0.3 : 0.6;
               // Typing animation: irregular head-bob when working at desk
               let typingBob = 0;
-              if (isSeated && agent.status === "working") {
+              if (policy.typingJitter && isSeated && agent.status === "working") {
                 typingBob = Math.sin(Date.now() * 0.018 + stableAgentHash(id) * 7) > 0.3 ? -1 : 0;
               }
-              baseSprite.y = seatOffset + typingBob + Math.sin(Date.now() * 0.002 + stableAgentHash(id)) * bobAmplitude;
+              const headBobOffset = policy.headBob
+                ? Math.sin(Date.now() * 0.002 + stableAgentHash(id)) * bobAmplitude
+                : 0;
+              baseSprite.y = seatOffset + typingBob + headBobOffset;
             }
           }
 
@@ -519,7 +561,11 @@ export function usePixiApp(
 
         // Update shadow layer
         updateShadowsRef.current();
-        updateParticlesRef.current(dtMs);
+        // Skip ambient particle updates entirely when reduced motion is on
+        // (layer alpha is also 0 — see effect above).
+        if (!reducedMotionRef.current) {
+          updateParticlesRef.current(dtMs);
+        }
 
         const statusColor = (status: ServerNode["status"]) => {
           if (status === "online") return 0x4ade80;
