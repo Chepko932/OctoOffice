@@ -41,7 +41,7 @@ export class McpConnector implements Connector {
     this._error = undefined;
 
     try {
-      this.client = new Client({ name: "octooffice", version: "2.5.2" });
+      this.client = new Client({ name: "octooffice", version: "2.6.0" });
 
       if (this.config.transport === "stdio") {
         if (!this.config.command) {
