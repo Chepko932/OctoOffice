@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod/v4";
 import { decryptSecret, encryptSecret } from "../../../oauth/helpers.ts";
 import { shouldRequireCsrf, hasValidCsrfToken } from "../../../security/auth.ts";
-import { isBlockedSsrfTarget, assertSsrfSafeUrl, SsrfBlockedError } from "../../../security/ssrf.ts";
+import { isBlockedSsrfTarget, SsrfBlockedError } from "../../../security/ssrf.ts";
+import { safeFetch } from "../../../security/safe-fetch.ts";
 
 type ApiProviderPreset = {
   base_url: string;
@@ -293,24 +294,17 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
         .status(400)
         .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
-    // DNS-resolved follow-up to defeat rebinding (A-002).
-    try {
-      await assertSsrfSafeUrl(url, { allowLocal: !!row.allow_local });
-    } catch (err) {
-      if (err instanceof SsrfBlockedError) {
-        return res
-          .status(400)
-          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
-      }
-      throw err;
-    }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);
 
     try {
-      const resp = await fetch(url, {
+      // safeFetch resolves DNS, validates the IP, and pins it into the
+      // dispatcher so the actual TCP connect cannot re-resolve under DNS
+      // rebinding (A-002 review fix — closes the TOCTOU window).
+      const resp = await safeFetch(url, {
         headers,
         signal: AbortSignal.timeout(15_000),
+        allowLocal: !!row.allow_local,
       });
       if (!resp.ok) {
         const errBody = await resp.text().catch(() => "");
@@ -328,6 +322,11 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
       );
       res.json({ ok: true, model_count: models.length, models });
     } catch (error) {
+      if (error instanceof SsrfBlockedError) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      }
       const message = error instanceof Error ? error.message : String(error);
       res.json({ ok: false, error: message });
     }
@@ -354,22 +353,18 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
         .status(400)
         .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
     }
-    // DNS-resolved follow-up to defeat rebinding (A-002).
-    try {
-      await assertSsrfSafeUrl(url, { allowLocal: !!row.allow_local });
-    } catch (err) {
-      if (err instanceof SsrfBlockedError) {
-        return res
-          .status(400)
-          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
-      }
-      throw err;
-    }
 
     const headers = buildApiProviderHeaders(row.type, apiKey);
 
     try {
-      const resp = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+      // safeFetch resolves DNS, validates the IP, and pins it into the
+      // dispatcher so the actual TCP connect cannot re-resolve under DNS
+      // rebinding (A-002 review fix — closes the TOCTOU window).
+      const resp = await safeFetch(url, {
+        headers,
+        signal: AbortSignal.timeout(15_000),
+        allowLocal: !!row.allow_local,
+      });
       if (!resp.ok) {
         if (row.models_cache) {
           return res.json({ ok: true, models: cachedModels, cached: true, stale: true });
@@ -387,6 +382,11 @@ export function registerApiProviderRoutes({ app, db, nowMs }: RegisterApiProvide
       );
       res.json({ ok: true, models, cached: false });
     } catch (error) {
+      if (error instanceof SsrfBlockedError) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "blocked_ssrf_target", detail: "URL targets a blocked address range" });
+      }
       if (row.models_cache) {
         return res.json({ ok: true, models: cachedModels, cached: true, stale: true });
       }

@@ -133,6 +133,21 @@ function isBlockedIp(ip: string, options?: { allowLocal?: boolean }): boolean {
 }
 
 /**
+ * Resolved address pin returned by {@link assertSsrfSafeUrl}.  Callers pass
+ * this to {@link safeFetch} (or build their own dispatcher) so the actual HTTP
+ * connection uses the validated IP and does not re-resolve DNS — closing the
+ * TOCTOU window where a rebinding resolver could swap in a private IP.
+ */
+export interface SsrfPinnedAddress {
+  /** Original URL string the caller passed in (unchanged — used for SNI/Host). */
+  url: string;
+  /** IP literal that was validated (IPv4 dotted-decimal or IPv6 string). */
+  ip: string;
+  /** IP family as returned by `dns.lookup` (4 or 6).  For literal-IP URLs, derived from `net.isIP`. */
+  family: 4 | 6;
+}
+
+/**
  * DNS-rebinding-safe SSRF validation.
  *
  * Resolves the URL hostname via `dns.lookup` and rejects if any returned IP
@@ -143,13 +158,17 @@ function isBlockedIp(ip: string, options?: { allowLocal?: boolean }): boolean {
  *
  * For literal-IP URLs, no DNS lookup is performed — the IP itself is checked.
  *
- * Note: a small TOCTOU window remains between this resolution and the actual
- * fetch.  This helper is the cheap, broadly-compatible fast-fail; for maximum
- * safety, additionally pin the resolved IP via a custom HTTP agent.
+ * Returns the validated IP/family so callers can pin the connection (see
+ * {@link safeFetch}).  Without pinning, a rebinding resolver could still swap
+ * the IP between the check and the actual fetch — the helper at
+ * `server/security/safe-fetch.ts` consumes this pin to defeat that.
  *
  * @throws {SsrfBlockedError}
  */
-export async function assertSsrfSafeUrl(urlStr: string, options?: { allowLocal?: boolean }): Promise<void> {
+export async function assertSsrfSafeUrl(
+  urlStr: string,
+  options?: { allowLocal?: boolean },
+): Promise<SsrfPinnedAddress> {
   let parsed: URL;
   try {
     parsed = new URL(urlStr);
@@ -168,9 +187,10 @@ export async function assertSsrfSafeUrl(urlStr: string, options?: { allowLocal?:
   }
 
   // If the host is a literal IP, the string check above already validated it.
-  // Skip DNS lookup entirely.
-  if (net.isIP(bare) !== 0) {
-    return;
+  // Skip DNS lookup entirely; pin to the literal.
+  const literalFamily = net.isIP(bare);
+  if (literalFamily !== 0) {
+    return { url: urlStr, ip: bare, family: literalFamily === 6 ? 6 : 4 };
   }
 
   let resolved: dns.LookupAddress[];
@@ -192,4 +212,11 @@ export async function assertSsrfSafeUrl(urlStr: string, options?: { allowLocal?:
       );
     }
   }
+
+  // Pick the first validated entry as the pin.  All entries have already been
+  // checked, so any of them is safe; using the first matches what `dns.lookup`
+  // would hand to a default HTTP connector.
+  const first = resolved[0];
+  const pinnedFamily: 4 | 6 = first.family === 6 ? 6 : 4;
+  return { url: urlStr, ip: first.address, family: pinnedFamily };
 }
