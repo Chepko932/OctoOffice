@@ -243,6 +243,79 @@ select option:checked {
   word-spacing: 0.35em !important;
 }
 
+/* Visually-hidden utility for accessibility (E-006).
+   Hides content from sighted users while keeping it in the accessibility
+   tree and tab order. Standard "clip" pattern used by Bootstrap, Tailwind,
+   and the W3C wai-aria-practices examples. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visually-hidden until any descendant receives focus (E-006 review).
+   Same hiding technique as .sr-only, but :focus-within reveals the element
+   so sighted keyboard users get a visible focus target. WCAG 2.4.7. */
+.sr-only-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only-focusable:focus-within {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 40;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--bg-surface, #18182f);
+  color: var(--text-primary, #f8fafc);
+  border: 2px solid var(--accent, #34d399);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: calc(100% - 1rem);
+}
+
+.sr-only-focusable:focus-within button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sr-only-focusable:focus-within button:focus-visible,
+.sr-only-focusable:focus-within button:focus {
+  outline: 2px solid var(--accent, #34d399);
+  outline-offset: 2px;
+  border-color: var(--accent, #34d399);
+}
+
 @layer base {
   body {
     font-family: var(--th-font-body);
