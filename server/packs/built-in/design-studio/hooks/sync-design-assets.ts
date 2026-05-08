@@ -1,4 +1,4 @@
-import { syncDesignArtifactsFromWorktree } from "../../../../modules/workflow/packs/design-asset.ts";
+import { syncDesignArtifactsFromWorktree } from "./design-asset.ts";
 
 // ---------------------------------------------------------------------------
 // Hook interface (matches graph-runner expectations)

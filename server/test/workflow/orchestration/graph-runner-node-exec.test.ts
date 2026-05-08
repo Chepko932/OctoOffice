@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { GraphRunner } from "../../../modules/workflow/orchestration/graph-runner.ts";
-import { buildGraph } from "../../../modules/workflow/orchestration/graph-builder.ts";
+import { buildGraph } from "../../../packs/graph-builder.ts";
 import { NodeTypeRegistry } from "../../../node-types/node-type-registry.ts";
 import type {
   NodeTypeDefinition,

@@ -5,7 +5,7 @@ import {
   wrapDatabaseSync,
   GraphRunner,
 } from "../../../modules/workflow/orchestration/graph-runner.ts";
-import { buildGraph } from "../../../modules/workflow/orchestration/graph-builder.ts";
+import { buildGraph } from "../../../packs/graph-builder.ts";
 import type { LoadedPack } from "../../../packs/pack-loader.ts";
 import type { Phase, PackDefinition } from "../../../packs/pack-schema.ts";
 
