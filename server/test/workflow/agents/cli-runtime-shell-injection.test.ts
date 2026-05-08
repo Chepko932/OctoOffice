@@ -104,7 +104,7 @@ describe("cli-runtime — Windows shell injection protection", () => {
 
   function createRuntime(adapterMap: Record<string, CliAdapter>) {
     return createCliRuntimeTools({
-      db: { prepare: vi.fn(() => ({ get: vi.fn(), all: vi.fn(() => []) })) },
+      db: { prepare: vi.fn(() => ({ get: vi.fn(), all: vi.fn(() => []), run: vi.fn() })) },
       logsDir: "/tmp/logs",
       adapterRegistry: {
         get: (provider: string) => {

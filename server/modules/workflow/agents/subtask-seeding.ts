@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import type { DbLike } from "../../../types/db-like.ts";
 import type { Lang } from "../../../types/lang.ts";
 import { resolveConstrainedAgentScopeForTask } from "../../routes/core/tasks/execution-run-auto-assign.ts";
 
 type SubtaskSeedingDeps = {
-  db: any;
+  db: DbLike;
   nowMs: () => number;
   broadcast: (event: string, payload: unknown) => void;
   analyzeSubtaskDepartment: (title: string, parentDeptId: string | null) => string | null;

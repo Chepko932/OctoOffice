@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../../types/db-like.ts";
 import { resolveConstrainedAgentScopeForTask } from "../../../routes/core/tasks/execution-run-auto-assign.ts";
 
 interface AgentRow {
@@ -19,7 +20,7 @@ interface AgentRow {
 }
 
 type LeaderSelectionDeps = {
-  db: any;
+  db: DbLike;
   findTeamLeader: (departmentId: string, candidateAgentIds?: string[] | null) => AgentRow | null;
   detectTargetDepartments: (text: string) => string[];
 };

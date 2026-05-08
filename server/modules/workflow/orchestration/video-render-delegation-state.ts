@@ -1,3 +1,5 @@
+import type { DbLike } from "../../../types/db-like.ts";
+
 export type VideoRenderPendingSubtask = {
   id: string;
   status: string;
@@ -5,7 +7,7 @@ export type VideoRenderPendingSubtask = {
 };
 
 type ReconcileVideoRenderDelegationDeps = {
-  db: any;
+  db: DbLike;
   nowMs: () => number;
   broadcast: (event: string, payload: unknown) => void;
 };

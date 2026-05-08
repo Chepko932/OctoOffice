@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../../types/db-like.ts";
 import type { Lang } from "../../../../types/lang.ts";
 import { randomUUID } from "node:crypto";
 
@@ -30,7 +31,7 @@ export type MeetingTranscriptEntry = {
 };
 
 type MeetingMinutesDeps = {
-  db: any;
+  db: DbLike;
   nowMs: () => number;
   getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
   getRoleLabel: (role: string, lang: Lang) => string;

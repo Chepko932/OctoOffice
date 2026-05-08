@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { DbLike } from "../../../types/db-like.ts";
 import type { Lang } from "../../../types/lang.ts";
 
 type L10n = Record<Lang, string[]>;
@@ -40,7 +40,7 @@ const REMEDIATION_SUBTASK_PREFIXES = [
 const COLLABORATION_SUBTASK_PREFIXES = ["[협업]", "[Collaboration]", "[協業]", "[协作]"];
 
 interface InitializeSubtaskSummaryArgs {
-  db: DatabaseSync;
+  db: DbLike;
   l: LocalizeFactory;
   pickL: PickLocalized;
 }

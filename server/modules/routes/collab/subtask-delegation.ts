@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../types/db-like.ts";
 import type { Lang } from "../../../types/lang.ts";
 import type { AgentRow } from "./direct-chat.ts";
 import { reconcileVideoRenderDelegationState } from "../../workflow/orchestration/video-render-delegation-state.ts";
@@ -8,7 +9,7 @@ import { initializeSubtaskSummary, type SubtaskRow } from "./subtask-summary.ts"
 import type { L10n } from "./language-policy.ts";
 
 interface SubtaskDelegationDeps {
-  db: any;
+  db: DbLike;
   l: (ko: string[], en: string[], ja?: string[], zh?: string[]) => L10n;
   pickL: (pool: L10n, lang: Lang) => string;
   resolveLang: (text?: string, fallback?: Lang) => Lang;
