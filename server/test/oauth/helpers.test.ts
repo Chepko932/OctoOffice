@@ -217,6 +217,11 @@ describe("sanitizeOAuthRedirect", () => {
     expect(sanitizeOAuthRedirect("http://127.0.0.1:8800/x")).toBe("http://127.0.0.1:8800/x");
   });
 
+  it("allows IPv6 loopback [::1] absolute URLs (bracketed hostname)", () => {
+    expect(sanitizeOAuthRedirect("http://[::1]:8800/cb")).toBe("http://[::1]:8800/cb");
+    expect(sanitizeOAuthRedirect("http://[::1]/")).toBe("http://[::1]/");
+  });
+
   it("allows Tailscale .ts.net hostnames", () => {
     expect(sanitizeOAuthRedirect("https://my-host.tailnet.ts.net/cb")).toBe("https://my-host.tailnet.ts.net/cb");
   });
