@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../../types/db-like.ts";
 import type { Lang } from "../../../../types/lang.ts";
 
 interface AgentRow {
@@ -19,7 +20,7 @@ interface AgentRow {
 }
 
 type PresenceDeps = {
-  db: any;
+  db: DbLike;
   nowMs: () => number;
   broadcast: (event: string, payload: unknown) => void;
   meetingPresenceUntil: Map<string, number>;

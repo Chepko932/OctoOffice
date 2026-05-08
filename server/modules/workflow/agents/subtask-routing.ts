@@ -1,3 +1,4 @@
+import type { DbLike } from "../../../types/db-like.ts";
 import type { Lang } from "../../../types/lang.ts";
 import { resolveConstrainedAgentScopeForTask } from "../../routes/core/tasks/execution-run-auto-assign.ts";
 import { toErrorMessage } from "../../routes/validation.ts";
@@ -10,7 +11,7 @@ type PlannerSubtaskAssignment = {
 };
 
 type SubtaskRoutingDeps = {
-  db: any;
+  db: DbLike;
   DEPT_KEYWORDS: Record<string, string[]>;
   detectTargetDepartments: (text: string) => string[];
   runAgentOneShot: (agent: any, prompt: string, options: any) => Promise<{ text: string }>;
