@@ -24,10 +24,36 @@ export type FollowUpDecision = {
   reasoning: string;
 };
 
+/**
+ * Minimal metrics surface used by the CEO follow-up router. Mirrors the
+ * incCounter signature of MetricsCollector (see server/observability/metrics.ts)
+ * so the real collector satisfies it without any wrapping. Optional —
+ * callers without an active metrics pipeline can omit it.
+ */
+export type FollowUpRouterMetrics = {
+  incCounter: (name: string, labels?: Record<string, string>) => void;
+};
+
 export type FollowUpRouterDeps = {
   db: DatabaseSync;
   appendTaskLog: (taskId: string, kind: string, message: string) => void;
+  metrics?: FollowUpRouterMetrics;
 };
+
+/**
+ * Reasons the CEO router did not produce a decision. The caller uses these to
+ * distinguish "no provider configured" from genuine failures (timeouts, parse
+ * errors) when falling back to the legacy direct-supplement path.
+ */
+export type RoutingFailureReason = "no_provider" | "task_not_found" | "llm_error" | "parse_error";
+
+/**
+ * Discriminated routing result. `decision: null` always carries a `reason`;
+ * a successful routing carries the decision plus its source.
+ */
+export type RoutingResult =
+  | { decision: FollowUpDecision; source: "llm" }
+  | { decision: null; reason: RoutingFailureReason };
 
 // ---------------------------------------------------------------------------
 // Response parsing
@@ -233,21 +259,53 @@ export async function routeFollowUpViaCeo(
   deps: FollowUpRouterDeps,
   taskId: string,
   note: string,
-): Promise<FollowUpDecision | null> {
+): Promise<RoutingResult> {
+  // Local helper: emit one routing-result counter and return the result.
+  // Centralising this means every return path is observable.
+  const emit = (result: RoutingResult): RoutingResult => {
+    const label = result.decision === null ? result.reason : result.decision.decision;
+    try {
+      deps.metrics?.incCounter("ceo.followup.routing", { result: label });
+    } catch (metricErr) {
+      // Never let an instrumentation bug break routing.
+      log.warn({ err: metricErr }, "metrics.incCounter threw — ignoring");
+    }
+    return result;
+  };
+
+  // Provider lookup is wrapped separately so a DB hiccup here is reported as
+  // llm_error (closest match) rather than swallowed as no_provider.
+  let provider: ReturnType<typeof getFirstEnabledProvider>;
   try {
-    const provider = getFirstEnabledProvider(deps.db);
-    if (!provider) {
-      log.warn("no enabled API provider — skipping CEO follow-up routing");
-      return null;
-    }
+    provider = getFirstEnabledProvider(deps.db);
+  } catch (err) {
+    log.warn({ taskId, err }, "provider lookup failed");
+    deps.appendTaskLog(taskId, "ceo-routing", `CEO follow-up routing error (provider lookup): ${String(err)}`);
+    return emit({ decision: null, reason: "llm_error" });
+  }
 
-    const context = collectFollowUpContext(deps.db, taskId, note);
-    if (!context) {
-      log.warn({ taskId }, "could not collect follow-up context (task not found?)");
-      return null;
-    }
+  if (!provider) {
+    log.warn("no enabled API provider — skipping CEO follow-up routing");
+    return emit({ decision: null, reason: "no_provider" });
+  }
 
-    // Read CEO model setting
+  let context: string | null;
+  try {
+    context = collectFollowUpContext(deps.db, taskId, note);
+  } catch (err) {
+    log.warn({ taskId, err }, "context collection failed");
+    deps.appendTaskLog(taskId, "ceo-routing", `CEO follow-up routing error (context): ${String(err)}`);
+    return emit({ decision: null, reason: "llm_error" });
+  }
+
+  if (!context) {
+    log.warn({ taskId }, "could not collect follow-up context (task not found?)");
+    return emit({ decision: null, reason: "task_not_found" });
+  }
+
+  // Read CEO model setting
+  let response: string;
+  try {
     const modelRow = deps.db.prepare("SELECT value FROM settings WHERE key = 'ceoOrchestratorModel' LIMIT 1").get() as
       | { value?: unknown }
       | undefined;
@@ -258,22 +316,22 @@ export async function routeFollowUpViaCeo(
     const hasPipeline = context.includes("## Pipeline Phases");
 
     const systemPrompt = buildSystemPrompt(hasPipeline);
-    const response = await callLlm(provider, model, systemPrompt, context);
-
-    const decision = parseFollowUpDecision(response);
-    if (!decision) {
-      log.warn({ taskId, response: response.slice(0, 300) }, "could not parse CEO follow-up decision");
-      deps.appendTaskLog(taskId, "ceo-routing", `Failed to parse CEO follow-up decision`);
-      return null;
-    }
-
-    log.info({ taskId, decision: decision.decision, reasoning: decision.reasoning }, "CEO follow-up decision");
-    deps.appendTaskLog(taskId, "ceo-routing", `CEO routed follow-up as "${decision.decision}": ${decision.reasoning}`);
-
-    return decision;
+    response = await callLlm(provider, model, systemPrompt, context);
   } catch (err) {
     log.warn({ taskId, err }, "CEO follow-up routing failed");
     deps.appendTaskLog(taskId, "ceo-routing", `CEO follow-up routing error: ${String(err)}`);
-    return null;
+    return emit({ decision: null, reason: "llm_error" });
   }
+
+  const decision = parseFollowUpDecision(response);
+  if (!decision) {
+    log.warn({ taskId, response: response.slice(0, 300) }, "could not parse CEO follow-up decision");
+    deps.appendTaskLog(taskId, "ceo-routing", `Failed to parse CEO follow-up decision`);
+    return emit({ decision: null, reason: "parse_error" });
+  }
+
+  log.info({ taskId, decision: decision.decision, reasoning: decision.reasoning }, "CEO follow-up decision");
+  deps.appendTaskLog(taskId, "ceo-routing", `CEO routed follow-up as "${decision.decision}": ${decision.reasoning}`);
+
+  return emit({ decision, source: "llm" });
 }
