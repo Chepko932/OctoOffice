@@ -1,6 +1,7 @@
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Lang } from "../../../../types/lang.ts";
+import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import { getDepartmentPromptForPack } from "../../../workflow/packs/department-scope.ts";
 import { resolveWorkflowPackKeyForTask } from "../../../workflow/packs/task-pack-resolver.ts";
 import { resolveConstrainedAgentScopeForTask } from "../../core/tasks/execution-run-auto-assign.ts";
@@ -18,7 +19,41 @@ interface CrossDeptContext {
   projectId?: string | null;
   projectCandidateAgentIds?: string[] | null;
 }
-type CrossDeptCooperationDeps = any;
+export type CrossDeptCooperationDeps = Pick<
+  RuntimeContext,
+  | "db"
+  | "nowMs"
+  | "appendTaskLog"
+  | "broadcast"
+  | "recordTaskCreationAudit"
+  | "delegatedTaskToSubtask"
+  | "crossDeptNextCallbacks"
+  | "findTeamLeader"
+  | "findBestSubordinate"
+  | "resolveLang"
+  | "getDeptName"
+  | "getAgentDisplayName"
+  | "sendAgentMessage"
+  | "notifyCeo"
+  | "l"
+  | "pickL"
+  | "startTaskExecutionForAgent"
+  | "linkCrossDeptTaskToParentSubtask"
+  | "detectProjectPath"
+  | "resolveProjectPath"
+  | "logsDir"
+  | "getDeptRoleConstraint"
+  | "getRecentConversationContext"
+  | "buildAvailableSkillsPromptBlock"
+  | "buildTaskExecutionPrompt"
+  | "hasExplicitWarningFixRequest"
+  | "ensureTaskExecutionSession"
+  | "getProviderModelConfig"
+  | "spawnCliAgent"
+  | "handleSubtaskDelegationComplete"
+  | "handleTaskRunComplete"
+  | "startProgressTimer"
+>;
 
 export function createCrossDeptCooperationTools(deps: CrossDeptCooperationDeps) {
   const {
@@ -80,7 +115,7 @@ export function createCrossDeptCooperationTools(deps: CrossDeptCooperationDeps) 
 
     const excludedIds = [...new Set(excludeIds.map((id) => String(id || "").trim()).filter((id) => id.length > 0))];
     const idPlaceholders = candidateIds.map(() => "?").join(",");
-    const params: unknown[] = [...candidateIds];
+    const params: string[] = [...candidateIds];
 
     const deptClause = preferredDeptId ? "AND department_id = ?" : "";
     if (preferredDeptId) params.push(preferredDeptId);
