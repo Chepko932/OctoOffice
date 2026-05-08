@@ -1,8 +1,4 @@
-import {
-  submitWorkflow,
-  pollJobCompletion,
-  downloadOutput,
-} from "../../../modules/workflow/comfyui/comfyui-connector.ts";
+import { submitWorkflow, pollJobCompletion, downloadOutput } from "./http.ts";
 import type { Connector, ConnectorExecuteResult } from "../../connector-interface.ts";
 import { isBlockedSsrfTarget } from "../../../security/ssrf.ts";
 

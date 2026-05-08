@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import path from "node:path";
 import fs from "node:fs";
-import { downloadOutput } from "../../modules/workflow/comfyui/comfyui-connector.ts";
+import { downloadOutput } from "../../connectors/built-in/comfyui/http.ts";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
