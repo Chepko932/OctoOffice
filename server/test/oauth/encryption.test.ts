@@ -67,15 +67,11 @@ describe("encryptSecret / decryptSecret", () => {
       expect(decryptSecret(ciphertext)).toBe(plaintext);
     });
 
-    it("encrypts empty string to a v1 payload (note: current decrypt rejects empty ciphertext field)", async () => {
-      // Documents actual behavior: encryptSecret("") produces "v1:<iv>:<tag>:" with an
-      // empty ciphertext segment, which decryptSecret refuses via its !ctB64 guard.
-      // Callers should not pass empty strings; this test pins the contract so a future
-      // refactor doesn't silently change it.
+    it("round-trips an empty string", async () => {
       const { encryptSecret, decryptSecret } = await loadHelpers(SECRET_A);
       const ciphertext = encryptSecret("");
       expect(ciphertext.startsWith("v1:")).toBe(true);
-      expect(() => decryptSecret(ciphertext)).toThrow(/invalid_encrypted_payload/);
+      expect(decryptSecret(ciphertext)).toBe("");
     });
 
     it("round-trips a single-character string", async () => {
@@ -159,7 +155,6 @@ describe("encryptSecret / decryptSecret", () => {
       ["only three fields", "v1:aa:bb"],
       ["empty IV", "v1::tag:ct"],
       ["empty tag", "v1:iv::ct"],
-      ["empty ciphertext", "v1:iv:tag:"],
     ])("throws invalid_encrypted_payload on %s", async (_label, input) => {
       const { decryptSecret } = await loadHelpers(SECRET_A);
       expect(() => decryptSecret(input)).toThrow(/invalid_encrypted_payload/);
