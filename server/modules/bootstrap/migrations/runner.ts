@@ -35,6 +35,23 @@ export function runMigrations(db: DatabaseSync, migrations: Migration[]): void {
 
   for (const migration of pending) {
     log.info({ version: migration.version, description: migration.description }, "applying migration");
+    if (migration.managesOwnTransaction) {
+      // Migration owns its tx (e.g. table-rebuild migrations that must toggle
+      // PRAGMA foreign_keys outside a tx, per SQLite recommended pattern). It
+      // must have committed by the time up() returns.
+      try {
+        migration.up(db);
+        insertStmt.run(migration.version, migration.description);
+        log.info({ version: migration.version, description: migration.description }, "migration applied");
+      } catch (err) {
+        log.fatal(
+          { version: migration.version, description: migration.description, err },
+          "migration failed — server cannot start",
+        );
+        throw err;
+      }
+      continue;
+    }
     try {
       db.exec("BEGIN");
       migration.up(db);

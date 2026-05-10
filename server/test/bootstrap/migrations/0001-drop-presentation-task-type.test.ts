@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migration as dropPresentation } from "../../../modules/bootstrap/migrations/0001-drop-presentation-task-type.ts";
 import { getTableDdl, hasColumn } from "../../../modules/bootstrap/migrations/migration-types.ts";
+import { runMigrations } from "../../../modules/bootstrap/migrations/runner.ts";
 
 let db: DatabaseSync;
 
@@ -13,6 +14,13 @@ let db: DatabaseSync;
  * exercise the rewrite path is to simulate a legacy DB.
  */
 function createLegacyTasksTable(d: DatabaseSync): void {
+  // Stub parent tables — production has these from base-schema; we need them here
+  // so CREATE TABLE on the rebuilt tasks (with REFERENCES …) is valid even when
+  // foreign_keys enforcement is on (which it is inside the runner's transaction
+  // since PRAGMA foreign_keys is a no-op inside a tx).
+  d.exec("CREATE TABLE IF NOT EXISTS departments (id TEXT PRIMARY KEY)");
+  d.exec("CREATE TABLE IF NOT EXISTS agents (id TEXT PRIMARY KEY)");
+  d.exec("CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY)");
   d.exec(`
     CREATE TABLE tasks (
       id TEXT PRIMARY KEY,
@@ -115,6 +123,17 @@ describe("migration 0001 — drop 'presentation' from tasks.task_type CHECK", ()
         .prepare("INSERT INTO tasks (id, title, task_type, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
         .run("bad", "bad task", "presentation", now, now),
     ).toThrow();
+  });
+
+  it("applies cleanly through runMigrations (no nested-transaction error) [#141]", () => {
+    // Regression for #141: the runner wraps each migration in BEGIN/COMMIT,
+    // and the migration must not start its own transaction on top.
+    expect(() => runMigrations(db, [dropPresentation])).not.toThrow();
+    expect(getTableDdl(db, "tasks")).not.toContain("'presentation'");
+    const applied = db.prepare("SELECT version FROM schema_migrations WHERE version = 1").get() as
+      | { version: number }
+      | undefined;
+    expect(applied?.version).toBe(1);
   });
 
   it("preserves all task columns expected by downstream code", () => {
