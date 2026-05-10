@@ -4,6 +4,14 @@ export interface Migration {
   version: number;
   description: string;
   up(db: DatabaseSync): void;
+  /**
+   * Set to true for migrations that need to manage their own transaction
+   * (e.g. table-rebuild migrations that must toggle PRAGMA foreign_keys
+   * outside a transaction per the SQLite recommended pattern). The runner
+   * skips its auto-BEGIN/COMMIT wrapper for this migration; the migration
+   * itself is responsible for committing before returning.
+   */
+  managesOwnTransaction?: boolean;
 }
 
 export function hasColumn(db: DatabaseSync, table: string, column: string): boolean {

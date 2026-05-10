@@ -4,14 +4,22 @@
 // After the PPT feature removal, no production code produces task_type='presentation'.
 // Keeping it in the CHECK list creates silent-failure risk.
 //
-// SQLite doesn't support ALTER TABLE ... DROP CHECK, so we rebuild the table:
-//   1. PRAGMA foreign_keys = OFF
-//   2. BEGIN transaction
-//   3. Rename old table, create new table with narrowed CHECK
-//   4. Copy rows (rewriting any stray 'presentation' rows to 'documentation')
-//   5. Drop old, keep new
-//   6. COMMIT, re-enable PRAGMA foreign_keys
-//   7. Recreate the indexes that were attached to tasks
+// SQLite doesn't support ALTER TABLE ... DROP CHECK, so we rebuild the table
+// per the SQLite recommended pattern (https://sqlite.org/lang_altertable.html):
+//   1. PRAGMA foreign_keys = OFF        (must be OUTSIDE any transaction)
+//   2. BEGIN
+//   3. Create new table with narrowed CHECK
+//   4. Copy rows (rewriting 'presentation' rows to 'documentation')
+//   5. Drop old, rename new -> tasks
+//   6. COMMIT
+//   7. PRAGMA foreign_keys = ON         (must be OUTSIDE the transaction)
+//   8. Recreate the indexes that were attached to tasks
+//
+// Because the PRAGMA must be set outside any transaction, this migration sets
+// `managesOwnTransaction: true` so the runner does NOT auto-wrap up() in its
+// own BEGIN/COMMIT — that would defeat the PRAGMA (it's a no-op inside a tx)
+// and force FK validation against legacy data the migration is rebuilding
+// (#141).
 
 import type { DatabaseSync } from "node:sqlite";
 import type { Migration } from "./migration-types.ts";
@@ -23,6 +31,7 @@ const log = logger.child({ module: "migrations" });
 export const migration: Migration = {
   version: 1,
   description: "Drop 'presentation' from tasks.task_type CHECK constraint",
+  managesOwnTransaction: true,
   up(db: DatabaseSync): void {
     const ddl = getTableDdl(db, "tasks");
     // Idempotency: if the CHECK list no longer contains 'presentation' we're done.
