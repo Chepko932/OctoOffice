@@ -452,10 +452,9 @@ export function MobileChatPanel({
     >
       {/* Mobile header — back + agent/announcement context + clear action */}
       <div
-        className="flex flex-shrink-0 items-center gap-2 px-2 py-2"
+        className="chat-header flex flex-shrink-0 items-center gap-3 px-3 py-3"
         style={{
           background: "var(--bg-surface-solid, var(--th-card-bg))",
-          borderBottom: "1px solid var(--border)",
         }}
       >
         <button
@@ -471,16 +470,16 @@ export function MobileChatPanel({
         {selectedAgent ? (
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="relative flex-shrink-0">
-              <AgentAvatar agent={selectedAgent} spriteMap={spriteMap} size={36} />
+              <AgentAvatar agent={selectedAgent} spriteMap={spriteMap} size={40} />
               <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${
+                className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 ${
                   STATUS_COLORS[selectedAgent.status] ?? "bg-[var(--text-muted)]"
                 }`}
                 style={{ borderColor: "var(--bg-surface-solid, var(--th-card-bg))" }}
               />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <span
                   className="truncate text-sm font-semibold"
                   style={{ color: "var(--th-text-heading, var(--th-text-primary))" }}
@@ -488,13 +487,13 @@ export function MobileChatPanel({
                   {getAgentName(selectedAgent)}
                 </span>
                 <span
-                  className="flex-shrink-0 rounded px-1.5 py-0.5 text-[10px]"
+                  className="flex-shrink-0 rounded px-1.5 py-0.5 text-xs"
                   style={{ background: "var(--th-bg-surface-hover)", color: "var(--th-text-secondary)" }}
                 >
                   {getRoleLabel(selectedAgent.role)}
                 </span>
               </div>
-              <div className="mt-0.5 flex items-center gap-1 text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+              <div className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "var(--th-text-secondary)" }}>
                 <span className="truncate">{selectedDeptName}</span>
                 <span style={{ color: "var(--th-text-muted)" }}>·</span>
                 <span>{getStatusLabel(selectedAgent.status)}</span>
@@ -503,7 +502,7 @@ export function MobileChatPanel({
           </div>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-yellow-500/20 text-base">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-yellow-500/20 text-xl">
               📢
             </div>
             <div className="min-w-0 flex-1">
@@ -511,9 +510,9 @@ export function MobileChatPanel({
                 className="truncate text-sm font-semibold"
                 style={{ color: "var(--th-text-heading, var(--th-text-primary))" }}
               >
-                {tr("전사 공지", "Company Announcement", "全体告知", "全员公告", "Unternehmens­ankündigung")}
+                {tr("전사 공지", "Company Announcement", "全体告知", "全员公告", "Unternehmensankündigung")}
               </div>
-              <div className="mt-0.5 truncate text-[11px]" style={{ color: "var(--th-text-secondary)" }}>
+              <div className="mt-0.5 truncate text-xs" style={{ color: "var(--th-text-secondary)" }}>
                 {tr(
                   "모든 에이전트에게 전달됩니다",
                   "Sent to all agents",
@@ -594,6 +593,21 @@ export function MobileChatPanel({
           <div className="min-w-[44px]" />
         )}
       </div>
+
+      {isAnnouncementMode && (
+        <div className="flex flex-shrink-0 items-center gap-2 border-b border-yellow-500/30 bg-yellow-500/10 px-4 py-2">
+          <span className="text-sm font-medium text-yellow-400">
+            📢{" "}
+            {tr(
+              "전사 공지 모드 - 모든 에이전트에게 전달됩니다",
+              "Announcement mode - sent to all agents",
+              "全体告知モード - すべてのエージェントに送信",
+              "全员公告模式 - 将发送给所有代理",
+              "Ankündigungsmodus – wird an alle Agenten gesendet",
+            )}
+          </span>
+        </div>
+      )}
 
       {/* Message list */}
       <ChatMessageList

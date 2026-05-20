@@ -1,9 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/assets/octooffice-logo-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="public/assets/octooffice-logo-black.svg">
-    <img src="public/assets/octooffice-logo-black.svg" width="200" alt="OctoOffice">
-  </picture>
+  <img src="public/assets/octooffice-logo-white.svg#gh-dark-mode-only" width="200" alt="OctoOffice" />
+  <img src="public/assets/octooffice-logo-black.svg#gh-light-mode-only" width="200" alt="OctoOffice" />
 </p>
 
 <h1 align="center">OctoOffice</h1>
@@ -808,11 +805,8 @@ Full guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 ---
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/assets/octooffice-logo-white.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="public/assets/octooffice-logo-black.svg" />
-    <img src="public/assets/octooffice-logo-black.svg" width="48" alt="OctoOffice" />
-  </picture>
+  <img src="public/assets/octooffice-logo-white.svg#gh-dark-mode-only" width="48" alt="OctoOffice" />
+  <img src="public/assets/octooffice-logo-black.svg#gh-light-mode-only" width="48" alt="OctoOffice" />
   <br><br>
   <strong>OctoOffice — Where AI agents come to work.</strong>
 </div>
