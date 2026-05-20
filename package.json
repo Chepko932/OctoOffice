@@ -96,7 +96,7 @@
     "recharts": "^3.8.1",
     "remotion": "^4.0.459",
     "swagger-ui-express": "^5.0.1",
-    "undici": "^7.25.0",
+    "undici": "^8.3.0",
     "ws": "^8.20.0",
     "zod": "^4.4.3"
   },
