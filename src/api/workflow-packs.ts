@@ -1,30 +1,8 @@
-import { del, post, put, request } from "./core.ts";
+import { post, put, request } from "./core.ts";
 
 import type { PackRegistryEntry } from "../types";
 
 const BASE = "/api/ops/workflow-packs";
-
-export interface PackStaffEntry {
-  department: string;
-  names: Array<{ ko: string; en: string; ja: string; zh: string; de?: string }>;
-}
-
-export interface PackMetadataEntry {
-  key: string;
-  name: string;
-  version: string;
-  staff: PackStaffEntry[];
-  room_theme: string;
-  phase_count: number;
-}
-
-export interface PackMetadataResponse {
-  packs: PackMetadataEntry[];
-}
-
-export async function fetchPackMetadata(): Promise<PackMetadataResponse> {
-  return request<PackMetadataResponse>(`${BASE}/metadata`);
-}
 
 export interface LoadedPhaseEntry {
   id: string;
@@ -109,10 +87,6 @@ export async function createPack(definition: Record<string, unknown>): Promise<{
   return { ok: true, key: data.key };
 }
 
-export async function deletePack(packKey: string): Promise<void> {
-  await del(`${BASE}/${encodeURIComponent(packKey)}`);
-}
-
 export async function listGuidanceLanguages(packKey: string, phaseId: string): Promise<string[]> {
   try {
     const data = await request<{ languages: string[] }>(
@@ -190,12 +164,6 @@ export function fetchNodeTypes(): Promise<NodeTypeInfoResponse[]> {
 
 const EDITOR_BASE = "/api/ops/pack-editor";
 
-export interface AdapterInfo {
-  providerType: string;
-  name: string;
-  transport: string;
-}
-
 export interface CapabilityInfo {
   name: string;
   connector: string;
@@ -204,15 +172,6 @@ export interface CapabilityInfo {
 export interface DepartmentInfo {
   id: string;
   name: string;
-}
-
-export async function fetchEditorAdapters(): Promise<AdapterInfo[]> {
-  try {
-    const data = await request<{ adapters: AdapterInfo[] }>(`${EDITOR_BASE}/adapters`);
-    return data.adapters ?? [];
-  } catch {
-    return [];
-  }
 }
 
 let _capabilitiesCache: Promise<CapabilityInfo[]> | null = null;

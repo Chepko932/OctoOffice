@@ -14,9 +14,7 @@ import type {
   ServerNode,
   ServerType,
   ServerTypePreset,
-  SubTask,
   Task,
-  TaskLog,
   TaskStatus,
   TaskType,
   WorkflowPackKey,
@@ -33,17 +31,6 @@ export async function getDepartments(options?: {
   const query = params.toString();
   const j = await request<{ departments: Department[] }>(`/api/departments${query ? `?${query}` : ""}`);
   return j.departments;
-}
-
-export async function getDepartment(
-  id: string,
-  options?: { workflowPackKey?: WorkflowPackKey; includeSeed?: boolean },
-): Promise<{ department: Department; agents: Agent[] }> {
-  const params = new URLSearchParams();
-  if (options?.workflowPackKey) params.set("workflow_pack_key", options.workflowPackKey);
-  if (options?.includeSeed) params.set("include_seed", "1");
-  const query = params.toString();
-  return request(`/api/departments/${id}${query ? `?${query}` : ""}`);
 }
 
 export async function createDepartment(data: {
@@ -108,11 +95,6 @@ export async function getAgents(options?: { includeSeed?: boolean }): Promise<Ag
   const q = params.toString();
   const j = await request<{ agents: Agent[] }>(`/api/agents${q ? "?" + q : ""}`);
   return j.agents;
-}
-
-export async function getAgent(id: string): Promise<Agent> {
-  const j = await request<{ agent: Agent }>(`/api/agents/${id}`);
-  return j.agent;
 }
 
 export async function getMeetingPresence(): Promise<MeetingPresence[]> {
@@ -270,30 +252,6 @@ export async function getServerAllocations(status?: "queued" | "active" | "relea
   return j.allocations;
 }
 
-export async function requestServerAllocation(input: {
-  task_id: string;
-  agent_id?: string | null;
-  requested_server_type?: ServerType;
-  provider?: string;
-  workflow_meta_json?: string;
-  task_type?: string;
-  queue_reason?: string;
-}): Promise<void> {
-  await post("/api/ops/servers/allocations/request", input);
-}
-
-export async function releaseServerAllocation(input: {
-  task_id: string;
-  agent_id?: string | null;
-  reason?: string;
-}): Promise<void> {
-  await post("/api/ops/servers/allocations/release", input);
-}
-
-export async function processServerAllocationQueue(): Promise<void> {
-  await post("/api/ops/servers/allocations/process-queue");
-}
-
 // Operations center
 export async function getOperationsSessions(): Promise<OperationsSession[]> {
   const j = await request<{ sessions: OperationsSession[] }>("/api/operations/sessions");
@@ -335,10 +293,6 @@ export async function getTasks(filters?: {
   const q = params.toString();
   const j = await request<{ tasks: Task[] }>(`/api/tasks${q ? "?" + q : ""}`);
   return j.tasks;
-}
-
-export async function getTask(id: string): Promise<{ task: Task; logs: TaskLog[]; subtasks: SubTask[] }> {
-  return request(`/api/tasks/${id}`);
 }
 
 export async function createTask(input: {
@@ -633,11 +587,4 @@ export async function initProjectContext(
   options: { useLlm?: boolean } = {},
 ): Promise<{ sections: ProjectContextSections; raw: string; used_llm: boolean }> {
   return post(`/api/projects/${projectId}/init-context`, { use_llm: options.useLlm === true });
-}
-
-export async function getProjectFileContent(
-  projectId: string,
-  filePath: string,
-): Promise<{ content: string; path: string; size: number }> {
-  return request(`/api/projects/${projectId}/file-content?path=${encodeURIComponent(filePath)}`);
 }

@@ -275,7 +275,7 @@ export function resolveAgentSessionRoutesFromSettings(params: {
   return routes;
 }
 
-export function resolveSessionWorkflowPackFromSettings(params: {
+function resolveSessionWorkflowPackFromSettings(params: {
   settingsValue: unknown;
   sessionKey: unknown;
 }): WorkflowPackKey | null {
@@ -348,24 +348,6 @@ export function resolveSessionTargetRouteFromDb(params: {
     });
   } catch {
     return null;
-  }
-}
-
-export function resolveAgentSessionRoutesFromDb(params: { db: DatabaseSync; agentId: unknown }): AgentSessionRoute[] {
-  const { db, agentId } = params;
-  try {
-    const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(MESSENGER_SETTINGS_KEY) as
-      | { value?: unknown }
-      | undefined;
-    const raw = normalizeText(row?.value);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return resolveAgentSessionRoutesFromSettings({
-      settingsValue: parsed,
-      agentId,
-    });
-  } catch {
-    return [];
   }
 }
 

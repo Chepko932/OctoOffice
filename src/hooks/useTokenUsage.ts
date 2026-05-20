@@ -8,18 +8,6 @@ interface TokenTotals {
   cache_write_tokens: number;
 }
 
-interface AgentTokenData {
-  tasks: Array<{
-    task_id: string;
-    provider: string;
-    model: string;
-    input_tokens: number;
-    output_tokens: number;
-    recorded_at: number;
-  }>;
-  totals: TokenTotals;
-}
-
 interface ProviderTokenData {
   providers: Array<{
     provider: string;
@@ -28,28 +16,6 @@ interface ProviderTokenData {
     total_output: number;
     task_count: number;
   }>;
-}
-
-export function useAgentTokenUsage(agentId: string | null) {
-  const [data, setData] = useState<AgentTokenData | null>(null);
-
-  const refresh = useCallback(() => {
-    if (!agentId) {
-      setData(null);
-      return;
-    }
-    request<AgentTokenData>(`/api/ops/token-usage/by-agent/${agentId}`)
-      .then(setData)
-      .catch(() => setData(null));
-  }, [agentId]);
-
-  useEffect(() => {
-    refresh();
-    const interval = setInterval(refresh, 15_000);
-    return () => clearInterval(interval);
-  }, [refresh]);
-
-  return data;
 }
 
 export function useProviderTokenUsage() {
@@ -103,4 +69,4 @@ export function useBulkAgentTokenUsage(agentIds: string[]) {
   return dataMap;
 }
 
-export type { TokenTotals, AgentTokenData, ProviderTokenData };
+export type { TokenTotals, ProviderTokenData };

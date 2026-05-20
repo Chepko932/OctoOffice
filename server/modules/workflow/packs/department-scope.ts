@@ -35,7 +35,7 @@ export function parseWorkflowPackKeyInput(value: unknown): WorkflowPackKey | nul
   return isWorkflowPackKey(candidate) ? candidate : null;
 }
 
-export function normalizeWorkflowPackKeyInput(value: unknown): WorkflowPackKey {
+function normalizeWorkflowPackKeyInput(value: unknown): WorkflowPackKey {
   return parseWorkflowPackKeyInput(value) ?? DEFAULT_WORKFLOW_PACK_KEY;
 }
 
@@ -149,59 +149,10 @@ export function getDepartmentForPack(
   }
 }
 
-export function listDepartmentsForPack(db: DbLike, packKeyInput: unknown): DepartmentScopedRow[] {
-  const packKey = normalizeWorkflowPackKeyInput(packKeyInput);
-  if (packKey !== DEFAULT_WORKFLOW_PACK_KEY && hasOfficePackDepartmentTable(db)) {
-    try {
-      const packRows = db
-        .prepare(
-          `
-            SELECT
-              workflow_pack_key, department_id, name, name_ko, name_ja, name_zh,
-              icon, color, description, prompt, sort_order, created_at
-            FROM office_pack_departments
-            WHERE workflow_pack_key = ?
-            ORDER BY sort_order ASC, department_id ASC
-          `,
-        )
-        .all(packKey) as Record<string, unknown>[];
-      if (packRows.length > 0) {
-        return packRows.map((row) => mapPackDepartmentRow(row)).filter((row): row is DepartmentScopedRow => !!row);
-      }
-    } catch {
-      // fall back to base departments table
-    }
-  }
-
-  try {
-    const baseRows = db
-      .prepare(
-        `
-          SELECT id, name, name_ko, name_ja, name_zh, icon, color, description, prompt, sort_order, created_at
-          FROM departments
-          ORDER BY sort_order ASC, id ASC
-        `,
-      )
-      .all() as Record<string, unknown>[];
-    return baseRows.map((row) => mapBaseDepartmentRow(row)).filter((row): row is DepartmentScopedRow => !!row);
-  } catch {
-    return [];
-  }
-}
-
 export function getDepartmentPromptForPack(
   db: DbLike,
   packKeyInput: unknown,
   departmentIdInput: unknown,
 ): string | null {
   return getDepartmentForPack(db, packKeyInput, departmentIdInput)?.prompt ?? null;
-}
-
-export function getDepartmentSortOrderForPack(
-  db: DbLike,
-  packKeyInput: unknown,
-  departmentIdInput: unknown,
-): number | null {
-  const row = getDepartmentForPack(db, packKeyInput, departmentIdInput);
-  return row ? row.sort_order : null;
 }

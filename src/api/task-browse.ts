@@ -48,7 +48,3 @@ export async function browseProjectFile(projectPath: string, relativePath: strin
     `/api/browse?projectPath=${encodeURIComponent(projectPath)}&path=${encodeURIComponent(relativePath)}&content=true`,
   );
 }
-
-export function getStreamUrl(taskId: string, relativePath: string): string {
-  return `/api/tasks/${taskId}/browse/stream?path=${encodeURIComponent(relativePath)}`;
-}

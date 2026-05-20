@@ -27,22 +27,10 @@ export function requireStringFields<K extends string>(
   return rec as Record<string, unknown> & Record<K, string>;
 }
 
-/** Safe string accessor with fallback. */
-export function str(rec: Record<string, unknown>, key: string, fallback = ""): string {
-  const v = rec[key];
-  return typeof v === "string" ? v : fallback;
-}
-
 /** Safe nullable string accessor. */
 export function strOrNull(rec: Record<string, unknown>, key: string): string | null {
   const v = rec[key];
   return typeof v === "string" ? v : null;
-}
-
-/** Safe number accessor with fallback. */
-export function num(rec: Record<string, unknown>, key: string, fallback = 0): number {
-  const v = rec[key];
-  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
 }
 
 /** Safe optional number accessor. */

@@ -35,7 +35,7 @@ export function buildVideoArtifactFileName(projectName: string | null, departmen
   return `${projectPart}_${departmentPart}_final.mp4`;
 }
 
-export function resolveVideoArtifactSpec(input: {
+function resolveVideoArtifactSpec(input: {
   projectName?: string | null;
   departmentName?: string | null;
 }): VideoArtifactSpec {
@@ -146,58 +146,4 @@ export function discoverVideoArtifact(rootDir: string): string | null {
     }
   }
   return null;
-}
-
-/**
- * Discover image artifacts in the video_output/images directory.
- */
-export function discoverImageArtifacts(rootDir: string): string[] {
-  const imagesDir = path.join(rootDir, VIDEO_OUTPUT_DIR, "images");
-  const found: string[] = [];
-
-  try {
-    if (!fs.existsSync(imagesDir)) return found;
-    const entries = fs.readdirSync(imagesDir).sort();
-    for (const entry of entries) {
-      if (/\.(png|jpg|jpeg|webp)$/i.test(entry)) {
-        const full = path.join(imagesDir, entry);
-        try {
-          if (fs.statSync(full).size > 0) found.push(full);
-        } catch {
-          // skip
-        }
-      }
-    }
-  } catch {
-    // directory may not exist
-  }
-
-  return found;
-}
-
-/**
- * Discover video clip artifacts in the video_output/clips directory.
- */
-export function discoverClipArtifacts(rootDir: string): string[] {
-  const clipsDir = path.join(rootDir, VIDEO_OUTPUT_DIR, "clips");
-  const found: string[] = [];
-
-  try {
-    if (!fs.existsSync(clipsDir)) return found;
-    const entries = fs.readdirSync(clipsDir).sort();
-    for (const entry of entries) {
-      if (/\.(mp4|webm|mov)$/i.test(entry)) {
-        const full = path.join(clipsDir, entry);
-        try {
-          if (fs.statSync(full).size > 0) found.push(full);
-        } catch {
-          // skip
-        }
-      }
-    }
-  } catch {
-    // directory may not exist
-  }
-
-  return found;
 }

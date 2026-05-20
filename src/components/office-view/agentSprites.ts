@@ -5,9 +5,9 @@ import { stableAgentHash } from "../AgentAvatar";
  * 2D Pixel Art Characters sprite sheets are ~60×128 with a 3×4 grid (20×32 per frame).
  * Row 0 = walk-down, Row 1 = walk-left, Row 2 = walk-right, Row 3 = walk-up.
  */
-export const CHAR_FRAME_W = 20;
-export const CHAR_FRAME_H = 32;
-export const CHAR_COLS = 3;
+const CHAR_FRAME_W = 20;
+const CHAR_FRAME_H = 32;
+const CHAR_COLS = 3;
 
 /** Walk animation speed: ms between frame changes */
 export const WALK_FRAME_MS = 150;

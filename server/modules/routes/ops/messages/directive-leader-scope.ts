@@ -29,7 +29,7 @@ function parsePackSetting(value: unknown): WorkflowPackKey | null {
   return isWorkflowPackKey(candidate) ? candidate : null;
 }
 
-export function readActiveOfficePackKey(db: DbLike): WorkflowPackKey | null {
+function readActiveOfficePackKey(db: DbLike): WorkflowPackKey | null {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'officeWorkflowPack' LIMIT 1").get() as
     | { value?: unknown }
     | undefined;
@@ -37,7 +37,7 @@ export function readActiveOfficePackKey(db: DbLike): WorkflowPackKey | null {
   return parsePackSetting(row.value);
 }
 
-export function resolveDirectiveWorkflowPackKey(db: DbLike, projectId: string | null): WorkflowPackKey | null {
+function resolveDirectiveWorkflowPackKey(db: DbLike, projectId: string | null): WorkflowPackKey | null {
   const activePack = readActiveOfficePackKey(db);
   if (activePack && activePack !== DEFAULT_WORKFLOW_PACK_KEY) return activePack;
 

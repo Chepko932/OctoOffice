@@ -28,11 +28,6 @@ export function useSpriteMap(agents: Agent[]): Map<string, number> {
   return useMemo(() => buildSpriteMap(agents), [agents]);
 }
 
-/** Get the sprite number for an agent by ID */
-export function getSpriteNum(agents: Agent[], agentId: string): number | undefined {
-  return buildSpriteMap(agents).get(agentId);
-}
-
 function hashIdToSprite(id: string): number {
   let hash = 0;
   for (let i = 0; i < id.length; i += 1) {
@@ -64,15 +59,6 @@ export function resolveAgentCharacterIndex(agent: Agent | undefined): number | u
     return agent.sprite_number;
   }
   return stableAgentHash(agent.id) % CHARACTER_COUNT;
-}
-
-export function buildCharacterMap(agents: Agent[]): Map<string, number> {
-  const map = new Map<string, number>();
-  for (const agent of agents) {
-    const index = resolveAgentCharacterIndex(agent);
-    if (index != null) map.set(agent.id, index);
-  }
-  return map;
 }
 
 export function buildCharacterImagePath(charIndex: number, basePath = CHARACTER_PRIMARY_BASE): string {
