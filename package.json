@@ -97,7 +97,7 @@
     "remotion": "^4.0.459",
     "swagger-ui-express": "^5.0.1",
     "undici": "^8.3.0",
-    "ws": "^8.20.0",
+    "ws": "^8.20.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
