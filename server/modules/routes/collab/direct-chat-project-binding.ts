@@ -68,7 +68,7 @@ type ExistingProjectPathRow = {
   core_goal: string | null;
 };
 
-export function expandUserPath(text: string): string {
+function expandUserPath(text: string): string {
   const trimmed = text.trim();
   if (!trimmed) return trimmed;
   if (trimmed === "~") return os.homedir();
@@ -110,7 +110,7 @@ function isAllowedProjectCreationPath(projectPath: string): boolean {
   return allowedRoots.some((root) => isPathUnderRoot(projectPath, root));
 }
 
-export function extractAbsolutePathFromText(text: string): string | null {
+function extractAbsolutePathFromText(text: string): string | null {
   const candidates: string[] = [];
   for (const match of text.matchAll(/["'](~?\/[^"']+)["']/g)) {
     if (match[1]) candidates.push(match[1]);

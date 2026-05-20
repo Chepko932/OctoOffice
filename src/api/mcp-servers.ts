@@ -1,4 +1,4 @@
-import { del, post, put, request } from "./core";
+import { del, post, request } from "./core";
 
 export interface McpServerTool {
   name: string;
@@ -44,13 +44,6 @@ export function addMcpServer(
   return post<{ ok: boolean; server?: McpServerStatus; error?: string }>(BASE, config);
 }
 
-export function updateMcpServer(
-  name: string,
-  config: Omit<McpServerConfig, "name">,
-): Promise<{ ok: boolean; server?: McpServerStatus; error?: string }> {
-  return put<{ ok: boolean; server?: McpServerStatus; error?: string }>(`${BASE}/${encodeURIComponent(name)}`, config);
-}
-
 export function deleteMcpServer(name: string): Promise<{ ok: boolean }> {
   return del<{ ok: boolean }>(`${BASE}/${encodeURIComponent(name)}`);
 }
@@ -69,8 +62,4 @@ export function connectMcpServer(
 
 export function disconnectMcpServer(name: string): Promise<{ ok: boolean }> {
   return post<{ ok: boolean }>(`${BASE}/${encodeURIComponent(name)}/disconnect`);
-}
-
-export function fetchMcpServerTools(name: string): Promise<{ tools: McpServerTool[] }> {
-  return request<{ tools: McpServerTool[] }>(`${BASE}/${encodeURIComponent(name)}/tools`);
 }

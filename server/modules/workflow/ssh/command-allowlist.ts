@@ -1,6 +1,6 @@
 // server/modules/workflow/ssh/command-allowlist.ts
 
-export const DEFAULT_ALLOWED_COMMANDS = [
+const DEFAULT_ALLOWED_COMMANDS = [
   "mkdir",
   "ls",
   "cat",

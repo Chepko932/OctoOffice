@@ -6,10 +6,6 @@ export async function testSshConnection(serverId: string): Promise<{ success: bo
   return post(`/api/ops/servers/${encodeURIComponent(serverId)}/ssh/test`, {});
 }
 
-export async function getSshStatus(serverId: string): Promise<{ connected: boolean; latency_ms: number }> {
-  return request(`/api/ops/servers/${encodeURIComponent(serverId)}/ssh/status`);
-}
-
 export async function listRemoteDirectory(
   serverId: string,
   path = "~",
@@ -33,15 +29,4 @@ export async function readRemoteFile(
 
 export async function deleteRemoteFile(serverId: string, path: string): Promise<{ success: boolean }> {
   return del(`/api/ops/servers/${encodeURIComponent(serverId)}/fs/delete?path=${encodeURIComponent(path)}`);
-}
-
-export async function statRemoteFile(serverId: string, path: string): Promise<RemoteFileStat> {
-  return request(`/api/ops/servers/${encodeURIComponent(serverId)}/fs/stat?path=${encodeURIComponent(path)}`);
-}
-
-export async function execRemoteCommand(
-  serverId: string,
-  command: string,
-): Promise<{ stdout: string; stderr: string; exitCode: number }> {
-  return post(`/api/ops/servers/${encodeURIComponent(serverId)}/ssh/exec`, { command });
 }

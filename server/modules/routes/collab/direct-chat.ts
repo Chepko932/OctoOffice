@@ -3,7 +3,6 @@ export type { AgentRow } from "./direct-chat-types.ts";
 export {
   detectProjectKindChoice,
   isAffirmativeReply,
-  isAgentEscalationPrompt,
   isNoPathReply,
   isProjectProgressInquiry,
   isTaskKickoffMessage,

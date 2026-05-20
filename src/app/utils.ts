@@ -12,7 +12,7 @@ import { LANGUAGE_STORAGE_KEY, LANGUAGE_USER_SET_STORAGE_KEY, normalizeLanguage 
 import type { RoomThemeMap, RuntimeOs } from "./types";
 import { ROOM_THEMES_STORAGE_KEY } from "./constants";
 
-export function isRoomTheme(value: unknown): value is RoomTheme {
+function isRoomTheme(value: unknown): value is RoomTheme {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (

@@ -288,7 +288,7 @@ function loadProjectProgressTasks(
     .all(projectPath) as ProjectProgressTaskRow[];
 }
 
-export function buildProjectProgressSummary(
+function buildProjectProgressSummary(
   deps: BuildProjectProgressDeps,
   agent: AgentRow,
   ceoMessage: string,

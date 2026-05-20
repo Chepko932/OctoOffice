@@ -90,7 +90,7 @@ export function getCurrentPipelineDept(pipeline: PipelineMeta): string | null {
   return pipeline.steps[pipeline.current_step] ?? null;
 }
 
-export function getNextPipelineDept(pipeline: PipelineMeta): string | null {
+function getNextPipelineDept(pipeline: PipelineMeta): string | null {
   const next = pipeline.current_step + 1;
   if (next >= pipeline.steps.length) return null;
   return pipeline.steps[next] ?? null;

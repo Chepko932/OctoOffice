@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SERVER_DIRNAME = path.dirname(fileURLToPath(import.meta.url));
+const SERVER_DIRNAME = path.dirname(fileURLToPath(import.meta.url));
 
 // ---------------------------------------------------------------------------
 // .env loader (no dotenv dependency)
@@ -51,26 +51,13 @@ export const HOST = process.env.HOST ?? "127.0.0.1";
 export const OAUTH_BASE_HOST = HOST === "0.0.0.0" || HOST === "::" ? "127.0.0.1" : HOST;
 export const SESSION_COOKIE_NAME = "claw_session";
 
-export function normalizeSecret(raw: string | undefined): string {
+function normalizeSecret(raw: string | undefined): string {
   const trimmed = (raw ?? "").trim().replace(/^['"]|['"]$/g, "");
   if (!trimmed || trimmed === "__CHANGE_ME__") return "";
   return trimmed;
 }
 
-export function normalizePathEnv(raw: string | undefined): string {
-  const trimmed = (raw ?? "").trim().replace(/^['"]|['"]$/g, "");
-  if (!trimmed || trimmed === "__CHANGE_ME__") return "";
-  if (!trimmed.startsWith("~")) return trimmed;
-
-  const home = process.env.HOME || process.env.USERPROFILE;
-  if (!home) return trimmed;
-
-  const suffix = trimmed.slice(1).replace(/^[\\/]+/, "");
-  return suffix ? path.resolve(home, suffix) : home;
-}
-
-export const OPENCLAW_CONFIG_PATH = normalizePathEnv(process.env.OPENCLAW_CONFIG);
-export const API_AUTH_TOKEN = normalizeSecret(process.env.API_AUTH_TOKEN);
+const API_AUTH_TOKEN = normalizeSecret(process.env.API_AUTH_TOKEN);
 export const INBOX_WEBHOOK_SECRET = normalizeSecret(process.env.INBOX_WEBHOOK_SECRET);
 export const SESSION_AUTH_TOKEN = API_AUTH_TOKEN || randomBytes(32).toString("hex");
 export const ALLOWED_ORIGIN_SUFFIXES = (process.env.ALLOWED_ORIGIN_SUFFIXES ?? ".ts.net")

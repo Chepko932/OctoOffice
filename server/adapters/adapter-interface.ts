@@ -49,7 +49,3 @@ export interface HttpAdapter extends ProviderAdapter {
 export function isCliAdapter(adapter: ProviderAdapter): adapter is CliAdapter {
   return adapter.transport === "cli";
 }
-
-export function isHttpAdapter(adapter: ProviderAdapter): adapter is HttpAdapter {
-  return adapter.transport === "http";
-}

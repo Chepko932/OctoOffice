@@ -375,48 +375,6 @@ export async function pollGitHubDevice(stateId: string): Promise<DevicePollResul
   return post("/api/oauth/github-copilot/device-poll", { stateId }) as Promise<DevicePollResult>;
 }
 
-// ---------------------------------------------------------------------------
-// CLI Auth (Claude / Codex / Gemini dashboard login)
-// ---------------------------------------------------------------------------
-
-export type StartCliAuthResult = {
-  sessionId: string;
-  verificationUrl: string | null;
-  deviceCode: string | null;
-  needsInput: boolean;
-  rawOutput: string;
-};
-
-export async function startCliAuth(provider: string): Promise<StartCliAuthResult> {
-  return post<StartCliAuthResult>(`/api/ops/cli-auth/${provider}/start`);
-}
-
-export type PollCliAuthStatusResult = {
-  status: string;
-  authenticated: boolean;
-  error: string | null;
-  needsInput: boolean;
-  rawOutput: string;
-};
-
-export async function pollCliAuthStatus(provider: string, sessionId: string): Promise<PollCliAuthStatusResult> {
-  const resp = await fetch(`/api/ops/cli-auth/${provider}/status/${sessionId}`);
-  if (!resp.ok) throw new Error(`Poll failed: ${resp.status}`);
-  return resp.json() as Promise<PollCliAuthStatusResult>;
-}
-
-export async function sendCliAuthInput(
-  provider: string,
-  sessionId: string,
-  input: string,
-): Promise<{ sent: boolean; error?: string }> {
-  return post<{ sent: boolean; error?: string }>(`/api/ops/cli-auth/${provider}/input/${sessionId}`, { input });
-}
-
-export async function cancelCliAuth(provider: string, sessionId: string): Promise<{ cancelled: boolean }> {
-  return post<{ cancelled: boolean }>(`/api/ops/cli-auth/${provider}/cancel/${sessionId}`);
-}
-
 export async function saveCodexApiKey(apiKey: string): Promise<{ authenticated: boolean }> {
   return post<{ authenticated: boolean }>("/api/ops/cli-auth/codex/api-key", { apiKey });
 }

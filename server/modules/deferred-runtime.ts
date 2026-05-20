@@ -1,8 +1,8 @@
-export const DEFERRED_RUNTIME_FN_TAG = Symbol.for("octooffice.deferredRuntimeFnName");
+const DEFERRED_RUNTIME_FN_TAG = Symbol.for("octooffice.deferredRuntimeFnName");
 
 type RuntimeRecord = Record<string, any>;
 
-export function createDeferredRuntimeFunction(runtime: RuntimeRecord, name: string): (...args: any[]) => any {
+function createDeferredRuntimeFunction(runtime: RuntimeRecord, name: string): (...args: any[]) => any {
   const deferred = (...args: any[]) => {
     const current = runtime[name];
     if (typeof current !== "function" || current === deferred) {
@@ -21,11 +21,11 @@ export function createDeferredRuntimeFunction(runtime: RuntimeRecord, name: stri
   return deferred;
 }
 
-export function isDeferredRuntimeFunction(value: unknown): value is (...args: any[]) => any {
+function isDeferredRuntimeFunction(value: unknown): value is (...args: any[]) => any {
   return typeof value === "function" && Object.prototype.hasOwnProperty.call(value, DEFERRED_RUNTIME_FN_TAG);
 }
 
-export function getDeferredRuntimeFunctionName(value: unknown): string | null {
+function getDeferredRuntimeFunctionName(value: unknown): string | null {
   if (!isDeferredRuntimeFunction(value)) return null;
   const name = (value as unknown as Record<PropertyKey, unknown>)[DEFERRED_RUNTIME_FN_TAG];
   return typeof name === "string" ? name : null;
@@ -47,7 +47,7 @@ export function createDeferredRuntimeProxy<T extends RuntimeRecord>(runtime: T):
   }) as T;
 }
 
-export function collectUnresolvedDeferredRuntimeFunctions(runtime: RuntimeRecord): string[] {
+function collectUnresolvedDeferredRuntimeFunctions(runtime: RuntimeRecord): string[] {
   const unresolved = new Set<string>();
 
   for (const value of Object.values(runtime)) {
@@ -75,17 +75,6 @@ export function assertNoUnresolvedDeferredRuntimeFunctions(
   const unresolved = collectUnresolvedDeferredRuntimeFunctions(runtime).filter((name) => !ignored.has(name));
   if (unresolved.length > 0) {
     throw new Error(`[OctoOffice] ${label} incomplete: ${unresolved.join(", ")}`);
-  }
-}
-
-export function assertRuntimeFunctionsPresent(
-  runtime: RuntimeRecord,
-  functionNames: Iterable<string>,
-  label: string = "runtime helper wiring",
-): void {
-  const missing = [...new Set(functionNames)].filter((name) => typeof runtime[name] !== "function").sort();
-  if (missing.length > 0) {
-    throw new Error(`[OctoOffice] ${label} missing functions: ${missing.join(", ")}`);
   }
 }
 

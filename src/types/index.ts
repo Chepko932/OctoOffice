@@ -238,7 +238,7 @@ export type TaskType =
   | "design_system_update"
   | "color_palette_generate"
   | "typography_review";
-export const BUILT_IN_PACK_KEYS = ["development", "design_studio", "video_preprod", "web_research_report"] as const;
+const BUILT_IN_PACK_KEYS = ["development", "design_studio", "video_preprod", "web_research_report"] as const;
 
 export type BuiltInPackKey = (typeof BUILT_IN_PACK_KEYS)[number];
 export type WorkflowPackKey = string;

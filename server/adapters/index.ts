@@ -27,4 +27,4 @@ export type {
   InvocationContext,
   AdapterStreamEvent,
 } from "./adapter-interface.ts";
-export { isCliAdapter, isHttpAdapter } from "./adapter-interface.ts";
+export { isCliAdapter } from "./adapter-interface.ts";

@@ -26,12 +26,6 @@ export interface ApiProvider {
   updated_at: number;
 }
 
-export interface ApiProviderPreset {
-  base_url: string;
-  models_path: string;
-  auth_header: string;
-}
-
 export async function getApiProviders(): Promise<ApiProvider[]> {
   const j = await request<{ ok: boolean; providers: ApiProvider[] }>("/api/api-providers");
   return j.providers;
@@ -75,21 +69,6 @@ export async function testApiProvider(
     error?: string;
     status?: number;
   }>;
-}
-
-export async function getApiProviderModels(
-  id: string,
-  refresh = false,
-): Promise<{ ok: boolean; models: string[]; cached?: boolean; stale?: boolean }> {
-  const qs = refresh ? "?refresh=true" : "";
-  return request<{ ok: boolean; models: string[]; cached?: boolean; stale?: boolean }>(
-    `/api/api-providers/${id}/models${qs}`,
-  );
-}
-
-export async function getApiProviderPresets(): Promise<Record<string, ApiProviderPreset>> {
-  const j = await request<{ ok: boolean; presets: Record<string, ApiProviderPreset> }>("/api/api-providers/presets");
-  return j.presets;
 }
 
 // ── Task Reports ─────────────────────────────────────────────────────────────

@@ -22,7 +22,7 @@ export const FileEntrySchema = z.object({
 
 export type FileEntry = z.infer<typeof FileEntrySchema>;
 
-export const FileStatSchema = z.object({
+const FileStatSchema = z.object({
   type: z.enum(["file", "directory", "symlink"]),
   size: z.number(),
   modified: z.string(),

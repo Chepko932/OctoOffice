@@ -1,4 +1,4 @@
-import { del, patch, post, request } from "./core";
+import { del, post, request } from "./core";
 
 import type { MessengerChannelType, SubTask, WorkflowPackKey } from "../types";
 
@@ -18,13 +18,6 @@ export interface MergeResult {
   conflicts?: string[];
 }
 
-export interface WorktreeEntry {
-  taskId: string;
-  branchName: string;
-  worktreePath: string;
-  projectPath: string;
-}
-
 export async function getTaskDiff(id: string): Promise<TaskDiffResult> {
   return request<TaskDiffResult>(`/api/tasks/${id}/diff`);
 }
@@ -35,30 +28,6 @@ export async function mergeTask(id: string): Promise<MergeResult> {
 
 export async function discardTask(id: string): Promise<{ ok: boolean; message: string }> {
   return post(`/api/tasks/${id}/discard`) as Promise<{ ok: boolean; message: string }>;
-}
-
-export async function getWorktrees(): Promise<{ ok: boolean; worktrees: WorktreeEntry[] }> {
-  return request<{ ok: boolean; worktrees: WorktreeEntry[] }>("/api/worktrees");
-}
-
-// CLI Usage
-export interface CliUsageWindow {
-  label: string; // "5-hour", "7-day", "Primary", "2.5 Pro", etc.
-  utilization: number; // 0.0 – 1.0
-  resetsAt: string | null; // ISO 8601
-}
-
-export interface CliUsageEntry {
-  windows: CliUsageWindow[];
-  error: string | null; // "unauthenticated" | "unavailable" | "not_implemented" | null
-}
-
-export async function getCliUsage(): Promise<{ ok: boolean; usage: Record<string, CliUsageEntry> }> {
-  return request<{ ok: boolean; usage: Record<string, CliUsageEntry> }>("/api/cli-usage");
-}
-
-export async function refreshCliUsage(): Promise<{ ok: boolean; usage: Record<string, CliUsageEntry> }> {
-  return post("/api/cli-usage/refresh") as Promise<{ ok: boolean; usage: Record<string, CliUsageEntry> }>;
 }
 
 // Skills
@@ -261,26 +230,6 @@ export async function getWorkflowPacks(): Promise<{ packs: WorkflowPackConfig[];
   return request<{ packs: WorkflowPackConfig[]; source?: string }>("/api/workflow-packs");
 }
 
-export async function updateWorkflowPack(
-  key: WorkflowPackKey,
-  input: Partial<Omit<WorkflowPackConfig, "key" | "created_at" | "updated_at">>,
-): Promise<{ ok: boolean; pack: WorkflowPackConfig }> {
-  return request<{ ok: boolean; pack: WorkflowPackConfig }>(`/api/workflow-packs/${encodeURIComponent(key)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
-}
-
-export async function previewWorkflowRoute(input: {
-  text: string;
-  workflow_pack_key?: WorkflowPackKey;
-  session_key?: string;
-  project_id?: string;
-}): Promise<WorkflowRoutePreviewResult> {
-  return post("/api/workflow/route", input) as Promise<WorkflowRoutePreviewResult>;
-}
-
 export type MessengerRuntimeSession = {
   sessionKey: string;
   channel: MessengerChannelType;
@@ -416,22 +365,4 @@ export async function resetPipelineFrom(
 export async function getActiveSubtasks(): Promise<SubTask[]> {
   const j = await request<{ subtasks: SubTask[] }>("/api/subtasks?active=1");
   return j.subtasks;
-}
-
-export async function createSubtask(
-  taskId: string,
-  input: {
-    title: string;
-    description?: string;
-    assigned_agent_id?: string;
-  },
-): Promise<SubTask> {
-  return post(`/api/tasks/${taskId}/subtasks`, input) as Promise<SubTask>;
-}
-
-export async function updateSubtask(
-  id: string,
-  data: Partial<Pick<SubTask, "title" | "description" | "status" | "assigned_agent_id" | "blocked_reason">>,
-): Promise<SubTask> {
-  return patch(`/api/subtasks/${id}`, data) as Promise<SubTask>;
 }
