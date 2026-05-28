@@ -78,7 +78,7 @@
   "dependencies": {
     "@dagrejs/dagre": "^3.0.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@remotion/cli": "^4.0.464",
+    "@remotion/cli": "^4.0.468",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "@xyflow/react": "^12.10.2",
@@ -86,7 +86,7 @@
     "cron-parser": "^5.5.0",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
-    "helmet": "^8.1.0",
+    "helmet": "^8.2.0",
     "js-yaml": "^4.1.1",
     "node-pty": "^1.1.0",
     "pino": "^10.3.1",
@@ -95,10 +95,10 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "recharts": "^3.8.1",
-    "remotion": "^4.0.464",
+    "remotion": "^4.0.468",
     "swagger-ui-express": "^5.0.1",
     "undici": "^8.3.0",
-    "ws": "^8.20.1",
+    "ws": "^8.21.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -137,7 +137,7 @@
     "tailwindcss": "^4.3.0",
     "tsx": "^4.22.3",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.59.4",
+    "typescript-eslint": "^8.60.0",
     "vite": "^8.0.14",
     "vitest": "^3.0.3"
   },
