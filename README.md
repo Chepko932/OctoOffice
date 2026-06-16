@@ -1,12 +1,5 @@
 <p align="center">
-  <img src="public/assets/octooffice-logo-white.svg#gh-dark-mode-only" width="200" alt="OctoOffice" />
-  <img src="public/assets/octooffice-logo-black.svg#gh-light-mode-only" width="200" alt="OctoOffice" />
-</p>
-
-<h1 align="center">OctoOffice</h1>
-
-<p align="center">
-  <strong>Your AI Agents. One Office. You're the CEO.</strong>
+  <img src="docs/banner.svg" width="100%" alt="OctoOffice — local-first AI agent office. Your AI agents, one office, you're the CEO." />
 </p>
 
 <p align="center">
@@ -81,7 +74,7 @@ departments, execute multi-phase workflows, and deliver results — all from a s
 
 ## How It Works
 
-<img src="docs/how-it-works.svg" alt="OctoOffice flow — five steps from directive to review" width="80%" />
+<img src="docs/how-it-works.svg" alt="OctoOffice flow — six steps from directive to review" width="80%" />
 
 <br><br>
 

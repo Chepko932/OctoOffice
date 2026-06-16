@@ -1,87 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" fill="none" role="img" aria-label="OctoOffice flow: directive to review">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 240" fill="none" role="img" aria-label="OctoOffice flow: six steps from directive to review">
   <style>
     :root {
       --fg: #0f172a;
       --muted: #64748b;
       --accent: #10B981;
+      --accent-soft: rgba(16,185,129,0.10);
       --line: #cbd5e1;
       --card: #ffffff;
       --card-b: #e2e8f0;
-      --chip: #f1f5f9;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --fg: #e2e8f0;
-        --muted: #94a3b8;
+        --fg: #e5e7eb;
+        --muted: #8b98ac;
         --accent: #34D399;
+        --accent-soft: rgba(52,211,153,0.12);
         --line: #334155;
-        --card: #111827;
+        --card: #0f1419;
         --card-b: #1f2937;
-        --chip: #1e293b;
       }
     }
-    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+    .hdr   { font-size: 12px; font-weight: 700; fill: var(--fg); letter-spacing: 3px; }
+    .hdr-a { fill: var(--accent); }
+    .num   { font-size: 10px; font-weight: 700; fill: var(--accent); letter-spacing: 1.5px; }
     .title { font-size: 14px; font-weight: 700; fill: var(--fg); }
-    .sub { font-size: 11px; fill: var(--muted); }
-    .num { font-size: 10px; font-weight: 700; fill: var(--accent); letter-spacing: 1.2px; }
-    .card { fill: var(--card); stroke: var(--card-b); stroke-width: 1.2; }
-    .accent { fill: var(--card); stroke: var(--accent); stroke-width: 1.6; }
-    .arrow { stroke: var(--accent); stroke-width: 1.8; fill: none; marker-end: url(#ah); }
+    .sub   { font-size: 9.5px; fill: var(--muted); letter-spacing: .2px; }
+    .card  { fill: var(--card); stroke: var(--card-b); stroke-width: 1.2; }
+    .card-a{ fill: var(--card); stroke: var(--accent); stroke-width: 1.6; }
+    .arrow { stroke: var(--accent); stroke-width: 2; fill: none; marker-end: url(#ah);
+             stroke-dasharray: 6 6; animation: flow 1.1s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -12; } }
   </style>
   <defs>
-    <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="var(--accent)"/>
+    <marker id="ah" markerWidth="9" markerHeight="8" refX="7.5" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 Z" fill="var(--accent)"/>
     </marker>
   </defs>
 
-  <!-- 5 evenly-spaced cards -->
-  <!-- Card 1: Directive -->
-  <rect x="20" y="60" width="160" height="100" rx="10" class="card"/>
-  <text x="100" y="82" class="num" text-anchor="middle">1 — DIRECTIVE</text>
-  <text x="100" y="108" class="title" text-anchor="middle">You</text>
-  <text x="100" y="130" class="sub" text-anchor="middle">Chat, Telegram,</text>
-  <text x="100" y="146" class="sub" text-anchor="middle">Discord, Slack</text>
+  <!-- header -->
+  <text x="30" y="34" class="mono hdr" text-anchor="start">FROM DIRECTIVE TO REVIEW <tspan class="hdr-a">// 6 STEPS</tspan></text>
 
-  <!-- Arrow 1->2 -->
-  <path d="M180,110 L210,110" class="arrow"/>
+  <!-- ===== Step 1 — Directive ===== -->
+  <rect x="30" y="70" width="165" height="112" rx="12" class="card"/>
+  <text x="112" y="96"  class="mono num"   text-anchor="middle">01 · DIRECTIVE</text>
+  <text x="112" y="122" class="mono title" text-anchor="middle">You</text>
+  <text x="112" y="146" class="mono sub"   text-anchor="middle">Chat · Telegram</text>
+  <text x="112" y="161" class="mono sub"   text-anchor="middle">Discord · Slack</text>
+  <path d="M196,126 L216,126" class="arrow"/>
 
-  <!-- Card 2: CEO (accent) -->
-  <rect x="210" y="60" width="160" height="100" rx="10" class="accent"/>
-  <text x="290" y="82" class="num" text-anchor="middle">2 — ORCHESTRATE</text>
-  <text x="290" y="108" class="title" text-anchor="middle">CEO</text>
-  <text x="290" y="130" class="sub" text-anchor="middle">Picks pack,</text>
-  <text x="290" y="146" class="sub" text-anchor="middle">assigns department</text>
+  <!-- ===== Step 2 — Orchestrate (accent) ===== -->
+  <rect x="217" y="70" width="165" height="112" rx="12" class="card-a"/>
+  <rect x="217" y="70" width="165" height="112" rx="12" fill="var(--accent-soft)"/>
+  <text x="299" y="96"  class="mono num"   text-anchor="middle">02 · ORCHESTRATE</text>
+  <text x="299" y="122" class="mono title" text-anchor="middle">CEO</text>
+  <text x="299" y="146" class="mono sub"   text-anchor="middle">Parses request,</text>
+  <text x="299" y="161" class="mono sub"   text-anchor="middle">creates task</text>
+  <path d="M383,126 L403,126" class="arrow"/>
 
-  <!-- Arrow 2->3 -->
-  <path d="M370,110 L400,110" class="arrow"/>
+  <!-- ===== Step 3 — Delegate ===== -->
+  <rect x="404" y="70" width="165" height="112" rx="12" class="card"/>
+  <text x="486" y="96"  class="mono num"   text-anchor="middle">03 · DELEGATE</text>
+  <text x="486" y="122" class="mono title" text-anchor="middle">Team Lead</text>
+  <text x="486" y="146" class="mono sub"   text-anchor="middle">Picks the</text>
+  <text x="486" y="161" class="mono sub"   text-anchor="middle">best-fit agent</text>
+  <path d="M570,126 L590,126" class="arrow"/>
 
-  <!-- Card 3: Department -->
-  <rect x="400" y="60" width="160" height="100" rx="10" class="card"/>
-  <text x="480" y="82" class="num" text-anchor="middle">3 — DELEGATE</text>
-  <text x="480" y="108" class="title" text-anchor="middle">Department</text>
-  <text x="480" y="130" class="sub" text-anchor="middle">Team leader picks</text>
-  <text x="480" y="146" class="sub" text-anchor="middle">best-fit agent</text>
+  <!-- ===== Step 4 — Execute ===== -->
+  <rect x="591" y="70" width="165" height="112" rx="12" class="card"/>
+  <text x="673" y="96"  class="mono num"   text-anchor="middle">04 · EXECUTE</text>
+  <text x="673" y="122" class="mono title" text-anchor="middle">Agent</text>
+  <text x="673" y="146" class="mono sub"   text-anchor="middle">Isolated</text>
+  <text x="673" y="161" class="mono sub"   text-anchor="middle">git worktree</text>
+  <path d="M757,126 L777,126" class="arrow"/>
 
-  <!-- Arrow 3->4 -->
-  <path d="M560,110 L590,110" class="arrow"/>
+  <!-- ===== Step 5 — Pipeline ===== -->
+  <rect x="778" y="70" width="165" height="112" rx="12" class="card"/>
+  <text x="860" y="96"  class="mono num"   text-anchor="middle">05 · PIPELINE</text>
+  <text x="860" y="122" class="mono title" text-anchor="middle">Graph Runner</text>
+  <text x="860" y="146" class="mono sub"   text-anchor="middle">Phases advance</text>
+  <text x="860" y="161" class="mono sub"   text-anchor="middle">across the DAG</text>
+  <path d="M944,126 L964,126" class="arrow"/>
 
-  <!-- Card 4: Agent / Worktree -->
-  <rect x="590" y="60" width="160" height="100" rx="10" class="card"/>
-  <text x="670" y="82" class="num" text-anchor="middle">4 — EXECUTE</text>
-  <text x="670" y="108" class="title" text-anchor="middle">Agent</text>
-  <text x="670" y="130" class="sub" text-anchor="middle">Isolated worktree,</text>
-  <text x="670" y="146" class="sub" text-anchor="middle">DAG advances</text>
+  <!-- ===== Step 6 — Review (accent) ===== -->
+  <rect x="965" y="70" width="165" height="112" rx="12" class="card-a"/>
+  <rect x="965" y="70" width="165" height="112" rx="12" fill="var(--accent-soft)"/>
+  <text x="1047" y="96"  class="mono num"   text-anchor="middle">06 · REVIEW</text>
+  <text x="1047" y="122" class="mono title" text-anchor="middle">You decide</text>
+  <text x="1047" y="146" class="mono sub"   text-anchor="middle">Approve · reset</text>
+  <text x="1047" y="161" class="mono sub"   text-anchor="middle">supplement · route</text>
 
-  <!-- Arrow 4->5 -->
-  <path d="M750,110 L780,110" class="arrow"/>
-
-  <!-- Card 5: Review -->
-  <rect x="780" y="60" width="160" height="100" rx="10" class="card"/>
-  <text x="860" y="82" class="num" text-anchor="middle">5 — REVIEW</text>
-  <text x="860" y="108" class="title" text-anchor="middle">You decide</text>
-  <text x="860" y="130" class="sub" text-anchor="middle">Approve, supplement,</text>
-  <text x="860" y="146" class="sub" text-anchor="middle">reset, or new task</text>
-
-  <!-- Header -->
-  <text x="480" y="32" class="title" text-anchor="middle">From directive to review — five steps</text>
+  <!-- loop hint: review feeds back to CEO -->
+  <path d="M1047,182 L1047,206 L299,206 L299,184" stroke="var(--line)" stroke-width="1.4" fill="none" stroke-dasharray="3 4"/>
+  <text x="673" y="223" class="mono sub" text-anchor="middle">CEO follow-up routing loops decisions back into the pipeline</text>
 </svg>
