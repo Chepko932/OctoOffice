@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="docs/banner.svg" width="100%" alt="OctoOffice — local-first AI agent office. Your AI agents, one office, you're the CEO." />
+  <img src="docs/banner-dark.svg#gh-dark-mode-only" width="100%" alt="OctoOffice — local-first AI agent office. Your AI agents, one office, you're the CEO." />
+  <img src="docs/banner-light.svg#gh-light-mode-only" width="100%" alt="OctoOffice — local-first AI agent office. Your AI agents, one office, you're the CEO." />
 </p>
 
 <p align="center">
