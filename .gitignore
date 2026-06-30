@@ -121,3 +121,6 @@ scripts/generate-doro-sprites.mjs
 scripts/generate-intro-ppt.mjs
 scripts/tmx-to-json.mjs
 docs/reviews/
+
+# Internal launch/marketing notes (not for public repo)
+docs/launch-kit.md

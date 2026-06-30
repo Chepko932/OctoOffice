@@ -33,7 +33,11 @@
 ---
 
 <p align="center">
-  <img src="docs/screenshots/screenshot-office.png" alt="OctoOffice MissionControl — pixel-art office with agent sidebar, kanban board, and live chat" width="100%" />
+  <a href="docs/office-demo.mp4">
+    <img src="docs/office-demo.gif" alt="OctoOffice demo — the full MissionControl dashboard, then a tour through the pixel-art office" width="100%" />
+  </a>
+  <br />
+  <em><a href="docs/office-demo.mp4">&#9654;&nbsp;Watch the full-quality video</a></em>
 </p>
 
 ---
@@ -646,7 +650,7 @@ All tokens encrypted at rest (AES-256-GCM).
 | **Workflow Editor**  |           React Flow (@xyflow/react)            |
 |      **Icons**       |                  Lucide React                   |
 |     **Routing**      |                 React Router 7                  |
-|      **Testing**     |          Vitest 3, Playwright E2E, MSW          |
+|     **Testing**      |          Vitest 3, Playwright E2E, MSW          |
 
 </div>
 
